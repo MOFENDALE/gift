@@ -1,5 +1,6 @@
 const festival = require('./festival')
 const drawEve = require('./eve')
+const { pounce } = require('./exposure')
 const { ramp, jointAt: lionJoint } = festival
 const WIDTH = 224
 const HEIGHT = 191
@@ -107,11 +108,6 @@ function blinkAt(time, start, hold = 48, close = 82, open = 142) {
   return ramp(age, 0, close) * (1 - ramp(age, close + hold, close + hold + open))
 }
 
-function ballSwing(t) {
-  const hit = Math.max(0, t - 2280)
-  return .052 * Math.sin(12 * Math.PI * t / IDLE_PERIOD) + .31 * Math.sin(hit / 178) * Math.exp(-hit / 850)
-}
-
 // 伏低、起身和回落分别经过相邻的狮被帧。
 const STANCE_TIMES = [4690, 5020, 5260, 5790, 6040, 6340]
 function retreatAt(time) {
@@ -120,14 +116,8 @@ function retreatAt(time) {
 
 function idlePose(time, patAge) {
   const t = time % IDLE_PERIOD
-  // 先盯住绣球，拨完歇一会儿，再擦脸、伸腰、交替踩爪。
   const breath = Math.sin(10 * Math.PI * t / IDLE_PERIOD)
-  const twitch = pulse(t, 630, 740, 860) - pulse(t, 820, 925, 1070) + pulse(t, 9690, 9810, 9990)
-  // 眼珠先跟着绣球跑，头稍晚跟上，耳朵最后回正。
-  const follow = ramp(t, 770, 940) * (1 - ramp(t, 3910, 4180))
-  const watch = ramp(t, 970, 1510) * (1 - ramp(t, 4020, 4570))
-  const look = watch * ballSwing(t - 135)
-  const swat = pulse(t, 1770, 2340, 3020)
+  const twitch = pulse(t, 9690, 9810, 9990)
   const wash = ramp(t, 6140, 6680) * (1 - ramp(t, 7730, 8350))
   const rub = pulse(t, 6650, 6940, 7220) + pulse(t, 7230, 7470, 7760)
   const stretch = pulse(t, 10600, 11550, 12750)
@@ -135,39 +125,56 @@ function idlePose(time, patAge) {
   const nuzzle = pulse(patAge, 10, 155, 350) - pulse(patAge, 310, 490, 790)
   const smile = Math.max(blinkAt(t, 6520, 965, 155, 260), blinkAt(t, 10950, 765, 220, 325),
     blinkAt(patAge, 35, 425, 134, 255))
-  const blink = Math.max(smile, blinkAt(t, 370, 65), blinkAt(t, 4570, 135, 162, 235), blinkAt(t, 13960))
+  const blink = Math.max(smile, blinkAt(t, 370, 65), blinkAt(t, 13960))
   const yawn = pulse(t, 10730, 11460, 12200)
   // 揉完脸轻扣下颌，松开时先回弹，再落回自然张口的位置。
   const click = pulse(t, 7530, 7730, 8080)
-  const liftPaw = swat + wash
   const contact = ramp(t, 6350, 6720) * (1 - ramp(t, 7720, 8190))
-  const headX = -4 * watch - 9 * look + 6 * wash - 5 * rub - 6 * stretch + 5 * pat - 3 * nuzzle
-  const headY = 1.3 * breath - 4 * watch + 6 * wash + 4 * rub + 15 * stretch - 4 * pat + 1.6 * blink + 2 * nuzzle
-  const turn = .024 * breath + .14 * watch + .32 * look - .1 * swat - .12 * wash - .08 * rub - .18 * stretch + .22 * pat - .08 * nuzzle
+  const headX = 6 * wash - 5 * rub - 6 * stretch + 5 * pat - 3 * nuzzle
+  const headY = 1.3 * breath + 6 * wash + 4 * rub + 15 * stretch - 4 * pat + 1.6 * blink + 2 * nuzzle
+  const turn = .024 * breath - .12 * wash - .08 * rub - .18 * stretch + .22 * pat - .08 * nuzzle
   // 揉脸用狮头局部坐标，轻拍和歪头时爪心也会沿脸颊擦过。
   const dx = 10 + 7 * rub - HEAD_PIVOT_X
   const dy = 66 - 21 * rub - HEAD_PIVOT_Y
   const cheekX = headX + HEAD_PIVOT_X + dx * Math.cos(turn) - dy * Math.sin(turn)
   const cheekY = headY + HEAD_PIVOT_Y + dx * Math.sin(turn) + dy * Math.cos(turn)
-  const pawX = 21 - 18 * swat - 12 * wash - 4 * stretch - 5 * Math.sin(Math.PI * liftPaw)
-  const pawY = 110 - 44 * swat - 36 * wash + 2 * stretch
-  return {
+  const pawX = 21 - 12 * wash - 4 * stretch - 5 * Math.sin(Math.PI * wash)
+  const pawY = 110 - 36 * wash + 2 * stretch
+  const pose = {
     idle: true, x: 56, y: 54, rise: 0, turnProgress: 0, stance: 0, coat: 0,
     headX, headY, turn, contact,
     ear: .32 * twitch - .17 * stretch + .23 * pat + .17 * blink + .22 * pulse(patAge, 510, 670, 860),
-    jaw: -.06 + .075 * breath + .2 * watch + .24 * swat - .1 * wash + .13 * rub + .83 * yawn +
+    jaw: -.06 + .075 * breath - .1 * wash + .13 * rub + .83 * yawn +
       .13 * pat - .79 * click + .26 * pulse(t, 7970, 8110, 8370),
     swing: .12 * breath + .18 * rub + .23 * pat - .19 * pulse(t, 7610, 7810, 8160),
-    gaze: follow * (.76 + 1.7 * ballSwing(t)) * (1 - pat),
+    gaze: 0,
     blink,
     smile: smile > 0,
-    probe: liftPaw,
+    probe: wash,
     pawX: pawX + (cheekX - pawX) * contact,
     pawY: pawY + (cheekY - pawY) * contact,
-    pawTurn: .28 * swat + .92 * wash + .4 * rub + turn * contact - .23 * stretch,
-    back: .025 * breath + .05 * swat - .23 * stretch,
+    pawTurn: .92 * wash + .4 * rub + turn * contact - .23 * stretch,
+    back: .025 * breath - .23 * stretch,
     knead: pulse(t, 12100, 12390, 12670) - pulse(t, 12670, 12950, 13230)
   }
+  if (t >= pounce[0][0] && t < pounce[pounce.length - 1][0]) {
+    let i = 0
+    while (pounce[i + 1][0] <= t) i++
+    const [, frame, x, y, angle, jaw, ear, gaze, lid, hipX, hipY, pawX, pawY] = pounce[i]
+    pose.pounce = { frame, hipX, hipY }
+    pose.pawX = pawX
+    pose.pawY = pawY
+    pose.headX += x
+    pose.headY += y
+    pose.turn += angle * Math.PI / 180
+    pose.jaw += jaw / 10
+    pose.ear += ear / 10
+    pose.gaze = Math.max(0, gaze) / 4 * (1 - pat)
+    pose.lookDown = gaze < 0 && pat < .5
+    pose.blink = Math.max(blink, Math.abs(lid) / 6)
+    pose.smile = pose.smile || lid < 0
+  }
+  return pose
 }
 
 function poseAt(time, performing, patAge = Infinity) {
@@ -306,10 +313,10 @@ function greens(ctx, props, x, y, angle) {
   ctx.restore()
 }
 
-function ribbon(ctx, art, x, y, angle, index, age = Infinity) {
+function ribbon(ctx, art, x, y, angle, index, age = Infinity, scale = 1) {
   const tying = 1 - ramp(age, 0, 850)
   const settle = age < 850 ? Math.sin(age / 72) * tying * .61 : 0
-  const size = .89 + .46 * tying
+  const size = (.89 + .46 * tying) * scale
   festival.sprite(ctx, art, 'knot' + index, x, y + 4 - 19 * tying, size, angle + settle)
   if (age < 850) {
     for (let i = 0; i < 9; i++) {
@@ -462,9 +469,9 @@ function drawCanal(ctx, art, time) {
 function tailAt(time, idle, patAge) {
   if (idle) {
     const t = (time + IDLE_PERIOD) % IDLE_PERIOD
-    const flick = pulse(t, 2470, 2770, 3230) + pulse(t, 9880, 10080, 10440)
+    const flick = pulse(t, 2320, 2670, 3100) + pulse(t, 9880, 10080, 10440)
     const wash = pulse(t, 5990, 6600, 8140)
-    return .19 * Math.sin(10 * Math.PI * t / IDLE_PERIOD) + .61 * flick - .46 * pulse(t, 10600, 11550, 12750) +
+    return .19 * Math.sin(10 * Math.PI * t / IDLE_PERIOD) + .61 * flick - .24 * pulse(t, 2940, 3300, 3950) - .46 * pulse(t, 10600, 11550, 12750) +
       .33 * pulse(patAge, 0, 310, 980) + wash * (.25 + .19 * Math.sin((t - 6550) / 91))
   }
   if (time < 2070) {
@@ -683,7 +690,9 @@ function drawLayer(ctx, bitmap, x, y, pivotX, pivotY, turn, part, flutter = 0) {
 function drawEyes(ctx, art, pose, front) {
   const gaze = Math.round(Math.min(1, pose.gaze) * 4)
   const closed = Math.round(pose.blink * 6)
-  if (gaze && closed < 6) {
+  if (pose.lookDown && closed < 6) {
+    ctx.drawImage(art.pounce, 4 * 192, 5 * 123, 132, 48, 10, 24, 88, 32)
+  } else if (gaze && closed < 6) {
     ctx.drawImage(art.gaze, (gaze - 1) * 132, front ? 48 : 0, 132, 48, 10, 24, 88, 32)
   }
   const row = (front ? 2 : 0) + (pose.smile ? 1 : 0)
@@ -885,6 +894,15 @@ function drawHead(ctx, art, pose) {
   ctx.restore()
 }
 
+// 常驻的三个结沿狮被分开，最外侧略小；换回活动腿时仍沿用这组三个挂点。
+function parlorRibbons(ctx, art, pose, x, y, count, age) {
+  const n = Math.min(3, count)
+  for (let i = 0; i < n; i++) {
+    ribbon(ctx, art, x + 67 + i * 16, y + 81 + (i === 1 ? -5 : 3), pose.swing + i * .1,
+      i, i === n - 1 ? age : Infinity, i === 2 ? .64 : .72)
+  }
+}
+
 function drawLion(ctx, art, pose, time, count, ribbonAge) {
   const rise = pose.rise
   ctx.fillStyle = pose.idle ? 'rgba(184,111,35,.25)' : 'rgba(33,24,22,.38)'
@@ -892,6 +910,17 @@ function drawLion(ctx, art, pose, time, count, ribbonAge) {
   ctx.ellipse(pose.x + 58 + 8 * rise, pose.idle ? 170 : 174, 51 - 16 * rise, pose.idle ? 10 : 7, 0, 0, Math.PI * 2)
   ctx.fill()
 
+  if (pose.pounce) {
+    const { frame, hipX, hipY } = pose.pounce
+    const x = pose.x + hipX
+    const y = pose.y + hipY
+    drawTail(ctx, art, pose, x, y, pose.back)
+    ctx.drawImage(art.pounce, frame % 6 * 192, Math.floor(frame / 6) * 123, 192, 123,
+      pose.x - 12, pose.y + 44, 128, 82)
+    parlorRibbons(ctx, art, pose, x, y, count, ribbonAge)
+    drawHead(ctx, art, pose)
+    return
+  }
   const spine = pose.spine
   const footPosition = foot => {
     if (!pose.stride) return footAt(time, foot, rise, !pose.idle)
@@ -959,7 +988,8 @@ function drawLion(ctx, art, pose, time, count, ribbonAge) {
     ctx.restore()
     leg(ctx, art, shoulderX + 57, shoulderY, farX, farY, step.turn, PAW_FAR, 7)
   }
-  for (let index = 0; index < Math.min(count, 3); index += 1) {
+  if (pose.idle) parlorRibbons(ctx, art, pose, hipX, hipY, count, ribbonAge)
+  else for (let index = 0; index < Math.min(count, 3); index += 1) {
     const dx = index * 9 - 7
     const dy = index * 6 - 3
     const x = hipX + 88 + (dx * Math.cos(tilt) - dy * Math.sin(tilt)) * length
@@ -973,7 +1003,7 @@ function drawLion(ctx, art, pose, time, count, ribbonAge) {
 
 function drawParlor(ctx, art, pose, time, options) {
   ctx.drawImage(art.parlor, 0, 0, 448, 382, 0, 0, WIDTH, HEIGHT)
-  // 爪尖碰到流苏后，绣球向外荡开，随后逐渐停下。
+  // 扑空没有碰撞冲量，球按自己的摆期通过爪前。
   const t = time % IDLE_PERIOD
   const phase = 2 * Math.PI * t / IDLE_PERIOD
   detail(ctx, art, 0, 279, 74, 28, 161.5 + 8 * Math.sin(phase), 39, 0, 0, 0)
@@ -984,9 +1014,9 @@ function drawParlor(ctx, art, pose, time, options) {
     const drift = 2 * phase + i * 1.7
     detail(ctx, art, 218 + i * 19, 279, 18, 19, x + 3 * Math.sin(drift), y + 5 * Math.cos(drift), 9, 9, .6 * Math.sin(2 * drift))
   })
-  const sway = ballSwing(t)
+  const sway = .056 * Math.cos(6 * phase - 1.04)
   ctx.save()
-  ctx.translate(42, 8)
+  ctx.translate(25, 8)
   ctx.rotate(sway)
   ctx.fillStyle = '#ac4622'
   ctx.fillRect(-.65, 0, 1.3, 64)
@@ -1205,9 +1235,10 @@ function drawPostcard(canvas, art, card) {
   text('福', 881, bottom - 70, 'bold 45px', 'center', '#fff0c6')
 }
 
-const ART = ['parlor', 'lane', 'street', 'body', 'head', 'eyes', 'gaze', 'parts', 'front', 'props', 'details', 'turns', 'scroll', 'festival', 'people', 'eve']
+const EVE_CAST = ['supper', 'reunion', 'offer']
+const ART = ['parlor', 'lane', 'street', 'body', 'head', 'eyes', 'gaze', 'parts', 'front', 'props', 'details', 'turns', 'scroll', 'festival', 'people', 'eve', 'pounce', ...EVE_CAST]
 module.exports = {
   days: festival.days, today: festival.today, musicFor, durationFor, blessingFor, drawPostcard,
   WIDTH, HEIGHT, DURATION, IDLE_PERIOD, BOW_AT, BLESSING_AT, TAKEOFF_AT, CATCH_AT, FRONT_LAND_AT, LAND_AT, DRUM_BEATS,
-  MUSIC, SCROLL_AT, ART, FEET, jointAt: lionJoint, spineAt, prepareCanvas, poseAt, footAt, frontView, shotAt, render
+  MUSIC, SCROLL_AT, ART, EVE_CAST, FEET, jointAt: lionJoint, spineAt, prepareCanvas, poseAt, footAt, frontView, shotAt, render
 }

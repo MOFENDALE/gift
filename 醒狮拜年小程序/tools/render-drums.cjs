@@ -192,7 +192,7 @@ for (const ms of [350, 1260, 2010]) {
 for (const [ms, hz] of [[6260, 1400], [6340, 1930], [20020, 880], [22230, 1174], [23660, 1480], [23730, 1760]]) {
   strike(ms, 1.25, .13, t => (tone(hz * t) + .38 * tone(hz * 2.37 * t)) * Math.exp(-t / .25))
 }
-for (const ms of [7890, 8140, 8560, 11040]) {
+for (const ms of [7140, 7890, 8140, 11040]) {
   strike(ms, .21, .55, t => (tone(245 * t) + .45 * noise()) * Math.exp(-t / .039))
 }
 strike(11120, .76, .08, t => tone(325 * t - 96 * t * t + .08 * tone(12 * t)) * Math.sin(t * Math.PI / .76))

@@ -1,5 +1,15 @@
 ﻿// 除夕《给你留一盏灯》。镜头按秒定位，挂带与回放也能从任意一帧直接开始。
 const eveArt = require('./festival')
+const exposure = require('./exposure')
+
+// 原画按绝对时钟曝光：卡顿、重播和单帧定位都落在同一格，不追赶播放。
+function cel(ctx, bitmap, starts, ms, w, h, x, y) {
+  let i = starts.length - 1
+  while (i > 0 && ms < starts[i]) i--
+  const cols = bitmap.width / w
+  ctx.drawImage(bitmap, i % cols * w, Math.floor(i / cols) * h, w, h, x, y, w / 2, h / 2)
+  return i
+}
 
 function midnight(ctx, art, t) {
   const { box, sprite } = eveArt
@@ -72,92 +82,59 @@ function doorway(ctx, art, t, open) {
 }
 
 function dinner(ctx, art, t, act) {
-  const { person, sprite, dish, arc, ramp, light, line } = eveArt
+  const { sprite, dish, arc, ramp, light } = eveArt
   const together = t >= 17
-  const set = ramp(t, 5, 6.34)
-  const look = ramp(t, 6.45, 7.34)
-  const lean = ramp(t, 5.04, 6.28) * (1 - ramp(t, 6.5, 7.34))
-  const elder = person(ctx, art, 'elder', 36, 151, 1.86, t, .26, .64 * lean, 1, 0, true,
-    together ? 1 : 1 + Math.round(look), .36 * lean, 0, together && t < 18.42)
-  if (together) person(ctx, art, 'man', 83, 147, 1.78, t, .38, .34 * arc(t, 17, 18.6), -1, 0, false, 1, 0, 0, t > 17.72 && t < 18.66)
   sprite(ctx, art, 'desk', 66, 164, 1.24)
   ctx.drawImage(art.eve, 450, 525, 182, 50, 21, 142, 91, 25)
+  cel(ctx, art.supper, exposure.supper, t * 1000, 208, 216, 0, 36)
+  if (t < 5) {
+    ctx.save()
+    ctx.translate(247, -13)
+    ctx.scale(-1, 1)
+    cel(ctx, art.offer, exposure.offer, t * 1000, 192, 136, 48, 112)
+    ctx.restore()
+  }
   dish(ctx, art, 33, 149, 'dumpling', t, .77)
   dish(ctx, art, 89, 153, 'leaf', t, .73)
-  const bx = 56 + 13 * set
-  const by = 111 + 23 * set - 3 * Math.sin(set * Math.PI)
-  eveArt.oval(ctx, bx, 142, 9 + 4 * set, 2, '#511c2988')
-  ctx.drawImage(art.eve, 451, 235, 95, 44, bx - 16, by - 8, 32, 15)
-  for (let i = 0; i < 2; i++) {
-    line(ctx, bx - 14, by - 6 + i * 2, bx + 13, by - 8 + i * 2, 1.5, '#67231b')
-    line(ctx, bx - 12, by - 6 + i * 2, bx - 9, by - 6 + i * 2, 1, '#ffbb50')
-  }
-  const withdraw = ramp(t, 6.37, 7.15)
-  elder(bx - 13 - 18 * withdraw, by - 12 * withdraw - 4 * Math.sin(withdraw * Math.PI))
   light(ctx, art, 109, 133, t, .85)
-  if (!together) {
-    person(ctx, art, 'kid', 177, 164, 1.5, t, .32, -.13 * look, -1, 0, false, 1 + Math.round(2 * look))
-    return
-  }
+  if (!together) return
   const sniff = arc(t, 17, 18.55)
   const feed = ramp(t, 18, 19.16)
   const bite = ramp(t, 19.14, 19.55)
   const lip = act({ x: 107, lean: -12 * sniff - 6 * feed, bow: .54 * sniff + .4 * feed - .35 * bite,
-    tilt: .22 * bite, lift: .55 * arc(t, 17.9, 19.6), smile: true, jaw: .63 * feed - 1.1 * bite, blink: arc(t, 19.27, 19.96) })
-  const hand = person(ctx, art, 'kid', 72 + 42 * feed, 177, 1.22, t, .39, .17 * feed, 1,
-    feed * Math.PI * 4, true, 2, 0, 42 / (4 * 1.22), bite > .8)
-  const x = 82 + (lip.x - 82) * feed
-  const y = 142 + (lip.y - 142) * feed - 3 * Math.sin(feed * Math.PI)
-  hand(x - 7 + (119 - x) * bite, y + 6 + (144 - y) * bite)
-  if (bite < 1) sprite(ctx, art, 'dumpling', x, y, .88 * (1 - bite), -.15)
+    drop: 9 * feed * (1 - bite), gaze: 1 - bite, tilt: .22 * bite, lift: .55 * arc(t, 17.9, 19.6), smile: true, jaw: .63 * feed - 1.60 * bite, blink: arc(t, 19.27, 19.96) })
+  const i = cel(ctx, art.offer, exposure.offer, t * 1000, 192, 136, 48, 112)
+  // 饺子先跟双手；合口瞬间交给嘴，退手不再拉走它。
+  const [x, y] = exposure.dumpling[i]
+  if (bite < 1) sprite(ctx, art, 'dumpling', bite ? lip.x : x, bite ? lip.y : y, .72 * (1 - bite), -.15)
 }
 
 function reunion(ctx, art, t, open, act) {
-  const { person, sprite, ramp, arc } = eveArt
-  const enter = ramp(t, 12.46, 14.1)
-  const kneel = ramp(t, 13.45, 14.94)
-  const run = ramp(t, 12.44, 14.8)
-  const hug = ramp(t, 14.55, 15.4)
-  const spring = Math.max(0, Math.min(1, (t - 14.51) / .53))
-  const bounce = 4 * spring * (1 - spring)
-  const manX = 115 + 11 * enter
-  const manY = 134 + 20 * enter
-  const size = t < 12.46 ? 1.46 : 1.83
-  const outside = t < 12.46
-  if (outside) {
+  const { ramp, arc } = eveArt
+  if (t < 12.46) {
     ctx.save()
     ctx.beginPath()
     ctx.rect(68, 22.5, 88, 115.5)
     ctx.clip()
-  }
-  if (!outside) doorLeaves(ctx, art, 1)
-  const take = person(ctx, art, 'man', manX, manY, size, t, .24 + .48 * hug, .45 * kneel + .22 * hug, -1,
-    enter * Math.PI * 2, true, Math.round(ramp(t, 11.92, 12.44)), kneel - .35 * hug, -11 / (2 * size), hug > .68)
-  const putDown = ramp(t, 13.42, 14.31)
-  const basketX = manX + 15 + 11 * putDown + 2 * Math.sin(enter * Math.PI * 2)
-  const basketY = manY - 16 + 13 * putDown - 1.5 * Math.sin(enter * Math.PI * 4)
-  eveArt.oval(ctx, basketX, manY + 11, 14 * putDown, 2.2, '#44203288')
-  sprite(ctx, art, 'basket', basketX, basketY, outside ? .68 : .86, Math.sin(t * 8) * .09 * (1 - enter))
-  if (outside) {
-    take(basketX, basketY - 9)
+    cel(ctx, art.reunion, exposure.reunion, 0, 304, 232, 16, 53)
     ctx.restore()
     doorLeaves(ctx, art, open)
     return
   }
-  const childX = 36 + 60 * run
-  const childY = 163 - 5 * bounce
-  const view = 2 + 1.2 * ramp(t, 14.55, 15.12)
-  person(ctx, art, 'kid', childX, childY, 1.23, t, .42 + .48 * run, .26 * arc(t, 12.4, 14.7), 1,
-    run * Math.PI * 6, false, view, .24 * arc(t, 14.24, 14.58), 60 / (6 * 1.23))
-  const release = ramp(t, 14.32, 15.19)
-  take(basketX + (childX + 7 - basketX) * release,
-    basketY - 9 + (childY - 19 - basketY) * release + 8 * Math.sin(Math.PI * release))
+  doorLeaves(ctx, art, 1)
+  // 倒退让路也要交替换脚，不能把落地的整只狮子平移出画。
+  const enter = ramp(t, 12.46, 14.1)
+  const step = ramp(t, 12.54, 13.29) + ramp(t, 13.29, 14.04)
   ctx.save()
-  ctx.translate(94, 55)
+  ctx.translate(106, 55)
   ctx.scale(.68, .68)
-  act({ x: 74, lean: -7 * enter, bow: .45 * arc(t, 14.6, 16), lift: arc(t, 11.5, 13.4),
-    tilt: .17 * Math.sin(t * 4) * enter, blink: arc(t, 15.28, 15.86), smile: true })
+  act({ x: step < 1 ? 74 : 92, stride: 18 * (step < 1 ? step : step - 1), stepLength: 18,
+    lean: -3 * enter, bow: .36 * arc(t, 14.6, 16), lift: .45 * arc(t, 11.5, 12.54),
+    tilt: .09 * Math.sin(t * 4) * enter, gaze: enter, jaw: -.68 * enter,
+    blink: arc(t, 15.28, 15.86), smile: true })
   ctx.restore()
+  // 人物在狮子前面，放篮、扑抱、绕背始终共用同一个接触面。
+  cel(ctx, art.reunion, exposure.reunion, t * 1000 - 12460, 304, 232, 16, 53)
 }
 
 function nameLamp(ctx, art, recipient, t, x, y, size, swing) {
@@ -232,7 +209,7 @@ function shutters(ctx, art, slide) {
 }
 
 function newYearEve(ctx, art, clock, options, act) {
-  const { ramp, arc, sprite, box, person } = eveArt
+  const { ramp, arc, sprite, box } = eveArt
   const t = options.cover ? 25.6 + clock : clock
   if (t < 3) {
     midnight(ctx, art, t)
@@ -247,9 +224,13 @@ function newYearEve(ctx, art, clock, options, act) {
     return
   }
   ctx.save()
-  if (t >= 5 && t < 8) {
-    ctx.scale(1.55, 1.55)
-    ctx.translate(-2, -41)
+  const reaction = t >= 11.86 && t < 12.46
+  if (reaction) {
+    ctx.scale(2, 2)
+    ctx.translate(-3, -47)
+  } else if (t >= 5 && t < 8) {
+    ctx.scale(1.5, 1.5)
+    ctx.translate(-2, -39)
   } else if (t >= 8 && t < 9.25) {
     ctx.scale(1.5, 1.5)
     ctx.translate(-74, -45)
@@ -259,19 +240,20 @@ function newYearEve(ctx, art, clock, options, act) {
   } else if (t >= 14.32 && t < 17) {
     // 放稳礼篮再切近景，保留孩子和大人的接触位置。
     ctx.scale(1.5, 1.5)
-    ctx.translate(-39, -52)
+    ctx.translate(-27, -52)
   }
-  const open = ramp(t, 11.04, 12.46) * (1 - ramp(t, 17, 17.76)) + ramp(t, 19.3, 20.1)
+  // 送灯是下一景，借前景花灯满幅遮挡换门景，不让身后的门自行打开。
+  const open = t >= 20 ? 1 : ramp(t, 11.04, 12.46) * (1 - ramp(t, 17, 17.76))
   doorway(ctx, art, t, open)
   if (t < 11 || t >= 17) doorLeaves(ctx, art, open)
-  if (t < 8 || (t >= 17 && t < 20)) {
+  if (reaction || t < 8 || (t >= 17 && t < 20)) {
     dinner(ctx, art, t, act)
   } else if (t < 11) {
     const first = ramp(t, 9.31, 10.02)
     const second = ramp(t, 10.02, 10.91)
     const bound = arc(t, 9.31, 10.02) + arc(t, 10.02, 10.91)
     const turn = ramp(t, 8.58, 9.24)
-    person(ctx, art, 'kid', 35, 166, 1.32, t, .52, -.12, 1, 0, false, 1 + 3 * turn)
+    cel(ctx, art.offer, exposure.offer, t * 1000, 192, 136, 13, 99)
     ctx.save()
     if (t < 9.25) {
       ctx.translate(-16, -4)

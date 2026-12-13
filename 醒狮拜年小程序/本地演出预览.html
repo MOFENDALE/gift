@@ -94,12 +94,15 @@
   const catalog = module.exports
   function require(path) {
     if (path === './festival') return catalog
+    if (path === './exposure') return exposures
     if (path === './eve') return eveShow
     throw new Error(path)
   }
 </script>
 <script src="./miniprogram/pages/bainian/card.js"></script>
 <script>const cardModel = module.exports</script>
+<script src="./miniprogram/pages/bainian/exposure.js"></script>
+<script>const exposures = module.exports</script>
 <script src="./miniprogram/pages/bainian/eve.js"></script>
 <script>const eveShow = module.exports</script>
 <script src="./miniprogram/pages/bainian/scene.js"></script>

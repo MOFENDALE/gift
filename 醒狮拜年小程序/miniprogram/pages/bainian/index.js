@@ -53,19 +53,44 @@ Page({
       this.canvas = canvas
       this.context = scene.prepareCanvas(canvas)
 
-      Promise.all(scene.ART.map(name => new Promise((resolve, reject) => {
-        const bitmap = canvas.createImage()
-        bitmap.onload = () => resolve([name, bitmap])
-        bitmap.onerror = reject
-        bitmap.src = '/assets/' + name + '.png'
-      }))).then(entries => {
+      this.loadImages(scene.ART.filter(name => !scene.EVE_CAST.includes(name))).then(images => {
         if (this.disposed) return
-        this.art = Object.fromEntries(entries)
-        this.setData({ sceneReady: true })
-        this.drawFrame(Date.now())
+        this.art = images
+        this.prepareShow()
         this.scheduleFrame()
       }).catch(() => this.sceneUnavailable())
     })
+  },
+
+  loadImages(names) {
+    return Promise.all(names.map(name => new Promise((resolve, reject) => {
+      const bitmap = this.canvas.createImage()
+      bitmap.onload = () => resolve([name, bitmap])
+      bitmap.onerror = reject
+      bitmap.src = '/assets/' + name + '.png'
+    }))).then(Object.fromEntries)
+  },
+
+  prepareShow() {
+    // 除夕三张整身原画解码约 25 MiB。切走后释放引用；晚到的结果不能覆盖别场。
+    this.noScene = false
+    if (this.card.day !== 0) {
+      for (const name of scene.EVE_CAST) delete this.art[name]
+    } else if (!this.art.supper) {
+      this.setData({ sceneReady: false })
+      if (!this.castLoading) {
+        this.castLoading = this.loadImages(scene.EVE_CAST).then(images => {
+          if (this.disposed || this.card.day !== 0) return
+          Object.assign(this.art, images)
+          this.setData({ sceneReady: true })
+        }).catch(() => {
+          if (this.card.day === 0) this.sceneUnavailable()
+        }).finally(() => { this.castLoading = null })
+      }
+      return
+    }
+    this.setData({ sceneReady: true })
+    this.drawFrame(Date.now())
   },
 
   onHide() {
@@ -152,7 +177,7 @@ Page({
     this.idleSince = Date.now()
     this.card = cardModel.restore(this.card, day)
     this.updateCard({ phase: 'ready', notice: '' })
-    if (this.art) this.drawFrame(this.idleSince)
+    if (this.art) this.prepareShow()
   },
 
   saveCard(next) {
@@ -172,6 +197,7 @@ Page({
       this.finishShow()
       return
     }
+    if (!this.data.sceneReady) return
     this.patAt = null
     this.startedAt = Date.now()
     this.hasPerformed = true

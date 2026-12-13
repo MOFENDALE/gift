@@ -192,11 +192,19 @@ assert.deepEqual([9.31, 10.02, 10.91].map(rushX), [114, 94, 74])
 assert.ok(Math.abs(rushX(10.019) - rushX(10.021)) < .01)
 const doorShot = []
 drawEve({ ...context, drawImage: (image, x) => {
-  if (image === art.people) doorShot.push('person')
+  if (image === art.reunion) doorShot.push('person')
   if (image === art.eve && (x === 451 || x === 539)) doorShot.push('door')
 } }, art, 11.03, {})
 assert.ok(doorShot.includes('person'))
 assert.deepEqual(doorShot.slice(-2), ['door', 'door'])
+// 饺子送入口时门应保持关闭，只在花灯遮挡下切至开门的下一景。
+for (const t of [19300, 19600, 19800, 19860, 19999, 20000, 20200]) {
+  const leaves = []
+  scene.render({ ...context, drawImage(image, x, y, w, h, left, top, width) {
+    if (image === art.eve && (x === 451 || x === 539)) leaves.push(width)
+  } }, art, t, { day: 0, playing: true, count: 0 })
+  assert.deepEqual(leaves, t < 20000 ? [44, 44] : [4, 4])
+}
 
 // 松口后灯座不跟着狮头移动，重播元宵会把谜笺翻回正面。
 function lampPosition(time) {
@@ -261,7 +269,41 @@ function checkLimbs(time, playing, finished = false) {
   assert.deepEqual(pieces.filter(([, y]) => y === 224), [[338, 224], [370, 224]])
   assert.deepEqual(pieces.filter(([, y]) => y === 225 || y === 222), [[442, 225], [442, 225], [465, 225], [410, 222]])
 }
-for (const t of [0, 2340, 6940, 11550]) checkLimbs(t, false)
+for (const t of [0, 6940, 11550]) checkLimbs(t, false)
+// 扑空用整身姿势，不应再叠八截旧袖子。先钉脚，再压肩；小步靠近才重新抬爪。
+const idle = t => scene.poseAt(t, false)
+assert.ok(idle(840).gaze > 0 && idle(840).headX === 0)
+assert.ok(idle(2350).pawX < idle(1660).pawX)
+assert.ok(idle(2910).jaw < -.9 && idle(2910).lookDown && idle(3240).gaze > 0)
+assert.ok(idle(2720).headY > idle(2590).headY)
+assert.ok(idle(4680).pounce.hipX < idle(2720).pounce.hipX)
+for (let t = 2590; t < 5110; t += 10) assert.deepEqual([idle(t).pawX, idle(t).pawY], [9, 110])
+const exposure = require('../miniprogram/pages/bainian/exposure')
+assert.deepEqual([12.54, 13.29, 14.04].map(rushX), [74, 92, 110])
+assert.ok(Math.abs(rushX(13.289) - rushX(13.291)) < .01)
+for (const [key, starts, w, h] of [
+  ['supper', exposure.supper, 208, 216], ['offer', exposure.offer, 192, 136],
+  ['reunion', exposure.reunion, 304, 232], ['pounce', exposure.pounce.slice(0, -1).map(c => c[0]), 192, 123]
+]) {
+  assert.ok(Math.max(art[key].width, art[key].height) <= 2048)
+  const seen = new Set()
+  for (const [i, ms] of starts.entries()) {
+    const frames = []
+    const time = key === 'reunion' ? 12460 + ms : ms
+    scene.render({ ...context, drawImage(image, sx, sy, width, height, ...args) {
+      if (image === art[key] && !(key === 'pounce' && width === 132)) {
+        assert.equal(width, w)
+        assert.equal(height, h)
+        frames.push(sy / h * image.width / w + sx / w)
+      }
+      if (key === 'pounce' && image === art.parts) assert.notEqual(sy, 255)
+      context.drawImage(image, sx, sy, width, height, ...args)
+    } }, art, time, { day: key === 'pounce' ? 1 : 0, playing: key !== 'pounce', count: 3 })
+    assert.deepEqual(frames, [key === 'pounce' ? exposure.pounce[i][1] : i], `${key} @ ${time}ms`)
+    seen.add(frames[0])
+  }
+  assert.ok(seen.size >= 30)
+}
 for (const t of [100, 850, 3400, scene.CATCH_AT, 7830, 8140, 8660, scene.BOW_AT, 10140, 10510, scene.BLESSING_AT]) checkLimbs(t, true)
 checkLimbs(0, false, true)
 function scrollWidth(time) {
@@ -307,14 +349,18 @@ assert.equal(local.data.guestName, '阿梅')
 local.giftRibbon()
 assert.equal(local.data.ribbonCount, 0)
 local.startShow()
+assert.equal(local.data.phase, 'ready')
+assert.equal(local.audio, undefined)
+local.art = { ...art }
+local.context = context
+local.prepareShow()
+local.startShow()
 assert.equal(local.data.phase, 'performing')
 assert.equal(local.audio.src, '/assets/' + scene.MUSIC)
 local.toggleSound()
 assert.equal(local.audio.volume, 0)
 local.toggleSound()
 assert.ok(local.audio.volume > 0)
-local.art = art
-local.context = context
 local.drawFrame(local.startedAt + scene.BLESSING_AT - 1)
 assert.equal(local.data.phase, 'performing')
 local.drawFrame(local.startedAt + scene.BLESSING_AT)
@@ -358,7 +404,11 @@ assert.equal(restarted.data.name, '阿禾')
 assert.equal(restarted.data.blessing, '愿你四季平安。')
 assert.equal(restarted.data.ribbonCount, 2)
 assert.equal(restarted.data.hasGifted, true)
-const select = day => restarted.chooseDay({ detail: { value: String(day) } })
+restarted.context = context
+const select = day => {
+  if (!day) restarted.art = { ...art } // 本段预置图层，异步加载另测。
+  restarted.chooseDay({ detail: { value: String(day) } })
+}
 for (const [day, show] of scene.days.entries()) {
   select(day)
   assert.equal(restarted.data.show.title, show.title)
@@ -379,7 +429,7 @@ assert.equal(reopened.data.seconds, 26)
 const lampText = []
 reopened.art = art
 reopened.context = { ...context, fillText: value => lampText.push(value) }
-reopened.drawFrame(Date.now())
+reopened.prepareShow()
 assert.deepEqual(lampText, ['朝朝'])
 reopened.startShow()
 assert.equal(reopened.audio.src, '/assets/eve.mp3')
@@ -435,4 +485,46 @@ delete wx.showShareImageMenu
 wx.previewImage = options => { shared = options.urls }
 reopened.sharePainting()
 assert.deepEqual(shared, ['local.png'])
-console.log('16 场共 8880 帧素材裁切、三首配乐时长、除夕花灯称呼与收卡、常驻和采青动作、时序、换场、双亲友独立祝福、重进、挂带去重、年画排版与分享回退通过')
+async function checkCast() {
+  const demo = page()
+  const pending = []
+  demo.canvas = { createImage() {
+    const image = { set src(path) { pending.push({ image, path }) } }
+    return image
+  } }
+  demo.art = { ...art }
+  demo.context = context
+  const choose = value => demo.chooseDay({ detail: { value } })
+  choose(1)
+  assert.ok(scene.EVE_CAST.every(name => !demo.art[name]))
+  choose(0)
+  assert.equal(demo.data.sceneReady, false)
+  assert.deepEqual(pending.map(item => item.path), scene.EVE_CAST.map(name => `/assets/${name}.png`))
+  demo.startShow()
+  assert.equal(demo.data.phase, 'ready')
+  choose(1)
+  for (const item of pending.splice(0)) item.image.onload()
+  await demo.castLoading
+  assert.ok(demo.data.sceneReady && !demo.art.supper)
+  choose(0)
+  pending.shift().image.onload()
+  pending.shift().image.onerror()
+  pending.shift().image.onload()
+  await demo.castLoading
+  assert.equal(demo.data.sceneReady, false)
+  assert.ok(demo.noScene && scene.EVE_CAST.every(name => !demo.art[name]))
+  demo.drawFrame(Date.now()) // 封面和直接回礼不依赖三张除夕原画。
+  demo.skipShow()
+  assert.equal(demo.data.phase, 'greeting')
+  choose(1)
+  choose(0)
+  for (const item of pending.splice(0)) item.image.onload()
+  await demo.castLoading
+  assert.ok(demo.data.sceneReady && scene.EVE_CAST.every(name => demo.art[name]) && !demo.noScene)
+}
+checkCast().then(() => {
+  console.log('A/B/C 曝光和除夕按需加载、失败回退、16 场共 8880 帧素材裁切、三首配乐时长、除夕花灯称呼与收卡、常驻和采青动作、时序、换场、双亲友独立祝福、重进、挂带去重、年画排版与分享回退通过')
+}).catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
