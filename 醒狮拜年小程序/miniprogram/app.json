@@ -1,0 +1,9 @@
+{
+  "pages": ["pages/bainian/index"],
+  "window": {
+    "navigationBarTitleText": "醒狮拜年",
+    "navigationBarBackgroundColor": "#fbf4e7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fbf4e7"
+  }
+}

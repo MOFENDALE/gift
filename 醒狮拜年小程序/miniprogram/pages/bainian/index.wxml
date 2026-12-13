@@ -1,0 +1,60 @@
+<view class="page">
+  <canvas id="painting" type="2d" class="painting" aria-hidden="true"></canvas>
+  <view class="top">
+    <view class="date">{{show.title}}</view>
+    <button class="text-button sound" bindtap="toggleSound">{{muted ? '开启音乐' : '静音'}}</button>
+  </view>
+
+  <view class="title">{{mode === 'receive' ? guestName + (day === 15 ? '，元宵快乐' : '，新年好') : '写一张拜年卡'}}</view>
+  <view class="intro" wx:if="{{mode === 'receive'}}">{{phase === 'ready' ? name + '托醒狮给你捎来一句话。' : show.caption}}</view>
+  <view class="intro" wx:else>经典红金 · 已收到 {{ribbonCount}} 条彩带</view>
+
+  <view class="riddle" wx:if="{{show.riddle && phase !== 'ready' && mode === 'receive'}}">灯谜 · {{show.riddle}}<text wx:if="{{phase !== 'performing'}}">　谜底「{{show.answer}}」</text></view>
+  <view class="theater">
+    <canvas id="stage" type="2d" class="stage" bindtap="patLion" aria-label="{{show.title}}，轻拍醒狮"></canvas>
+    <view class="poster" wx:if="{{!sceneReady}}">
+      <image src="/assets/lion.png" mode="aspectFit" class="poster-lion" />
+    </view>
+  </view>
+
+  <block wx:if="{{mode === 'receive'}}">
+    <view class="panel">
+      <view wx:if="{{phase !== 'performing'}}" class="letter {{phase === 'blessing' ? 'arriving' : ''}}" aria-live="polite">
+        <view class="blessing">{{blessing}}</view>
+        <view class="signature"><text>{{name}} 敬贺</text><text class="seal">福</text></view>
+      </view>
+      <button wx:if="{{phase === 'ready' && sceneReady}}" class="primary" bindtap="startShow">看醒狮拜年 · {{seconds}} 秒</button>
+      <button wx:if="{{phase === 'performing' || phase === 'blessing'}}" class="text-button skip" bindtap="skipShow">跳过演出</button>
+      <button wx:elif="{{phase === 'ready' && !hasGifted}}" class="text-button skip" bindtap="skipShow">直接回礼</button>
+      <button wx:elif="{{phase === 'greeting' && !hasGifted}}" class="primary" bindtap="giftRibbon">给{{name}}的醒狮挂条免费彩带</button>
+      <view wx:if="{{hasGifted && (phase === 'ready' || phase === 'greeting')}}" class="gift-note" aria-live="polite">
+        <text class="red-mark">◆</text> 你挂的彩带已系好 · {{ribbonCount}} 位亲友来贺
+      </view>
+      <button wx:if="{{phase === 'greeting' && sceneReady}}" class="text-button skip" bindtap="startShow">重看演出</button>
+    </view>
+    <view class="foot" wx:if="{{phase === 'ready' || phase === 'greeting'}}">
+      <button class="text-button" bindtap="openOwner">改称呼与祝福</button>
+      <picker range="{{titles}}" value="{{day}}" bindchange="chooseDay"><view class="change">换一场 ▾</view></picker>
+      <button wx:if="{{sceneReady}}" class="text-button" loading="{{exporting}}" bindtap="sharePainting">发年画</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="panel editor">
+      <view class="field-title">送给谁</view>
+      <input value="{{draftGuest}}" bindinput="editGuest" maxlength="12" placeholder="朋友的名字或昵称" />
+      <view class="field-title">我的落款</view>
+      <input value="{{draftName}}" bindinput="editName" maxlength="12" placeholder="怎么称呼你" />
+      <view class="field-title">给亲友的祝福</view>
+      <textarea value="{{draftBlessing}}" bindinput="editBlessing" maxlength="40" auto-height placeholder="写一句新年祝福" />
+      <view wx:if="{{ribbonNames}}" class="gift-note">{{ribbonNames}} 给醒狮挂了彩带</view>
+      <view class="field-title">模拟亲友收卡</view>
+      <view class="friends">
+        <button wx:for="{{friends}}" wx:key="id" data-id="{{item.id}}" class="friend {{guestId === item.id ? 'active' : ''}}" bindtap="chooseGuest">亲友 {{index + 1}}</button>
+      </view>
+      <button class="primary" bindtap="openCard">预览给朋友的拜年卡</button>
+    </view>
+    <view class="foot">本地试玩 · 彩带保存在当前开发环境</view>
+  </block>
+  <view class="notice" wx:if="{{notice}}" aria-live="polite">{{notice}}</view>
+</view>

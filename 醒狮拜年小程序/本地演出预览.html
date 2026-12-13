@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醒狮拜年 · 除夕至元宵</title>
+<style>
+  :root { font: 16px/1.5 "Microsoft Yahei", sans-serif; color: #3c2a21; background: #fbf4e7; }
+  * { box-sizing: border-box; }
+  body { margin:0; }
+  main { width: min(100%, 550px); margin: auto; padding: 24px 18px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#87392d; font-size:.9rem; }
+  h1 { font: bold clamp(1.8rem, 7vw, 2.9rem)/1.18 KaiTi, STKaiti, SimSun, serif; margin:10px 0; color:#702f26; }
+  canvas { width:100%; height:auto; display:block; border:1px solid #c69c66; border-radius:12px; background:#efe1bf; cursor:pointer; }
+  p { margin:10px 0; }
+  .note { color:#6d5848; font-size:.88rem; }
+  button { font:inherit; cursor:pointer; color:#85392c; border:0; background:none; border-radius:6px; padding:8px; }
+  .main { display:block; width:100%; background:#a23e30; color:#fff8e6; padding:11px 17px; }
+  .main:disabled { background:#ebd8b7; color:#67422d; cursor:default; }
+  .actions { margin-top:14px; }
+  select { min-width:0; max-width:100%; padding:7px 3px; border:0; border-bottom:1px solid #ba8955; background:transparent; color:#7c3021; font:600 14px "Microsoft Yahei",sans-serif; }
+  #audio-toggle { white-space:nowrap; }
+  #riddle { font-size:14px; color:#9c3524; }
+  .edit { display:flex; align-items:center; gap:10px; font-size:14px; color:#7c3021; margin:0 0 12px; }
+  input { flex:1; min-width:0; padding:6px; border:0; border-bottom:1px solid #ba8955; background:transparent; color:#552c25; font:inherit; }
+  .tools { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; border-top:1px solid #decaa9; padding-top:9px; font-size:14px; }
+  .tools button { padding:8px 0; }
+  .tools label { position:relative; padding:8px; color:#176458; }
+  .tools select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+  .tools label:focus-within { outline:2px solid #176458; }
+  #personal { margin:10px 0; }
+  h1, #intro { overflow-wrap:anywhere; }
+
+  textarea { display:block; width:100%; font:16px/1.6 KaiTi,serif; padding:9px; margin-top:8px; border:1px solid #d0a86c; background:#fff8e7; color:#552c25; }
+  button:focus-visible { outline: 2px solid #145d55; outline-offset: 3px; }
+  #skip, #replay { display:block; margin:6px auto; font-size:.88rem; }
+  .letter {
+    margin: 0 0 11px;
+    padding: 10px 16px 9px;
+    color: #702a21;
+    background: #fff3d8;
+    border: 1px solid #cb9554;
+    border-left: 4.5px solid #982e23;
+    border-right: 4.5px solid #982e23;
+    box-shadow: inset 0 0 0 2.5px #ffedca, inset 0 0 0 3.5px #e6c38d;
+    font-family: STKaiti, KaiTi, SimSun, serif;
+  }
+  .signature { font-size: 14.5px; line-height: 1.45; }
+  .blessing { font-size: 19px; line-height: 1.52; margin: 3px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .signature { display: flex; align-items: center; justify-content: flex-end; gap: 6px; overflow-wrap: anywhere; }
+  .seal { background: #ac3023; color: #fff2cf; font-size: 15px; text-align: center; line-height: 20px; width: 20px; flex-shrink: 0; border-radius: 2px; transform: rotate(-6deg); }
+  .arriving { animation: unfold .42s ease-out; }
+  .arriving .seal { animation: stamp .68s ease-out; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes stamp { 0%, 58% { opacity: 0; transform: scale(1.6) rotate(-11deg); } 82% { opacity: 1; transform: scale(.88) rotate(-6deg); } 100% { transform: scale(1) rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .arriving, .arriving .seal { animation:none; } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><span id="title"></span><button id="audio-toggle" type="button" aria-pressed="false">静音</button></header>
+  <h1></h1>
+  <p class="note" id="intro"></p>
+  <p id="caption" class="note" hidden>醒狮起身采青，讨个好彩头。</p>
+  <p id="riddle" hidden></p>
+  <canvas id="stage" role="button" tabindex="0" aria-label="轻拍红金醒狮"></canvas>
+  <div class="actions">
+    <section id="blessing" class="letter" aria-live="polite" hidden>
+      <div class="blessing"></div>
+      <div class="signature"><span></span><span class="seal">福</span></div>
+    </section>
+    <button id="start" class="main" type="button" disabled>正在准备演出</button>
+    <button id="skip" type="button">直接回礼</button>
+    <button id="gift" class="main" type="button" hidden>挂条免费彩带</button>
+    <button id="replay" type="button" hidden>重看演出</button>
+  </div>
+  <p class="note" id="hint" role="status"></p>
+  <nav class="tools" aria-label="制作与预览">
+    <button id="edit" aria-expanded="false" aria-controls="personal">改称呼与祝福</button>
+    <label>换一场 ▾<select id="days" aria-label="换一场年俗演出"></select></label>
+    <button id="save" disabled>保存年画</button>
+  </nav>
+  <section id="personal" hidden>
+    <label class="edit">送给<input id="guest" maxlength="12" value="阿梅" placeholder="朋友名字"></label>
+    <label class="edit">落款<input id="author" maxlength="12" value="小林" placeholder="怎么称呼你"></label>
+    <label>拜年句<textarea id="message" maxlength="40" rows="2"></textarea></label>
+  </section>
+</main>
+<script src="./预览图层.js"></script>
+<script>var module = { exports: {} }</script>
+<script src="./miniprogram/pages/bainian/festival.js"></script>
+<script>
+  const catalog = module.exports
+  function require(path) {
+    if (path === './festival') return catalog
+    if (path === './eve') return eveShow
+    throw new Error(path)
+  }
+</script>
+<script src="./miniprogram/pages/bainian/card.js"></script>
+<script>const cardModel = module.exports</script>
+<script src="./miniprogram/pages/bainian/eve.js"></script>
+<script>const eveShow = module.exports</script>
+<script src="./miniprogram/pages/bainian/scene.js"></script>
+<script>
+  const player = module.exports
+  const previewCanvas = document.querySelector('#stage')
+  const start = document.querySelector('#start')
+  const gift = document.querySelector('#gift')
+  const replay = document.querySelector('#replay')
+  const caption = document.querySelector('#caption')
+  const blessing = document.querySelector('#blessing')
+  const intro = document.querySelector('#intro')
+  const hint = document.querySelector('#hint')
+  const audioButton = document.querySelector('#audio-toggle')
+  const skip = document.querySelector('#skip')
+  const selector = document.querySelector('#days')
+  const recipient = document.querySelector('#guest')
+  const personal = document.querySelector('#personal')
+  const puzzle = document.querySelector('#riddle')
+  let day = location.hash === '#eve' ? 0 : player.today()
+  player.days.forEach((item, i) => selector.add(new Option(item.title, i)))
+  selector.value = day
+  const card = cardModel.restore(null, day)
+  const message = document.querySelector('#message')
+  const author = document.querySelector('#author')
+  const editButton = document.querySelector('#edit')
+  const save = document.querySelector('#save')
+  const drafts = player.days.map(item => item.blessing)
+  const music = new Audio('./miniprogram/assets/' + player.musicFor(day))
+  function setShow() {
+    const show = player.days[day]
+    document.querySelector('#title').textContent = show.title
+    document.querySelector('h1').textContent = (recipient.value.trim() || '朋友') + (day === 15 ? '，元宵快乐' : '，新年好')
+    intro.textContent = (author.value.trim() || '朋友') + '托醒狮给你捎来一句话。'
+    caption.textContent = show.caption
+    blessing.querySelector('.blessing').textContent = message.value.trim() || show.blessing
+    blessing.querySelector('.signature span').textContent = author.value.trim() + ' 敬贺'
+  }
+  function ready() {
+    message.value = drafts[day]
+    setShow()
+    start.textContent = '看醒狮拜年 · ' + player.durationFor(day) / 1000 + ' 秒'
+    start.hidden = intro.hidden = blessing.hidden = false
+    caption.hidden = puzzle.hidden = replay.hidden = gift.hidden = true
+    skip.hidden = giftAt != null
+    skip.textContent = '直接回礼'
+    save.disabled = !assembled
+    editButton.disabled = false
+    blessing.classList.remove('arriving')
+    hint.textContent = giftAt == null ? '' : '醒狮带着你挂的彩带来拜年了。'
+  }
+  function toggleEdit(open) {
+    personal.hidden = !open
+    editButton.textContent = open ? '收起编辑' : '改称呼与祝福'
+    editButton.setAttribute('aria-expanded', String(open))
+  }
+  editButton.addEventListener('click', () => {
+    toggleEdit(personal.hidden)
+    if (!personal.hidden) recipient.focus()
+  })
+  personal.addEventListener('input', () => {
+    drafts[day] = message.value
+    setShow()
+    hint.textContent = ''
+  })
+  selector.addEventListener('change', () => {
+    day = Number(selector.value)
+    music.pause()
+    music.src = './miniprogram/assets/' + player.musicFor(day)
+    started = null
+    initializedAt = performance.now()
+    finished = false
+    ready()
+  })
+  music.volume = .75
+  const ctx = player.prepareCanvas(previewCanvas)
+  let initializedAt = performance.now()
+  let assembled
+  let started
+  let finished = false
+  let giftAt
+  let patAt
+  ready()
+  save.addEventListener('click', () => {
+    const draft = cardModel.edit(cardModel.restore(card, day), author.value, message.value, card.guestId, recipient.value)
+    if (!draft) {
+      toggleEdit(true)
+      hint.textContent = '请填好朋友名字、落款和拜年祝福。'
+      return
+    }
+    try {
+      const canvas = document.createElement('canvas')
+      player.drawPostcard(canvas, assembled, giftAt == null ? draft : cardModel.giveRibbon(draft, draft.guestId))
+      const link = document.createElement('a')
+      link.href = canvas.toDataURL('image/png')
+      link.download = '送给' + draft.guests[draft.guestId] + '的' + player.days[day].motto + '.png'
+      link.click()
+      hint.textContent = '已生成年画，可把下载的图片发给朋友。'
+    } catch (error) {
+      hint.textContent = '年画生成失败，请检查预览图层后重试。'
+    }
+  })
+
+  Promise.all(player.ART.map(name => new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve([name, image])
+    image.onerror = reject
+    image.src = location.protocol === 'file:' && window.previewImages ? window.previewImages[name] : './miniprogram/assets/' + name + '.png'
+  }))).then(images => {
+    assembled = Object.fromEntries(images)
+    save.disabled = start.disabled = false
+    if (start.hidden) replay.hidden = false
+    requestAnimationFrame(draw)
+  }).catch(() => {
+    hint.textContent = '演出图层没有加载，请从小程序目录打开此文件。'
+  })
+
+  function begin() {
+    if (!assembled || started != null) return
+    toggleEdit(false)
+    editButton.disabled = save.disabled = true
+    setShow()
+    puzzle.textContent = player.days[day].riddle ? '灯谜 · ' + player.days[day].riddle : ''
+    puzzle.hidden = !player.days[day].riddle
+    skip.textContent = '跳过演出'
+    started = performance.now()
+    finished = false
+    patAt = null
+    start.hidden = true
+    skip.hidden = false
+    hint.textContent = ''
+    intro.hidden = true
+    caption.hidden = false
+    blessing.hidden = true
+    gift.hidden = true
+    replay.hidden = true
+    music.currentTime = 0
+    music.play().catch(() => {})
+  }
+
+  function showLetter(animate) {
+    puzzle.hidden = !player.days[day].riddle
+    if (player.days[day].answer) puzzle.textContent = '灯谜 · ' + player.days[day].riddle + '　谜底「' + player.days[day].answer + '」'
+    blessing.classList.toggle('arriving', animate)
+    blessing.hidden = false
+    start.hidden = true
+    skip.hidden = started == null
+  }
+
+  function finish(skipped, now = performance.now()) {
+    started = null
+    initializedAt = now
+    finished = !skipped
+    music.pause()
+    editButton.disabled = false
+    save.disabled = !assembled
+    skip.hidden = true
+    if (skipped) {
+      toggleEdit(false)
+      setShow()
+      intro.hidden = true
+      caption.hidden = false
+      showLetter(false)
+    }
+    gift.hidden = giftAt != null
+    replay.hidden = !assembled
+    if (giftAt != null) hint.textContent = '彩带已挂到醒狮身上。'
+  }
+
+  function draw(now) {
+    if (started != null && now - started >= player.blessingFor(day) && blessing.hidden) {
+      showLetter(true)
+    }
+    if (started != null && now - started >= player.durationFor(day)) {
+      finish(false, now)
+    }
+    player.render(ctx, assembled, now - (started ?? initializedAt), {
+      recipient: recipient.value.trim() || '朋友',
+      day, playing: started != null, cover: started == null && !finished,
+      finished,
+      count: giftAt != null ? 1 : 0,
+      ribbonAge: giftAt != null ? now - giftAt : Infinity,
+      patAge: patAt != null ? now - patAt : Infinity
+    })
+    requestAnimationFrame(draw)
+  }
+
+  function patLion() {
+    if (started == null) patAt = performance.now()
+  }
+  previewCanvas.addEventListener('click', patLion)
+  previewCanvas.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      patLion()
+    }
+  })
+  start.addEventListener('click', begin)
+  skip.addEventListener('click', () => finish(true))
+  replay.addEventListener('click', begin)
+  gift.addEventListener('click', () => {
+    giftAt = performance.now()
+    patAt = giftAt
+    gift.hidden = true
+    hint.textContent = '彩带已挂到醒狮身上。'
+  })
+  audioButton.addEventListener('click', () => {
+    music.muted = !music.muted
+    audioButton.textContent = music.muted ? '开启音乐' : '静音'
+    audioButton.setAttribute('aria-pressed', String(music.muted))
+  })
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# 微信开发者工具、依赖和本地凭据
+project.private.config.json
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 交接用的本地成片、截图和参考图。小程序运行素材随代码跟踪。
+/醒狮拜年交接/*.mp4
+/醒狮拜年交接/*.webp
+/醒狮拜年交接/*.png
+/醒狮拜年交接/*.jpeg
+/醒狮拜年交接/*.jpg
