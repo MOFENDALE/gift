@@ -1,0 +1,44 @@
+# 回灯渡 · 角色试映 V2.3
+
+直接打开 [index.html](index.html)。不用服务端、微信账号或生成脚本。首屏是放映台，按「播放」从松弛站立看起；每部片独立停尾，不把尾帧硬接回第一帧。下方可切镜位对照、三档原格和人物设定。建议先关掉时间提示看懂动作，再跳关键格。所有片均为默片试演，无音乐或配音。
+
+|镜头|原速 / 半速|演员不同画面 / 电影格|查验|
+|---|---|---:|---|
+|小狮子与绣球|[8 秒](film/lion.mp4) / [16 秒](film/lion-half.mp4)|160 / 240|[草稿与清稿](lion/README.md)，[接触表](film/lion-keys.png)|
+|外婆开门|[4 秒](film/door.mp4) / [8 秒](film/door-half.mp4)|65 / 120|[门棱与退步](door/README.md)，[接触表](film/door-keys.png)|
+|娘，快看|[4.5 秒](film/pair.mp4) / [9 秒](film/pair-half.mp4)|125 / 135|[牵手与停步](pair/README.md)，[接触表](film/pair-keys.png)|
+|换脚转身|[3.2 秒](film/turn.mp4) / [6.4 秒](film/turn-half.mp4)|95 / 96|[八向与体姿](turn/README.md)，[接触表](film/turn-keys.png)|
+|眉眼与叩口|[2 秒](film/face.mp4) / [4 秒](film/face-half.mp4)|53 / 60|[眼睑与口型](face/README.md)，[接触表](film/face-keys.png)|
+
+**尺寸与限制。** 480×270 为近景检查台，1× 是画布原寸，2× 至 4× 可横向滚动。390 是 CSS 宽度，在窄窗口仍可滚动；[手机版面](phone.png) 是 390×219 缩览，不是真机截图。MP4 由场景像素最近邻四倍投至 1920×1080，H.264、4:2:0，红金相邻处请以无损图集为准。半速只翻倍显示时间，不生成中间画；四分之一速在台上选。画册使用大图集作离线审片，不是小程序上线包，尤其不承诺低内存手机可解码全部图集。
+
+## 改稿顺序
+
+- [四个旧格](reference/board.png)、[三档效果](lion/density.png)、[版本抽样依据](compare/README.md)。[同框](world.png) 里孩子指向狮子，沈阿婆站在对岸方向；不是游戏内固定身高。三档的场景共用旧底图，只比较演员。人物选择约三头半的 B 组，狮子先用 240 档，均未定稿。
+- 狮子逐格改 `lion/cels.png` 或改 `lion/ink.py` 后重导到**临时目录**比较。重新运行排版不会改原格。门、母女、表情、换脚的原画与曝光在各自目录；手部另有[点阵稿](hands/clusters.txt)。`door/cuff.png`、`door/shift.png`、`pair/turn.png` 是返修时摘出的记录，非运行依赖。
+- 片场用 `film/片名.png` 做静底，`-scene.webp` 为含对手、道具和地影的透明层，`-actor.webp` 是独立演员。均十列，480×270 一格。`film/片名.js` 中 `layers[0/1][电影帧]` 给两层各自的零基格号；格内放置已完成，两张**不能叠加**。可以照表取任一透明关键帧，不用解码有损视频。演员不同画面数量按 RGBA 去重，不把它叫作手绘张数。
+
+## 重建与验证
+
+观看无需下列环境。制作在 Windows，Python 3.12（Pillow、NumPy）、微软雅黑/楷体、Node 24（能解析 `sharp`、`@napi-rs/canvas`、`playwright`）、Chrome、含 libx264 和 setts 的 FFmpeg。FFmpeg 放 PATH 或把 `FFMPEG` 设为可执行文件；V2.2 的比对脚本也读取该变量。工作目录仓库根。先在干净副本执行，重跑会更新同名文件。不要将旧版演员生成器当作新版入口。
+
+```powershell
+$pix='平安镇美术/pixel'; $work="$env:TEMP/pingan21/v23"
+$env:PYTHONUTF8=1; $env:PYTHONDONTWRITEBYTECODE=1
+node "$pix/lion/layout.cjs" "$work/pencil"
+python "$pix/lion/ink.py" "$work/pencil" --first
+python "$pix/lion/ink.py" "$work/pencil"
+# 仅在确认要用脚本稿替换库中手修版时，逐个核对 $work/ink 后复制相应 PNG、CSV。
+python "$pix/door/door.py"
+python "$pix/pair/action.py"
+python "$pix/turn/step.py" "$work/turn"
+python "$pix/face/face.py" --frames
+python "$pix/stage.py" $work
+python "$pix/plates.py" $work
+python "$pix/compare/compare.py"
+python "$pix/verify.py"
+node "$pix/check.cjs" --play
+node 醒狮拜年小程序/tests/local.cjs
+```
+
+`stage.py` 可在工作目录参数后指定 `lion door pair turn face` 的子集；改了狮子还需更新两段人物的对手戏。`plates.py` 依赖上述垫稿、初稿和最新接触表。`verify.py`、`check.cjs` **只依赖入库成果**，前者逐格比对无损层与两档解码视频，后者用本机 Chrome 模拟操作和截图；不传 `--play` 只试三速操作，传入才按真实时间逐片播完。

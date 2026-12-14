@@ -1,0 +1,378 @@
+01 自然下垂 沈 ↓ 6 4 2
+...assssssh                .assssh          .ssf
+...asfffffh                .asfffh          .sff
+...asfffffh                .asfffh          sssf
+..asffffffh                .sffffh          asff
+..asffffffh                .sffffh          .sfs
+.asfffffffh                sfhfffh          .sfs
+.asfhfffffh                sfsffff          .a.s
+.sfhffffffh                asffsff          .a
+sfhffffhfff                .asfsff
+sffsfffffhf                .asfsfs
+sfsaaffffff                .asfsfa
+ss.asfsfffs                ..sfsfa
+...asfsffss                ..sssf
+...asfsffsf                ...as
+...asfsffsf
+...asfsffsf
+...asfaffsa
+....sfafsfa
+....ss.sfa
+.....a.sfa
+.......sa
+
+02 放松半握 林 ↓ 6 4 2
+..asssssssh                .assssh          .ssf
+..asffffffh                .asfffh          .sff
+..asffffffh                .affffh          .sff
+..afffffffh                .sffffh          sfff
+.asfffffffh                sfhfffh          sfss
+.sffhfffffh                sfssfff          .asa
+.sfssfffffh                fssffff          ..a
+sfsaaffffff                .assffsf
+sfaaasfffff                ..asfsfs
+sf..asfsffs                ..asssfa
+a...asfsffs                ...asa
+....asfsffs                ...ss
+...sfsssfsa
+...fsasssfa
+...asassfa
+....aaafa
+.....ssa
+.....aa
+
+03 握拳 禾 ↓ 5 3 2
+..assssf                   .assf            .sf
+..asffff                   .asff            sff
+.affffffh                  sfffh            fss
+.sffhfffh                  fhsff            sa
+sfhfffhff                  sfsfs
+sffssfsff                  .asss
+.sfffssfs                  .aaa
+..asasfsf
+..ssfsfsa
+...aaaaa
+
+04 手背朝外 沈 ↑ 9 4 2
+.......fh                  ....f            ..f
+.......fh.ff               ..f.hf           .fff
+....ff.fh.fh               ..f.hf.f         .fff
+....fh.fh.fhs              ..f.ff.f         .fff
+....fh.ff.fs.fs            ..fsffsf         sfff
+....ff.ff.fs.ff            ..fsffsf         .sfs
+....ff.ff.fs.fs            ..fsffsf         ..fs
+....ff.ff.fs.fs            f.sfffhf         ..as
+fs..ff.ff.fs.fs            sfsffffs
+fs..ff.ff.fssfs            .fffffsa
+ffs.ffsfhsffsfs            ..sfffs
+.ffssfffhffhffs            ...ffs
+..ffsfffffffffs            ...ffs
+...fffffffffffs            ...ssa
+....ffsfffffsfs
+.....ffsfffffsa
+......fffffffsa
+......sffffffs
+.......fffffsa
+.......hffffs
+.......fffssa
+.......ssssaa
+
+05 手掌侧面 沈 ↑ 4 3 1
+....ff                     ..ff             .f
+....fh                     ..ff             .f
+...sfh                     ..ff             .f
+...ffh                     ..sf             sf
+...ffh                     ..sf             sf
+...ffh                     .asf             sf
+...sfh                     .asf             sf
+..asfh                     .sff             sf
+..asff                     .sfs
+..asffs                    .assf
+..sfffs                    .asff
+.sffffs                    ..sff
+.shffss                    ..sff
+.sfffas                    ..ass
+.asffsa
+.asfffs
+.assffs
+..asffs
+..asfff
+..asfff
+..asffs
+..aasss
+
+06 掌心朝外 沈 ↑ 7 4 2
+.......fh                  .....f           ..f
+.......fh                  ...f.f           .ff
+...fh..fh..fh              ...f.f.f         .fffs
+...ff..ff..ff              ...f.f.s         .fffs
+...ff..fs..fs              .f.f.f.f         .sfff
+...ff..ff..fs              .f.f.f.s         .ssfsf
+f..fs..ff.ff               .fsfffff         ..ffs
+fh..ff.ff.ff               .fffffff         ..sa
+ff..ff.ff.fs               .ssssfs.ff
+.ffssfsffsfs               .fsffssff
+.fffsfffffff....fh         .fsfffff
+.sfffsssssffs..fff         ..sfffs
+..fffffffssfs.ffs          ...sffa
+..fffffffffsfffs           ...sss
+..sfffsssssfffsa
+...fsfffffsfffs
+...ffsfffsfffs
+...sfsfffsffs
+....affffffsa
+.....sffffsa
+.....sffffs
+.....sssssa
+
+07 掌心朝上 沈 → 8 5 3
+.........hf                .....ff          ..f...f
+.........fhf               ......ff....ff   ..ssfff
+..........fhf.........hf   .......fffhhf    ffffs
+...........fffff..fhhff    fffffffffff      ssa
+.......ffffffffffhffsa     sssffsssaa
+..fffhhfffffssffffsa       assffaa
+fhfffffsssffffffsa         ..aaa
+sfffffffsssffffsa
+assffffffffffsa
+asssssssssssaa
+aaaasssssaa
+...aaaaa
+
+08 手指微曲 林 → 8 5 3
+.........fffffff           .....fffff       ...fff
+.......fhhhhhfffhf         ...fhhfffff      .ffffsf
+.....ffffffffffsfff        ..ffffffsff      fffsa.s
+...fffffffffffffsff        ffffffff.sf      ss
+fhfffffffffsssfffsf        sffffsf..s
+sfffffffffsss.sffsf        assssff
+sffffffsffhff..sfs         ..asss
+asfffsffssfhh...a
+assssff..sffs
+aaasff....as
+...asa
+
+09 指向 禾 → 9 5 3
+..................fhf      ........ff       ....ff
+...............fhhffs      ......fff        ..fff
+............fhhffsa        ...ffff          fffsa
+.........fhhffsa           .ffffss          ss
+.......fffffsa             fffsaff
+.....ffffffsa              ssffsa
+...fhhfffaaaf              .aaa
+fffffffssfffs
+sffffffhfsaa
+sfffsssfffsf
+assffffaasfs
+aassssssssa
+...aaaaaa
+
+10 招手 沈 ↑ 9 6 3
+......ff                   ....ff           ..ff
+.....fhhf..hf              ..f.hf.f         .sf.f
+..hf.sfss..fhf             .ff.sf.ff        .sfff
+..ff..sf...sff             .sf.ff.sf        .sfff
+..sff.ff...ff..hf          ..f.ff.f.f       .fffsf
+...ff..ff.ff..fff          ..fsffsfff       .sfff
+...sff.ffsfh..sf           ..ffffffs        ..sfs
+....ffffffffffsf           ..fsssss.ff      ..as
+....sffffffffff            ..ffffffff
+....sffsssssfff...hf       ..sffsff
+....sfsffffffff..fff       ...sfff
+....sffssfffffssfff        ...ssff
+....affffssffsfff          ...asss
+.....sfsffffsfff
+.....sffsfffsff
+.....asffffffs
+......sfffffs
+......asffffs
+......asssss
+
+11 牵手 林 → 5 3 2
+......fhhfff               ..ffff           .fff
+....fhffffffhf             .ffffff          ffsf
+.fhfffffffffff             fffffsf          ass
+ffffffffffffff             sffsss
+sffffffssssssf             assss
+asfffssssssssf             .aaa
+asffssssssssa
+aasssssssssa
+...assssssaa
+.....aaaaaa
+
+12 扶门 沈 → 8 5 2
+...........ffhhffffff      .......fffff     ...ffff
+........fhhfffffffffff     .....fffffff     .fffssf
+......ffffffffffsssss      ...fffsssss      ffffff
+....fhhffffffssaaa         .fffffffffff     ssffsa
+..fhffffffffffhhfffffff    ffffffssaaa      ..aa
+ffffffffffffffffffffffs    sffffffsfff
+sffffffffffssssssssssa     assfffffssa
+sffffffffffaaaaaa          .assssfff
+sfffffffffffhffffffff      ...aaaaa
+asfffsffffffffffffffs
+asfffsffffssssssssaa
+aassffsssssaaaa
+..assssffffffffff
+...aasssssssssssa
+.....aaaaaaaaaa
+
+13 端碗 沈 → 6 4 2
+...............fffhhfff    ........ffff     ....fff
+.............fhhfffffff    .......ffffs     .ffffs
+...........fffffffsssa     ....fffffaa      fffss
+......fffffffffffaa        ffffffsaa        ss
+...fhhfffffffffffs         ssssfsa
+ffffffffffffsssaa          aassa
+sffffffssssssaa            ..a
+assfffffffsa
+assssssssaa
+aaaassssa
+...aaaa
+
+14 提篮 林 ↓ 7 4 2
+...asssssssh               .assssf          .ssf
+...asffffffh               .asfffh          .sff
+..asfffffffh               .sffffh          sfff
+..sfffffffffh              sfffffh          fsfs
+.sffffffffffh              ffsfffs          sssa
+.fhffhffhffhf              ffsfsfs
+.fffsffsffsff              ssfsfsf
+sffsaffsffsff              asssssa
+sfsaaffsffsff              .aaaaa
+sfaaaffsffsff
+aa..sffsffsfs
+....sffsffsfa
+....sffssssa
+....ass.aaa
+
+15 抚摸 林 → 3 2 1
+......ffffhhhfffff         ....fffffff      ..ffff
+...fhffffffffffffffhf      .fhhfffffffhf    ffffff
+fhfffffffffffffffffffhf    fffffffffffff    ss...ff
+sfffffffsssssffffffffff    sssss..sssssf
+asssssssssssassssfffffff   aaasss....ass
+aaassffffsa..aaaassssfff
+....assfffs.......aaasss
+.....aassffa..........aa
+.......aaa
+
+16 拥抱 林 → 9 5 3
+...............ffhhf       .........ff      .....ff
+.............fffffff       .......fff       ...fff
+...........fffffsa         .....fffss       ..ffsf
+..........ffffsa           ....sfff.ff      ffffff
+........ffffff..ffhhff     .fffffffff       ssfff
+.......ffffffffffhfffff    fffffsaaa        ..ss
+....fhhfffffffffffsssa     sffffffsff
+..ffffffffffffsaaa         assffffff
+fhffffffffffffffffffhf     .asffffs
+sfffffsffffffffffffffs     ...assssf
+sfffffsffffffssssssaa      .....aa
+asfffffsfffffaaaa
+assffffsfffffffffff
+.aaassssffffffffffs
+....asssssssssssaa
+.....aasssffffff
+........aasssssa
+...........aaa
+
+17 收拇 沈 ↑ 6 3 1
+......ff                   ...f             .f
+....f.hf                   ..ff             .ff
+....h.hf.f                 ..ff.f           .ff
+....fsff.hf                ..ff.f           .ff
+....fsff.sf                ..ffsf           sff
+....fsff.sf                ..ffsf           .sf
+....fsff.ss                ..ffsf           .sf
+....fsffssf                .sffsf           .sf
+...sfsffssf                fsffsf
+ff.sfffffff                sffffs
+fhsfffhfffs                .sfffs
+.sffffffffs                .sffs
+..sfffffffs                ..ffs
+..affffffs                 ..ssa
+...sfffffs
+...sfffffs
+...sfffffs
+...affffs
+....sfffs
+....sfffs
+....asssa
+
+18 露拇 沈 ↑ 4 3 1
+....hf                     ...f             .f
+....ff                     .f.f             ff
+..f.sf.ff                  .f.ff            ff
+..h.sf.hf                  .f.ff            ff
+..f.sf.sf                  .f.ff            fff
+..f.ss.sf                  .ffff            sff
+.fssfs.ff                  sffff            sf
+.fssfs.ff                  sfffss           ss
+.sfsfsfff                  sssssff
+.sfffffff                  .ffffs
+.sfffffff.ff               .sfffs
+.sffsssff.fh               .sffs
+.sfffffsfff                .affs
+.sfffffsfff                .asss
+.asfffsfff
+..sfffsff
+..sffsff
+..sffffs
+..affffs
+..sffffs
+..asssss
+
+19 回勾 沈 ↑ 8 5 2
+......fff                  ...ff            .ff
+...ffffhhf.ff              .ffhhf           fssf
+..fhhfsffs.fhf             .fhssff          ffff
+..sffsasss.sff             .sssffs          .ffsf
+..asssfffsffs.ff           .fffffsf         .sff
+...fffffffffffff           .fssssff         .sfs
+...fffssssffffs            .fffffff         .ass
+...sfffffffsff...f         .sffffsf
+...sfffffsffff..fh         ..sfffs
+...sffsssfffff.ff          ..sfff
+....sfffffsfsfff           ..asss
+....sfsffffsfff
+....sffsfffsff
+.....affffffs
+.....sfffffs
+.....sfffffs
+.....asssss
+
+20 幼拳 禾 → 5 3 2
+....fffff                  ...ff            .ff
+..fhhfffhf                 .fffff           ffsa
+.fffffffaf                 fffssf           sss
+ffffsssffa                 sffasa
+sffffffsaf                 .asss
+sffsssfffa
+asfffffasf
+.asssssssa
+...aaaaaa
+
+21 弯指 禾 → 6 4 2
+......ffff                 ...fff           ..fff
+....fhfffffhf              ..fffff          fff.s
+..fffffffssff              .fffssf          ssa
+.ffffffsa..sf              fffss.a
+fffffffssf..a              sfffs
+sffffffsaf                 .asss
+sffsssfffa
+asfffffasf
+.asssssssa
+...aaaaaa
+
+22 半伸 禾 → 7 4 2
+.......fffffffff           ....fffff        ..fff
+.....fhhfffffffhf          ...fffffa        fff
+....ffffffaasasss          .fffs            sssa
+...ffffffa                 fffssf
+.fhffffssf                 sfffs
+fffffffsaf                 .asss
+sffsssfffa
+asfffffasf
+.asssssssa
+...aaaaaa

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>回灯渡 · 像素角色试映｜平安镇 V2.3</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111927;
+        --ink: #fff1d6;
+        --line: #394559;
+        --gold: #ffc679;
+        --muted: #adc0ca;
+        --red: #b73724;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 'Microsoft YaHei',
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1184px;
+        margin: auto;
+        padding: 0 26px;
+      }
+      header,
+      .row,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        height: 82px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      nav {
+        display: flex;
+        gap: 22px;
+      }
+      .brand,
+      h1,
+      h2 {
+        font-family: STSong, SimSun, serif;
+      }
+      .brand {
+        letter-spacing: 0.12em;
+        font-size: 21px;
+      }
+      .seal {
+        font-size: 16px;
+        color: #fff8d7;
+        letter-spacing: 0;
+        background: var(--red);
+        padding: 5px;
+        margin-right: 12px;
+        border: 3px double #ec9e70;
+      }
+      a {
+        color: var(--gold);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      button,
+      select {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        min-height: 40px;
+        padding: 7px 13px;
+        border-radius: 3px;
+      }
+      option {
+        background: var(--bg);
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+      }
+      button[aria-pressed='true'],
+      #go {
+        background: var(--gold);
+        color: #201829;
+        border-color: var(--gold);
+      }
+      :focus-visible {
+        outline: 3px solid #8de9d7;
+        outline-offset: 3px;
+      }
+      h1,
+      h2 {
+        letter-spacing: 0.055em;
+        line-height: 1.2;
+        margin: 0;
+        font-size: clamp(26px, 4vw, 42px);
+      }
+      h2 {
+        font-size: 31px;
+      }
+      small,
+      .mono,
+      output {
+        font:
+          14px/1.6 Consolas,
+          monospace;
+        color: var(--muted);
+      }
+      .cap {
+        color: var(--gold);
+        letter-spacing: 0.14em;
+        font-size: 13px;
+      }
+      #player {
+        padding-top: 24px;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      #reels {
+        margin: 15px 0 13px;
+      }
+      #reels button {
+        flex: 1;
+        white-space: nowrap;
+      }
+      #window {
+        overflow: auto;
+        background: #0b101b;
+        max-width: 100%;
+      }
+      canvas {
+        display: block;
+        width: min(960px, 100%);
+        height: auto;
+        image-rendering: pixelated;
+        margin: auto;
+      }
+      #scrub {
+        display: block;
+        accent-color: var(--gold);
+        width: 100%;
+        margin: 8px 0;
+        height: 23px;
+        cursor: pointer;
+      }
+      #counter {
+        color: var(--ink);
+        min-width: 157px;
+        text-align: center;
+      }
+      .info {
+        margin: 16px 0 0;
+        color: var(--muted);
+      }
+      #markers {
+        display: flex;
+        overflow: auto;
+        gap: 5px;
+        margin: 10px 0 16px;
+      }
+      #markers button {
+        font:
+          14px Consolas,
+          monospace;
+        padding: 5px 8px;
+        min-height: 36px;
+      }
+      #markers .current {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 17px;
+      }
+      .chapter {
+        border-top: 1px solid var(--line);
+        margin: 50px 0 30px;
+        padding-top: 24px;
+      }
+      .spread {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+        gap: 26px 20px;
+        margin-top: 22px;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        object-fit: contain;
+        max-height: 500px;
+        background: #0e1624;
+      }
+      figcaption {
+        padding-top: 9px;
+        color: var(--muted);
+      }
+      .proof {
+        margin-top: 26px;
+        display: block;
+      }
+      #world {
+        width: 100%;
+        image-rendering: pixelated;
+        display: block;
+      }
+      .duel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 18px 0;
+      }
+      .duel img {
+        display: block;
+        width: 100%;
+        image-rendering: pixelated;
+      }
+      .duel p {
+        margin: 0 0 8px;
+      }
+      footer {
+        padding: 28px 26px 60px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+      #failure {
+        color: #ffb08c;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+      }
+      #go {
+        min-width: 80px;
+        font-weight: bold;
+      }
+      @media (max-width: 720px) {
+        main,
+        header,
+        footer {
+          padding-inline: 14px;
+        }
+        header {
+          height: auto;
+          padding-block: 14px;
+          gap: 6px;
+        }
+        nav {
+          gap: 14px;
+          font-size: 14px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .row {
+          gap: 9px;
+        }
+        #reels {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 4px;
+        }
+        #reels button:nth-last-child(-n + 2) {
+          grid-column: span 3;
+        }
+        #reels button {
+          grid-column: span 2;
+          font-size: 14px;
+          padding: 6px 2px;
+        }
+        #window {
+          margin-inline: -14px;
+          max-width: 100vw;
+        }
+        .duel {
+          grid-template-columns: 1fr;
+        }
+        button,
+        select {
+          padding: 6px 9px;
+          font-size: 14px;
+        }
+        #counter {
+          font-size: 13px;
+          min-width: auto;
+        }
+        .chapter {
+          margin: 32px 0 20px;
+        }
+        #player {
+          padding-top: 14px;
+        }
+        #markers {
+          margin-bottom: 10px;
+        }
+        #go {
+          min-width: 64px;
+        }
+        .links {
+          gap: 11px;
+          font-size: 14px;
+        }
+        h2 {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="seal">平安</span>回灯渡 · 角色试映</div>
+      <nav>
+        <a href="#player">放映</a><a href="#match">对照</a><a href="#lion">醒狮</a><a href="#people">人物</a
+        ><a href="#notes">复核</a>
+      </nav>
+    </header>
+    <main>
+      <section id="player">
+        <div class="row">
+          <h1 id="title">小狮子与绣球</h1>
+          <span class="cap">V2.3　/　像素试稿　·　无声</span>
+        </div>
+        <div id="reels" class="tools" aria-label="切换试片"></div>
+        <div id="window">
+          <canvas id="screen" width="480" height="270" aria-label="像素动画放映区"></canvas>
+        </div>
+        <div id="failure" role="alert"></div>
+        <input id="scrub" type="range" min="0" max="239" value="0" aria-label="定位电影帧" />
+        <div class="row">
+          <div class="tools">
+            <button id="go">播放</button><button id="prev" aria-label="上一帧">◀ 单帧</button
+            ><button id="next" aria-label="下一帧">单帧 ▶</button><output id="counter"></output>
+          </div>
+          <div class="tools">
+            <select id="speed" aria-label="播放速度">
+              <option value="1">原速</option>
+              <option value="0.5">半速</option>
+              <option value="0.25">四分之一</option></select
+            ><select id="mode" aria-label="画面图层">
+              <option value="scene">实景</option>
+              <option value="actor">纯底角色</option>
+              <option value="shadow">黑色剪影</option>
+              <option value="alpha">透明角色</option></select
+            ><select id="zoom" aria-label="显示尺寸">
+              <option value="0">适应窗口</option>
+              <option value="390">手机 390</option>
+              <option value="480">原格 1×</option>
+              <option value="960">整数 2×</option>
+              <option value="1440">整数 3×</option>
+              <option value="1920">整数 4×</option>
+            </select>
+          </div>
+        </div>
+        <div class="info" id="cue"></div>
+        <div id="markers" aria-label="跳至关键帧"></div>
+        <div class="links">
+          <a id="normal">原速 MP4</a><a id="slow">半速 MP4</a><a id="keys">关键帧与剪影</a
+          ><a id="solo">透明图集</a><a id="source">原稿与说明</a><a href="phone.png">390 宽实景</a>
+        </div>
+      </section>
+      <section id="match" class="chapter">
+        <div class="row">
+          <h2>一眼，还是它吗？</h2>
+          <select id="pose" aria-label="选择版本对照姿势">
+            <option value="0">探球</option>
+            <option value="1" selected>接地</option>
+            <option value="2">转面</option>
+            <option value="3">望门</option>
+          </select>
+        </div>
+        <div class="duel">
+          <div>
+            <p id="oldLabel"></p>
+            <a id="original"><img id="old" alt="原画册原帧" /></a>
+          </div>
+          <div>
+            <p id="newLabel"></p>
+            <img id="modern" alt="新版相应动作" />
+          </div>
+        </div>
+        <p class="info">按动作对齐，不按秒数。前三组沿用原门街，望门改为斜侧剖景。点击图版打开原图。</p>
+        <div class="spread" id="versions"></div>
+      </section>
+      <section id="lion" class="chapter">
+        <div class="row">
+          <h2>一团雪眉，半步试探</h2>
+          <div class="links">
+            <a href="lion/cels.png">240 格透明原画</a><a href="lion/exposure.csv">曝光表</a
+            ><a href="lab/press.ora">分层落掌</a>
+          </div>
+        </div>
+        <div class="row info">
+          <div id="density" class="tools"></div>
+          <a id="native">透明原格</a>
+        </div>
+        <a id="street" class="proof"><img id="world" alt="同姿同景精度试拍" /></a>
+        <div class="spread" id="cast"></div>
+      </section>
+      <section id="people" class="chapter">
+        <div class="row">
+          <h2>等一等，娘，快看</h2>
+          <div class="links">
+            <a href="hands/atlas.png">手势原格</a><a href="door/exposure.csv">开门曝光</a
+            ><a href="pair/exposure.csv">停步曝光</a>
+          </div>
+        </div>
+        <a class="proof" href="world.png"
+          ><img
+            style="width: 100%; image-rendering: pixelated"
+            src="world.png"
+            alt="沈阿婆、林晚娘、阿禾与小狮同在桥上"
+        /></a>
+        <div id="family" class="spread"></div>
+      </section>
+      <section class="chapter" id="notes">
+        <h2>还要再看的地方</h2>
+        <p>
+          接地看 F146–153：先压肩，后腿才追上来。再看 F198–199 与
+          F217–218，单角和耳钱转面时是否还有换脸感。外婆抬手看 F085–096 的袖口和拇指，阿禾看 F036–046
+          的先停后带。
+        </p>
+        <p>
+          演出按 480 × 270 排像素，30
+          格／秒。视频是整数四倍放映，不是原生写实高清。手机预览只模拟宽度。造型、手感和人物与狮子的比例均待审。
+        </p>
+        <div class="links">
+          <a href="README.md">制作与复验</a><a href="../平安镇画册.html#film">V2.1 原版</a
+          ><a href="../hd/index.html#film">V2.2 实验</a><a href="#player">回放映台 ↑</a>
+        </div>
+      </section>
+    </main>
+    <footer>平安镇　/　第一阶段 · 角色与表演　　<small>V2.3　·　LOCAL PROOF</small></footer>
+    <script>
+      const films = {}
+    </script>
+    <script src="film/lion.js"></script>
+    <script src="film/door.js"></script>
+    <script src="film/pair.js"></script>
+    <script src="film/turn.js"></script>
+    <script src="film/face.js"></script>
+    <script src="gallery.js"></script>
+  </body>
+</html>
