@@ -72,7 +72,7 @@ def people():
           ('V2.2     /     高清 B','母亲约四至五头身',high,read(HD/'grandmother/stand.png'))]
     for s,e,m,g in zip('ABC',[3,0,-2],['3','3.5','4'],['2.5','3.0','3.4']):
         art=pair(s).convert('RGBA')
-        data.append((f'V2.3     /     {s}',f'母亲 {m}   ·   女孩 {g}   ·   外婆 {m}',art,stand('front',e)))
+        data.append((f'V2.3.1   /     {s}',f'母亲 {m}   ·   女孩 {g}   ·   外婆 {m}',art,stand('front',e)))
     assert data[3][2].crop(data[3][2].getbbox()) == read(P/'pair/stand.png')
     page=sheet(2856,1940,'14.2    娘，快看    /    三代人','先看母女的身量，再看谁牵住了谁。     右三列换头身，不换站位。')
     for y,t in [(530,'母女'),(974,'外婆'),(1282,'眉眼'),(1544,'手势'),(1762,'落脚')]:
@@ -140,7 +140,7 @@ def lion():
     tags=['看球','抬爪','眨眼','扑球接地','转正脸','转身','望外婆']
     for j,t in enumerate(tags):
         text(page,422+526*j,188,t,34,GOLD)
-    for i,(heading,seq) in enumerate(zip([('V2.1','原片'),('V2.2','灰模'),('V2.2','上色'),('V2.3','像素')],[original,drafts,movie,latest])):
+    for i,(heading,seq) in enumerate(zip([('V2.1','原片'),('V2.2','灰模'),('V2.2','上色'),('V2.3.1','像素')],[original,drafts,movie,latest])):
         y=236+i*476
         text(page,86,y+176,heading[0],29,GOLD)
         text(page,86,y+221,heading[1],29)
@@ -171,7 +171,7 @@ def lion():
     lines=[('V2.1','原片',[(old(264),'缺标准正面 · F264 正脸'),(old(180),'缺定角 · F180 斜身'),(None,'缺侧面'),(old(324),'F324')]),
            ('V2.2','灰模',[(take(2,0),'正机位 · 接重'),(take(0,0),'缺 45° · 斜前肖像机'),(take(1,1),'侧机位 · 扑出'),(take(3,1),'应门机位')]),
            ('V2.2','上色',[(movie[4][0],'缺标准正面 · 横片 F382'),(movie[5][0],'缺定角 · 横片 F397'),(movie[3][0],'缺正侧 · 横片 F334 斜侧'),(movie[6][0],'西院 F028')]),
-           ('V2.3','像素',[(cell(turns,j,240,240,8),f'转面稿   /   格 {j}') for j in range(3)]+[latest[-1]])]
+           ('V2.3.1','像素',[(cell(turns,j,240,240,8),f'转面稿   /   格 {j}') for j in range(3)]+[latest[-1]])]
     for i,(version,kind,items) in enumerate(lines):
         y=249+485*i
         text(page,142,y+164,version,36,GOLD)

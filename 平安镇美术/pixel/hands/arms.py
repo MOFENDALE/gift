@@ -1,207 +1,188 @@
-"""斜袖与肘部近景，坐标均为原像素。"""
-from board import HD, event, place, sheet, text, red, blue, tea
-from paint import HERE, Image, sprite, stamp
+"""同机位 C 稿 · 224×320 独立栅格。F091 脚线 y=312，顶 y=10。"""
+from paint import Brush, HERE, blank, outline, over, plum, layers
 
 
-def arm(n):
-    a=Image.new('RGBA',(80,64))
-    if n in (5,10,19):
-        stamp(a,34,23,'''
-...............................gtttRr
-..............................gttttRr
-............................gttRRRrrr
-..........................gttRRRRRrrr
-........................ttRRRRrrRrrdd
-......................ttRRRRrrrRrrrdd
-....................ttRRRRrrrRRrrrddd
-...................tRRRRrrrRRRrrrdddm
-.................ttRRRrrrrRRrrrrdddm
-...............ttRRRrrrrRRRrrrrdddm
-..............tRRRrrrRRRRRrrrddddm
-............tRRRrrrRRRRRrrrrddddm
-...........tRRRrrRRRRRrrrrrddddm
-.........ttRRrrRRRRRrrrrrrddddm
-........ttRRrRRRrrrrrrrrrddddm
-......ttRRrRRrrrrrrrrrrdddddm
-.....ttRRRrrrrddrrrrrrdddddm
-....ttRRrrrrddrrrrrrrdddddm
-...tRRrrrrddrrrrrrrrdddddm
-..tRRrrrdddrrrddrrddddddm
-.rrrddddddrrdddrdddddddm
-.rrdddmdddddddddddddddm
-.rddmmdddddddddddddddm
-.ddmddddddddddddddddm
-.mddddddddddddddddmm
-.mmddddddddddddddmm
-.mmmddddddddddddmm
-..mmmmdddddddddmm
-...mmmmmmmmmmmmm
-....mmmmmmmmmm
-......mmmmmm''')
-        stamp(a,55,25,'''.............RRrr
-.............Rrrr
-.............rrrd
-.............rrdd
-.............rddd
-............rdddm
-...........rddddm
-..........rdddddm
-.........rdddddm
-........rdddddm
-.......rdddddm
-......rdddddm
-.....rdddddm
-....rdddddm
-...rdddddm
-..rdddddm
-.rdddddm''',False)
-        a.alpha_composite(sprite(n,0)[1],(2,0))
-        stamp(a,16,24,'''
-............mmmmm
-.........mmmyyggmm
-......mmmyyfffgdmmm
-...mmmyyfffgggmmggmm
-.mmyfffgmmmmdgggmmmd
-myffgmmmgmmmmmymmmmd
-mgmmmmmmyygmgymmmmdmr
-mmmmmgyyhyggmmmmmmdmr
-.mmmymgmyggmygmmmmdmrr
-.mmgmmmggmmmmmmmddmmrrr
-..mgmmgmmygmmmddgggrrdr
-..mmmggmygmmggggddrrrddr
-...mmymmmggggdddrrrRrddr
-...mmmyyyddrrRRRrrRrddddr
-....yygtrRRRRrrrrRrrrdddr
-....gttRRRrrrddRRRRrrddddr
-.....tyRRrrrdRRRRRrrddrdddr
-.....gtRrrdRRRRRrrrrdrrrdddr
-......gtrrRRRrrrrrdrrrrddddd
-.......tRRRrrrrrdrrrrrdddddd
-.......gtRRrrrrdrrrddddddmdd
-........gtrrrdrrrrdddmmmrddm
-.........gtrdrrrddmmmrrrddmm
-.........gtrrrddddrrrddddmm
-..........gtrrddrrrdddddmmm
-...........gtrrrdddddddmmm
-............gtrdddddddmmm
-.............gtrdddddmmm
-..............gtrddmmmm
-...............ggddmmm
-.................mmm''')
-    elif n==11:
-        stamp(a,2,9,'''
-.jjjkkj
-.jTjjjjjjk
-.jTTjjjjjjjjkk
-.jjTjjjjjjjjjjjj
-.jjTTjjjjjjjjjjjjjk
-.TjTjjjTTTjjjjjjjjjjjk
-.TjTjjjjTTTTjjjjjjjjjjjk
-.TjjjTTjjTTTTTTjjjjjjjjjj
-.TTjjjTTjjjjTTTTTTjjjjjjjj
-.TTTjjjTTTTjjjTTTTTTTTjjjjj
-.TTTTjjjjTTTTTjjTTTTTTTTTTT
-.TTTTjjjjjjTTTTTTTTTTnnnnnn
-.TnTTjjjjjjjjTTTTTnnnnnnnnn
-.nnTTTTTTTTTTTnnnnnTTTTTTTn
-.nnTTTTTTTnnnnnTTTTTTTTTTnn
-.nnnTTTTTTTTTTTTTTTTTTnnnnn
-..nnnnTTTTTTTTTTTTnnnnnnnnn
-....nnnnnnnnnnnnnnnnnnnnnnn
-.......nnnnnnnnnnnnnnnnnnnn
-..........nnnnnnnnnnnnnnnnn
-..............nnnnnnnnnnnnn
-.................nnnnnnnnnn
-....................nnnnnnn''')
-        stamp(a,52,20,'''
-......................yy
-....................yttt
-..................yttRRR
-...............yyttRRRRR
-.............yttRRRRRrrR
-...........yttRRRRrrrRRR
-.........yttRRRrrrrRRRRR
-.......yttRRrrrrRRRRRrrr
-.....yttRRrrrRRRRRRrrrrd
-...yttRRRRRRRRRRrrrrrddd
-..yttRRRRRRRrrrrrrrddddd
-.tRRRRRRRRrrrrrrrddddddd
-.RRRRRrrrrrrrrdddddddddm
-.rrrrrrrrrrddddddddddmmm
-.rrrrrrrrddddddddddmmm
-.rrrrddddddddddddmmm
-.rddddddddddddmmm
-.dddddddddddmmm
-.dddddddmmmm
-.ddddmmmm
-.dmmm''')
-        for t in sprite(n,0): a.alpha_composite(t,(15,6))
-        stamp(a,52,38,'g.yg .ggg gyhyg .ggg .g .g yg yg yg yg')
+def face(frame):
+    a=blank((112,98));g=Brush(a);p=g.fill;l=g.line
+    # 发髻、背光鬓发、斜梅簪
+    p('I',64,14,68,7,76,2,81,1,93,1,100,5,104,12,104,20,100,26,92,31,78,31)
+    p('K',66,13,72,7,80,3,91,2,98,6,101,13,98,19,87,28,80,21)
+    p('M',69,12,77,5,86,3,91,4,94,7,83,8,79,10,92,9,95,13,86,18,76,17)
+    p('Q',72,10,78,5,85,4,90,5,82,6,77,10)
+    l('H',78,11,87,9,91,10);l('J',83,19,91,17,97,12,97,9)
+    p('J',15,63,9,47,9,33,13,24,18,18,31,12,40,11,46,8,63,9,75,13,87,21,93,32,94,50,87,67,80,74,72,79,59,83)
+    p('K',10,43,10,32,15,22,25,15,36,12,42,13,47,9,63,10,76,15,83,20,88,29,90,46,81,44,73,50,35,30,18,34)
+    p('M',11,33,15,23,25,16,34,13,40,14,37,20,25,23,37,22,29,26,16,31)
+    p('H',13,29,17,22,24,17,31,15,28,18,37,16,30,20,21,22)
+    p('Q',15,26,21,20,25,19,22,21,31,18,25,21)
+    p('H',41,13,49,10,64,12,75,17,81,23,70,19,78,24,64,21,58,20,63,23,50,19,45,16)
+    p('M',45,18,57,23,66,26,77,25,85,29,77,31,83,36,73,33,69,39,60,34,55,27)
+    l('Q',45,13,54,12,65,15,73,19);l('Q',48,15,57,15,67,18)
+    l('K',46,15,55,17,62,21,68,23);l('L',25,27,37,23,41,17)
+    l('L',67,34,74,41,80,43,87,42);l('I',69,40,76,45,86,47)
+    l('H',12,39,14,33,17,30,23,29);l('I',40,14,39,19,34,23)
+    l('G',100,12,81,29);l('Y',100,11,81,28);l('W',100,11,97,14)
+    for x,y in [(78,25),(85,24),(73,21)]:plum(g,x,y)
+    g.dots(92,25,'..y. .yhy ..y ..G ..Y ..y')
+    # 面颊亮面和下颌，雀斑在迎光侧。
+    p('b',16,33,26,29,43,25,60,31,73,44,76,49,84,45,89,48,89,57,82,65,77,64,72,72,63,81,48,87,32,87,23,81,14,73,10,65,10,46)
+    p('s',16,34,27,30,42,26,58,31,71,43,75,51,73,64,67,73,59,80,46,85,32,85,24,80,14,72,10,63,10,45)
+    p('t',14,36,30,30,43,27,56,32,68,43,70,58,64,73,55,80,42,84,30,81,20,77,12,66,10,53)
+    p('p',12,40,20,34,42,29,57,36,62,45,58,50,60,60,58,68,52,74,42,78,30,80,19,73,12,65,10,51)
+    p('Q',11,42,13,37,22,33,27,33,17,37,13,46,12,58,14,68,11,63)
+    p('t',77,53,81,48,86,48,88,50,86,57,82,61,77,61)
+    g.dots(78,49,'..pppp .phhpp ppsssp psrrst tsrrts strpts .rpps .pps')
+    g.dots(79,58,'.AyA Ayhy .AyA ..G ..T .TVT TVWVT TVVVT .TTT')
+    p('s',14,60,19,58,25,60,27,65,24,68,17,65)
+    p('s',42,61,52,57,61,60,63,64,58,69,48,70,40,66)
+    g.dots(50,62,'..t.Z..t .tt.Z.tt .t.Z..t');g.box('b',60,67,2,2)
+    l('s',17,40,24,38,34,39,39,40);l('t',22,36,34,36,39,37)
+    l('t',30,43,30,46,32,48);l('t',34,51,31,58,33,63)
+    g.dots(27,58,'...pp ..phpp .tppps .sppps ttsssrr .rssr')
+    # 认人到弯眼。只换眼睑和嘴角，不变换整张脸。
+    smile=101<=frame<=106
+    for x,y,far in [(14,52,True),(36,52,False)]:
+        e=Brush(a,x,y);w=12 if far else 17
+        e.fill('K',-1,-5,2,-9,w-4,-10,w,-8,w,-6,w-5,-7,4,-6,2,-4)
+        e.line('H',1,-7,5,-9,w-4,-9)
+        e.line('s',-1,1,3,-2,w-5,-3,w,0)
+        if smile:
+            e.fill('b',0,5,3,2,7,1,w-4,2,w+1,5,w-2,5,6,4,3,5,0,6)
+            e.line('#',1,5,4,3,8,2,w-1,4);e.line('s',2,7,7,8,w-3,7)
+        else:
+            e.fill('b',0,4,2,1,6,-1,w-4,0,w+1,2,w-2,6,4,7,0,6)
+            e.fill('h',1,5,4,2,w-4,1,w-1,3,w-3,5,5,6,1,6)
+            e.dots(1 if far else 2,1,'..III.. .IIIII. IIIIIII IhhIIII IhhIIIJ .IIIIJ.')
+            e.line('#',0,5,2,2,5,0,w-5,0,w-2,2,w+1,1)
+            e.line('s',2,7,7,7,w-3,6);e.line('r',3,8,7,9,w-3,8)
+        if not far:
+            e.line('r',w,4,w+4,2);e.line('s',w-1,6,w+4,7);e.line('r',w-2,8,w+2,10)
+    l('s',23,65,20,68,19,72);l('r',39,65,44,66,47,71);l('t',45,68,46,74,44,77)
+    if frame<96 or smile:
+        p('b',22,70,27,72,33,72,43,68,40,74,35,79,29,79,25,76)
+        p('R',25,72,30,73,40,71,37,76,31,78,27,76)
+        p('F',28,77,31,74,37,74,36,77,32,78)
+        l('Q',27,72,34,72,38,71)
     else:
-        a.alpha_composite(sprite(n,0)[1],(33,2))
-        stamp(a,5,18,'''
-....................................yt
-...................................yttt
-..................................yttttt
-................................ytttRRRRt
-...............................yttRRRRrrtt
-.............................yttRRRRrrrRRRr
-............................yttRRRrrrRRRRRr
-...........................yttRRrrrRRRRRrrr
-.........................yttRRrrrRRRRRrrrdd
-.......................yttRRrrRRRRRrrrrddd
-.....................yttRRrrRRRRRrrrrddddd
-.ttt...............yttRRrrRRRRRrrrrddddd
-.ttRtt...........yttRRrrRRRRRrrrrdddddd
-.tRRRRttt......gttRRrrRRRRRrrrrdddddd
-.RRRRRRRRtt..gttRRrrRRRRRrrrrdddddd
-.RRRRrrrRRRtttRRrrRRRRRrrrrdddddd
-.RRRRRrrrrRRRRrrRRRRRrrrddddddd
-.rRRRRRrrrrrRRrrRRRrrrddddddd
-.rrRRRRRRrrrrrRRRrrrddddddd
-.rrrRRRRRRRrrRRrrrddddddd
-.rrrrRRRRRRRRrrrrddddddd
-.ddrrrRRRRRRrrrrdddddd
-...ddrrrRRRRrrdddddd
-.....ddrrRRrrddddd
-.......ddrrrddddd
-.........ddddddd
-...........ddd''')
-        stamp(a,36,17,'''.........yhf
-.......yyhff
-.....yyhhffff
-...yyhhrrgfff
-.yyhhrgrrrgfff
-.yfrggrggrrgff
-.tyrrrggrgrrgff
-..tyrrrgggrrgff
-..gtyrrrggrrrgff
-...gtyrrrgggrgff
-...gtyrrrgggrrgff
-....gtyrrrgggrgff
-....gtyrrrgggrrgf
-.....gtyrrrggggr
-.....gtyrrrggr
-......gtyrrr
-......gtyr
-.......g''')
+        l('b',22,69,27,72,34,72,42,68);l('r',25,72,32,74,37,72)
+    l('s',29,81,35,81,39,79);l('Q',29,82,34,82)
+    return outline(a)
+
+
+def trousers(g,x,y,near):
+    g=Brush(g.im,x,y);p=g.fill;l=g.line
+    p('I',1,1,32,1,34,31,34,54,31,61,32,65,29,73,1,72,-3,65,-1,57,-3,44)
+    p('J',1,2,31,2,32,29,29,43,23,54,31,51,29,57,25,59,30,63,27,70,2,69,-1,64,3,59,1,49)
+    p('K',1,2,21,4,22,26,18,33,25,28,18,45,9,54,5,44,3,37)
+    p('L',1,12,5,23,4,34,12,43,7,42,9,47,3,44,1,37)
+    p('I',0,43,8,51,20,57,10,57,5,54,1,56)
+    l('K',2,58,9,61,16,62,10,64,4,63);l('K',18,65,27,60,29,64)
+    # 千层底、绣边与小脚口。
+    p('I',1,68,28,69,29,72,30,83,28,88,-7,88,-9,85,-9,80,-7,76,-1,75)
+    p('A',-8,83,28,81,28,86,-7,86)
+    p('Q',-8,82,27,80,28,83,-7,84)
+    p('n',2,69,27,70,28,80,-8,81,-6,77,-1,76)
+    p('T',0,75,5,70,12,73,23,72,26,79,4,79,-6,80)
+    p('V',-6,79,1,74,7,74,11,78,2,76)
+    l('W',3,71,7,70,12,72,20,72,26,71);l('Y',5,73,7,75,10,75)
+    if near:plum(g,4,73)
+
+
+def body(bob,shift):
+    a=blank((224,320));g=Brush(a)
+    trousers(g,117,216,False);trousers(g,152,222,True)
+    g=Brush(a,shift,bob);p=g.fill;l=g.line
+    p('R',107,100,124,87,151,78,170,93,181,136,184,182,190,219,186,226,101,226,98,218,102,184,102,129)
+    p('C',105,109,130,87,159,86,172,99,169,144,170,175,182,219,117,223,103,216)
+    p('E',108,112,123,95,138,97,153,90,153,109,146,137,127,152,110,132)
+    p('R',110,105,120,83,153,71,160,81,156,96,138,105,121,102)
+    l('Y',109,100,125,104,143,100,153,94);l('G',129,105,129,150);l('y',130,104,130,148)
+    for y in (113,129,144):
+        g.dots(119,y,'.......G...G .....GyyG.GyyG ..yyGGyhyGyhyGGyy ..GG..yyGGGyy..GG .......GG.GG')
+    # 交叠的围裙与靛青束带。
+    p('A',108,104,113,97,115,115,121,135,133,145,150,133,159,109,160,94,166,90,162,144,169,216,166,223,96,223,98,188,102,139)
+    p('o',110,103,112,106,113,120,119,137,132,148,151,136,160,113,161,139,166,200,161,195,164,217,98,218,101,186,105,134)
+    p('G',109,111,113,128,119,142,130,151,141,145,139,176,145,205,139,219,99,218,102,190)
+    p('e',109,117,113,135,122,150,114,145,109,166,113,142,105,160)
+    p('m',145,165,162,167,159,183,154,178,156,210,149,200)
+    p('m',120,176,129,177,128,188,131,207,124,195,121,215)
+    l('Y',108,115,105,144,103,169,99,214,163,214);l('y',109,107,112,123,121,141,132,147)
+    l('G',132,147,152,134,161,108,163,94);l('A',98,220,165,220)
+    p('m',102,180,122,180,123,206,119,209,102,209);p('o',104,182,120,182,120,205,102,206)
+    l('Y',102,182,121,182,121,203,118,206,102,206)
+    l('y',107,204,111,190,117,186);g.dots(106,193,'V....V WV..VWW .VV.VV ..VVV');plum(g,108,188);plum(g,113,196)
+    p('n',102,162,161,161,170,166,169,173,140,172,101,173)
+    p('V',103,162,164,162,169,165,143,166,102,168)
+    l('W',103,162,163,162);l('T',104,171,146,169,168,173)
+    p('n',142,166,149,161,155,162,160,160,164,162,162,173,155,172,160,184,153,186,149,174,145,188,137,190,143,176,135,177)
+    p('V',141,173,146,164,151,164,154,167,161,163,160,168,153,169,157,182,153,183,149,168,144,185,139,187,145,173)
+    l('W',143,168,146,163,150,163,153,166);l('W',151,171,154,182)
+    # 近臂从肩盖住围裙侧缝，袖底另有深边。
+    p('D',154,107,161,94,170,93,181,99,188,110,194,138,195,159,197,177,160,181,151,167,152,144)
+    p('R',156,108,162,96,173,96,183,103,187,114,191,133,188,155,193,167,158,169,154,163,160,154,156,150)
+    p('C',156,115,161,101,168,97,178,102,184,117,185,126,177,138,183,136,176,149,169,156,178,155,184,165,157,163,164,154,158,148,162,133)
+    p('E',157,117,159,104,167,98,174,99,181,109,171,106,175,111,163,112,167,131,161,125,159,143,156,134)
+    p('F',158,110,161,102,166,99,172,99,176,101,168,101,164,106)
+    l('Z',156,123,158,108,163,101);l('E',161,150,166,144,171,143)
+    l('Y',162,137,165,122,174,112,178,107);l('G',167,121,174,122,179,118)
+    g.dots(169,114,'..V...W V.VV.WV .VVV.V ...VV');plum(g,164,120);plum(g,173,110)
+    p('I',155,162,194,161,198,186,157,188,154,183);p('J',157,163,193,163,195,183,158,184)
+    p('K',158,165,174,165,173,182,159,183)
+    l('Y',156,162,194,161);l('G',157,184,196,183);l('Q',158,164,166,164)
+    l('Y',162,178,176,173,185,167);g.dots(164,170,'V.VV...V...V WV.VV..VW.VW .VV.VV..VVV ...V.V..V');plum(g,172,168)
+    g.dots(163,186,'brrrrrrrrrrrrrb rsssssssssssssr stttttpppttttsr ttpppppppppptts tpppppppppppptts tpppppppppppppts tpphpppppppppptts stpppppppppppppts stpptptppptppptts stpptptppptpptpts stppsttppptpptpps sttpsstpptsppttps rsstsstpptsppttts .rrrsstpptspptssr ....rstpptspptsr .....stpptspptsr .....rstptstptsr ......rsttsttsr .......rrsrrsr')
+    return outline(a)
+
+
+# 只比较翻掌、并指和勾回，不把静止图延长冒充四秒全表演。
+# 原格肩 (108,94)、肘 (82,142)、腕 (44,98)，同一空间，单位为两倍格。
+# 帧、手形、腕、肘、掌倾、抬身偏移
+KEYS=[(85,5,46,104,84,144,17,0),(86,5,44,102,82,144,14,0),
+      (87,5,44,100,82,144,12,0),(88,25,44,98,82,142,10,0),
+      (89,25,44,98,82,142,9,0),(91,6,44,98,82,142,7,0),
+      (93,11,44,98,82,142,6,0),(95,26,44,98,82,142,5,0),
+      (96,26,44,98,82,142,3,0),(98,12,46,98,84,142,1,0),
+      (100,12,48,98,88,142,-2,0),(101,12,50,98,88,142,-5,0),
+      (102,12,52,98,90,142,-7,0),(105,12,52,102,90,146,-8,2),
+      (107,12,52,106,90,148,-6,2)]
+
+
+def actor(frame):
+    assert 85<=frame<=107
+    key,n,x,y,ex,ey,lean,bob=next(k for k in reversed(KEYS) if k[0]<=frame)
+    arm=blank((224,320));g=Brush(arm);p=g.fill;l=g.line
+    p('D',108,94,118,114,ex+15,ey+7,ex+8,ey+13,ex-4,ey+12,ex-12,ey-5,95,106,102,98)
+    p('C',109,97,114,117,ex+12,ey+7,ex+5,ey+10,ex-6,ey-5,95,110,103,100)
+    p('E',110,98,102,114,ex+3,ey-6,ex+8,ey-24,103,102);l('Z',ex+5,ey-18,98,106,105,99)
+    p('R',x-9,y+9,x+10,y+2,ex+7,ey-15,ex+12,ey-5,ex+11,ey+10,ex+6,ey+14,ex-5,ey+14,ex-10,ey+9,x-3,y+24)
+    p('C',x-7,y+11,x+9,y+7,ex+4,ey-11,ex+9,ey+2,ex+4,ey-1,ex+8,ey+9,ex+1,ey+9,ex+4,ey+13,ex-7,ey+10,x,y+24)
+    p('E',x-6,y+15,x+3,y+17,ex-6,ey+2,ex-9,ey+1,ex-3,ey+9,ex-10,ey+6,x-3,y+23)
+    l('F',x-6,y+16,x+1,y+27,ex-10,ey+7,ex-4,ey+12);l('D',ex+8,ey-14,ex+12,ey-6,ex+12,ey+4)
+    l('R',x+8,y+19,x+20,y+25,x+13,y+18)
+    g=Brush(arm,x,y);p=g.fill;l=g.line
+    p('I',-12,5,-12,0,-8,-5,6,-8,11,-7,14,-3,19,9,1,17)
+    l('K',-11,1,-7,-4,6,-7,11,-6);l('G',-10,-2,-6,-5,4,-7)
+    palm=layers(n)[1]
+    # 侧掌还在抬起，藏掉部分重叠的指节；回勾时指尖包入掌内。
+    skip={85:(24,26,27,29,31,34,37,40),86:(25,27,29,31,34,37),87:(26,29,31,34),
+          88:(26,31),89:(26,31),91:(26,31),100:(37,),101:(36,38,40),
+          102:(36,38,40),105:(36,38,40)}.get(key,())
+    dest=y
+    for j in range(56,17,-1):
+        if j in skip:continue
+        strip=palm.crop((24,j,72,j+1))
+        arm.alpha_composite(strip,(x-22-round((56-j)*lean/36),dest))
+        dest-=1
+    p('J',-12,3,-5,3,9,-2,13,-5,21,9,20,13,12,18,-3,23,-7,19)
+    p('K',-10,6,-3,5,9,0,11,3,4,11,-5,18)
+    p('I',-3,21,15,13,19,7,20,12,9,19)
+    l('y',-11,4,-3,4,9,-1,13,-4);l('G',-10,6,-3,6,10,1,14,-2)
+    l('Y',-5,19,9,14,16,10,19,7);l('Q',-9,4,-3,4,2,2)
+    l('G',-4,14,1,11,8,10,12,5);g.dots(-4,9,'VV...W .WV.VV ..VVV ...V');plum(g,4,6)
+    a=over(outline(arm),body(bob,2 if frame>=100 else 0))
+    nod=4 if frame>=100 else 2 if frame==85 or frame>=96 else 0
+    a.alpha_composite(face(frame),(79+nod,10+bob+(2 if frame>=100 else 0)))
     return a
 
-
-def compare():
-    im=sheet('肘、袖、掌   ·   近景对照','左为 V2.2 裁片     /     右为 V2.3 斜袖重画 · 原粒 ×8',1776)
-    before=[Image.open(HD/'family/granny.png').crop((815,200,1598,1460)),event(28).crop((287,895,1047,1505)),event(79).crop((950,629,1617,1167))]
-    captions=[('沈阿婆    /    收指招呼','掌侧先过，拇指从右侧绕出。','滚边顺着前臂斜切，压住掌根。','肘内侧加深，袖纹只留一枝梅。'),('林晚娘    /    母女牵手','大手盖住虎口，小手反扣。','两袖一高一低，各自收向腕口。','手组共用位移，灯绳从小袖垂下。'),('阿禾    /    伸指','肘先提，拳心仍收着三指。','袖口随小臂倾斜，指根露暗面。','末节最后伸直，留出指尖的去路。')]
-    for i,n in enumerate([10,11,9]):
-        y=194+518*i
-        im.paste('#c6a387',(72,y,1974,y+2))
-        b=before[i];b.thumbnail((570,456));im.paste('#344356',(76,y+30,646,y+486));im.paste(b,(361-b.width//2,y+258-b.height//2),b)
-        place(im,arm(n),1008,y+248,8)
-        c=[red,blue,'#b03424'][i]
-        text(im,1372,y+118,captions[i][0],40,c,style='serif')
-        for j,l in enumerate(captions[i][1:]):text(im,1372,y+212+j*61,l,30)
-        text(im,1372,y+421,['granny.png     /     招手侧','event.cjs     /     F028','event.cjs     /     F079'][i],24,tea)
-    im.save(HERE/'compare.png')
-
 if __name__=='__main__':
-    compare()
+    actor(91).save(HERE/'C.png')

@@ -1,12 +1,13 @@
 """回灯渡 · 红金小狮，原画坐标沿用小程序 head.png。"""
 import os
+from lids import upper, strip
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parents[2] / '醒狮拜年小程序/miniprogram/assets'
-OUT = Path(os.environ['TEMP']) / 'pingan21/v23/face'
+OUT = Path(os.environ['TEMP']) / 'pingan21/v231/face'
 # 墨、朱、绒、金、青。运动格共用同一色表，不逐帧量化。
 INK, RIM, UMBER, PEACH, IVORY, SNOW = '#341823','#56212b','#823437','#efa893','#fff4dc','#fffefa'
 SWATCH = [INK,RIM,UMBER,PEACH,IVORY,SNOW,'#6a1c24','#972228','#b82c2a','#db4029','#f45b36','#ff8154',
@@ -27,7 +28,7 @@ def source(name):
     return Image.fromarray(b)
 
 
-HEAD, DETAILS, JAW, LIDS = map(source, ['head','details','parts','eyes'])
+HEAD, DETAILS, JAW = map(source, ['head','details','parts'])
 HEAD.paste(0,(51,0,77,16))
 HEAD.paste(0,(28,9,36,15))
 JAW = JAW.crop((168,186,336,372))
@@ -128,28 +129,18 @@ def eye(a, far, gaze, size, shine):
     a.alpha_composite(white)
 
 
-def eyes(lid=0, gaze=(0,0), size=0, shine=0, slope=0):
+def eyes(lid=0, gaze=(0,0), size=0, shine=0, slope=0, style='C', phase=None):
     a = blank()
-    for far in [True,False]:
+    for far in (True,False):
         eye(a,far,gaze,size,shine)
-        k = lid if isinstance(lid,int) else lid[not far]
-        x1,x2 = (0,58) if far else (62,144)
-        u = 144*abs(k)
-        patch = LIDS.crop((u+x1,0,u+x2,66))
-        if slope:
-            patch = patch.rotate(slope if far else -slope,center=(31 if far else 25,30))
-        a.alpha_composite(patch,(6+x1,18))
-    if lid in (-5,-6):
-        poly(a,[(80,60),(106,64),(105,72),(100,78),(87,78),(81,72)],IVORY)
-        poly(a,[(25,58),(43,60),(43,66),(39,71),(31,72),(26,68)],IVORY)
-        for x,y,w in [(35,62,9),(94,66,13)]:
-            poly(a,[(x-w-2,y-5),(x+w,y-7),(x+w+1,y+5),(x+4,y+9),(x-4,y+8),(x-w,y+5)],IVORY)
-            h = 2 if lid == -6 else -1
-            line(a,[(x-w,y+4),(x-w+4,y),(x-3,y-h),(x+2,y-h),(x+w-4,y),(x+w,y+4)],INK,3)
-            line(a,[(x-w+2,y+6),(x-2,y+3),(x+w-3,y+6)],'#fbd3b8')
-        poly(a,[(104,68),(110,66),(113,63),(111,68),(106,71)],INK)
-        line(a,[(108,69),(111,70),(113,69)],INK,2)
-        line(a,[(26,66),(22,63),(21,60)],INK,2)
+    if isinstance(lid,tuple):
+        for k,x,r in zip(lid,(0,66),(66,144)):
+            layer = upper(style,abs(k),k<0,slope=slope)
+            a.alpha_composite(layer.crop((x,0,r,160)),(x,0))
+    else:
+        if phase is None:
+            phase = 7 if abs(lid)==6 else abs(lid)
+        a.alpha_composite(upper(style,phase,lid<0,slope=slope))
     return a
 
 
@@ -195,7 +186,7 @@ MOODS = [('平静',{}),('好奇',dict(lid=(2,0),gaze=(-2,-3),shine=1,ear=-13,gap
          ('专注',dict(lid=2,gaze=(-3,3),slope=-12,ear=3,gap=1,tilt=-4)),
          ('亲近',dict(lid=1,slope=10,size=1,shine=1,gaze=(1,1),gap=6,ear=11,tilt=10,special='flush'))]
 LOOKS = [('自然',{}),('放松',dict(lid=2)),('轻眯',dict(lid=3)),('眨眼',dict(lid=6)),
-         ('笑弯',dict(lid=-6)),('好奇',dict(lid=(2,0),gaze=(-2,-3),shine=1)),('惊讶',dict(size=-3)),
+         ('笑闭',dict(lid=-6)),('好奇',dict(lid=(2,0),gaze=(-2,-3),shine=1)),('惊讶',dict(size=-3)),
          ('困倦',dict(lid=4,gaze=(0,3))),('看地',dict(gaze=(0,5))),('上',dict(gaze=(0,-6))),
          ('左',dict(gaze=(-6,0))),('右',dict(gaze=(6,0)))]
 GAPS = [('自然微开',dict(gap=7)),('放松合口',dict(gap=0)),('轻咬',dict(gap=3)),('开心张',dict(gap=18)),
@@ -234,16 +225,25 @@ def beat(f):
     raise ValueError(f)
 
 
+def frame(f, style='C'):
+    pose = beat(f)
+    if 7 <= f <= 14:
+        pose['phase'] = (1,4,6,7,10,11,12,14)[f-7]
+    if 50 <= f <= 52:
+        pose['phase'] = (2,4,6)[f-50]
+    # 整体点头在最终格内平移，避免 1.5 倍最近邻改变相邻帧的行厚。
+    rise = round(pose.pop('rise')*1.5)
+    a = Image.new('RGBA',(240,240))
+    a.alpha_composite(face(style=style,**pose).resize(a.size,Image.Resampling.NEAREST),(0,rise))
+    return a
+
+
 def sequence():
     assert [beat(f)['gap'] for f in (0,18,21,23,25,38,40,45,52)] == [7,0,0,15,0,19,19,0,17]
     assert [beat(f)['lid'] for f in (9,10,14,52,59)] == [6,6,0,-6,-6]
     OUT.mkdir(parents=True,exist_ok=True)
     for f in range(60):
-        pose = beat(f)
-        # 整体点头在最终格内平移，避免 1.5 倍最近邻改变相邻帧的行厚。
-        rise = round(pose.pop('rise')*1.5)
-        a = Image.new('RGBA',(240,240))
-        a.alpha_composite(face(**pose).resize(a.size,Image.Resampling.NEAREST),(0,rise))
+        a = frame(f)
         x,y,r,b = a.getbbox()
         assert min(x,y,240-r,240-b) > 2, (f,a.getbbox())
         a.save(OUT/f'{f:03}.png')
@@ -292,7 +292,7 @@ def sheet(no,name,title,items,cols):
         text(114,71+30*j,char,28,'simkai.ttf')
     text(174,93,title,83,'NotoSerifSC-VF.ttf',anchor='lm')
     text(2464,79,'红金小狮   /   面部表演',36,anchor='rm')
-    text(2464,132,f'V2.3    {no:02} / 03',30,'consolab.ttf',GOLD,'rm')
+    text(2464,132,f'V2.3.1  {no:02} / 03',30,'consolab.ttf',GOLD,'rm')
     for j,c in enumerate(['#972228','#db4029','#ff8154','#ffcf59','#fff4dc','#f4b9a2','#cd8278','#458665']):
         d.rectangle((1960+29*j,121,1983+29*j,142),c)
     line(b,[(92,184),(2468,184)],RULE,2)
@@ -338,3 +338,6 @@ if __name__ == '__main__':
             if not args.boards:
                 atlas(name,items,cols)
             sheet(i,name,title,items,cols)
+        if not args.boards:
+            for style in 'ABC':
+                strip(style).save(HERE/f'upper-{style}.png')

@@ -35,7 +35,7 @@ def shoe(p,kid,stance='flat',far=False):
         return
     if kid:
         p.fill('drRf',(-8,-6,-5,-1,3,5),(-5,-6,-5,-1,5,7),(-4,-6,-4,0,5,9),(-3,-6,-4,0,6,10),(-1,-6,-3,6,9,10),edge='#')
-        p.stamp(-5,-7,'gFFoooFFg','...gFFggg','......yRgggg','.......tw..tt','.......g','ggggggggggggggg')
+        p.stamp(-5,-7,'FoooooFFg','...gFFggg','r....Rgygfftt','d.....ywy..ftt','d.....fgf....t','gggggggggyyyyyg')
     else:
         p.fill('Bnej',(-10,-7,-6,-2,4,5),(-6,-8,-7,0,5,8),(-5,-8,-7,2,7,11),(-4,-8,-6,3,8,13),(-2,-8,-6,3,10,14),(-1,-8,-6,4,9,13),edge='#')
         p.stamp(-7,-7,'kcccjjkjggg','...jjjg....gygg','.....gRyg......cyy','......rr..........k','i..................j','gggggggggggggggggggg')
@@ -54,6 +54,9 @@ def leg(p,kid,foot,side,far=False):
                (13,k-6,k-3,k+2,k+5,k+8),(16,k-7,k-3,k+3,k+6,k+7),
                (end,x-6,x-3,x+2,x+4,x+5),edge='#')
         p.stamp(k-4,10,'.....vvv','...vvv','..vv....Q','..v....N','...v..Q')
+        if end>19:
+            p.stamp(k-4,14,'.......qQ','....vvv','..vqQQ','...q')
+            p.stamp(x-5,end-3,'..q.vvvq','..vvvvv','..qqqqqq')
         if far: p.fill('v',(2,a-7,a+3),(10,k-6,k+1),(end,x-5,x))
     else:
         p.fill('PBn',(25,a-8,a-2,a+4,a+7),(end,x-7,x-2,x+3,x+5),edge='#')
@@ -69,6 +72,9 @@ def skirt(p,sway):
         (53,sway-12,sway-12,sway-12,sway-12,sway-12,sway-8,sway-5,sway+1,sway+7,sway+10,sway+13,sway+13,sway+13),edge='#')
     q.fill('E',(21,-20,-19),(37,-25,-23),(47,-29,-27))
     q.fill('k',(27,18,19),(45,23,25),(47,24,25))
+    q.fill('n',(23,-14,-13),(36,-16,-14),(47,-18,-16))
+    q.fill('j',(28,8,9),(38,8,10),(46,10,11))
+    q.fill('e',(33,15,16),(48,17,19))
     q.fill('n',(25,-3,-2),(47,-4,-2),(50,-5,-2))
     q.fill('E',(34,13,14),(47,14,16),(49,15,16))
     for side in (-1,1):
@@ -86,6 +92,7 @@ def jacket(p,kid,seam,lean):
                (2,-17,-14,-5,4,14,16),(6,-18,-14,-4,6,16,18),(9,-13,-10,-4,4,11,13),edge='#')
         p.stamp(-17,3,'ggg............................yyy','rrrggggggggggggggggggggggggggggRRR','ddrrrRRRRRRRRRRRRRRRRRRRRRRRrrrrrr','gggg..........................gggg','...gggggggggggggggggggggggggggg')
         p.stamp(-11,-9,'rrRrf','drr','dr','drrR','.rRRf')
+        p.stamp(7,-6,'...t','.fft','..ffft','...ftt')
         sprig(p.at(-12,-5),True)
         if seam is not None:
             p.fill('dy',(-23,s+seam-1,s+seam,s+seam+1),(0,seam-1,seam,seam+1),(8,seam,seam+1,seam+2))
@@ -100,6 +107,8 @@ def jacket(p,kid,seam,lean):
             (-13,-17,-14,-5,9,16,17),(-4,-19,-14,-5,9,17,18),
             (11,-24,-21,-5,9,21,23),(17,-27,-23,-7,11,23,26),
             (20,-21,-19,-7,10,21,22),(22,-13,-13,-7,10,13,13),edge='#')
+        p.stamp(-15,-5,'.njjk','..eejk','..ejj','..ej','..e')
+        p.stamp(9,2,'.ej....jk','.ejj....jk','..jj.....jk','.........kk')
         p.fill('j',(-15,-11,-9),(-11,-13,-3),(-10,-9,-7))
         p.fill('n',(-10,5,6),(-5,11,14),(-3,14,16))
         for side in (-1,1):

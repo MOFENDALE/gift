@@ -1,4 +1,4 @@
-"""把三段表演和两段局部测试合成在同一片场。240 格演员原稿与 480 × 270 展映图层分开。"""
+"""把三段表演和五段局部测试合成在同一片场。240 格演员原稿与 480 × 270 展映图层分开。"""
 
 import csv, json, math, os, subprocess, sys, hashlib
 from pathlib import Path
@@ -14,12 +14,53 @@ size = (480, 270)
 shots = {
     "lion": (
         240,
-        [0, 12, 34, 37, 54, 76, 84, 94, 119, 132, 138, 141, 146, 151, 157, 170, 180, 192, 201, 210, 225, 239],
+        [
+            0,
+            10,
+            12,
+            16,
+            34,
+            37,
+            54,
+            76,
+            84,
+            94,
+            119,
+            132,
+            138,
+            141,
+            146,
+            151,
+            157,
+            170,
+            180,
+            192,
+            198,
+            199,
+            201,
+            207,
+            210,
+            213,
+            218,
+            225,
+            239,
+        ],
     ),
-    "door": (120, [0, 5, 20, 22, 25, 32, 40, 48, 56, 58, 61, 69, 80, 85, 88, 91, 96, 107, 118]),
+    "door": (
+        120,
+        [0, 5, 20, 22, 25, 32, 40, 48, 56, 58, 61, 63, 66, 69, 72, 78, 80, 85, 88, 91, 96, 107, 118],
+    ),
     "pair": (135, [0, 12, 23, 36, 46, 53, 61, 73, 87, 93, 96, 99, 106, 110, 112, 113, 124, 134]),
-    "turn": (96, [0, 14, 29, 44, 59, 74, 82, 89]),
-    "face": (60, [0, 9, 18, 23, 25, 38, 45, 52, 59]),
+    "turn": (96, [0, 4, 5, 7, 14, 29, 44, 59, 74, 80, 81, 83, 84, 89]),
+    "face": (60, [0, 6, 8, 9, 10, 12, 14, 18, 23, 25, 38, 45, 50, 52, 59]),
+}
+
+
+# 保留母片帧号。取固定整格，不逐帧跟手平移；三段共用母片的无损层。
+details = {
+    "wave": ("door", 72, 120, (208, 95, 160, 90), [72, 77, 81, 85, 88, 91, 96, 100, 102, 107, 113, 118]),
+    "grip": ("pair", 36, 90, (159, 145, 96, 54), [36, 46, 48, 55, 61, 65, 74, 81, 87]),
+    "point": ("pair", 87, 135, (224, 155, 96, 54), [87, 93, 94, 96, 98, 100, 102, 106, 109, 115, 124, 131]),
 }
 
 
@@ -68,6 +109,17 @@ def backdrop(name):
     else:
         bg = rgba(root.parent / "film/bridge.png")
     bg = bg.resize(size, Image.Resampling.BOX)
+    if name == "pair":
+        # F102–126 让出指尖轮廓：延续同高水纹与横档，撤下正对手腕的一根雪柱。
+        bg.paste(bg.crop((277, 153, 290, 198)), (290, 153))
+        # 横档的高亮雪边退到水纹亮度以下，避免牵手和展指时读成握栏。
+        for y in (171, 190):
+            bar = bg.crop((0, y, 480, y + 2))
+            bg.paste(
+                (58, 82, 116, 255),
+                (0, y, 480, y + 2),
+                bar.getchannel("R").point(lambda v: 255 if v > 100 else 0),
+            )
     return Image.alpha_composite(bg, Image.new("RGBA", size, (23, 21, 49, 70 if name != "face" else 152)))
 
 
@@ -263,24 +315,31 @@ def movie(name, frames):
     )
 
 
-def panel(name, frames, solo, keys):
+def panel(name, frames, solo, keys, start=0):
     out = Image.new("RGB", (1520, 90 + math.ceil(len(keys) / 3) * 360), "#1b233a")
     text(
         out,
         26,
         18,
         "回灯渡   /   "
-        + dict(lion="小狮子与绣球", pair="娘，快看", door="外婆开门", face="眉眼与下颌", turn="换脚转身")[
-            name
-        ],
+        + dict(
+            lion="小狮子与绣球",
+            pair="娘，快看",
+            door="外婆开门",
+            face="眉眼与下颌",
+            turn="换脚转身",
+            wave="招手 · 翻掌与收指",
+            grip="牵手 · 拉紧与回落",
+            point="指向 · 展指与放松",
+        )[name],
         34,
     )
     for i, f in enumerate(keys):
         x = i % 3 * 500 + 20
         y = i // 3 * 360 + 78
-        out.paste(frames[f], (x, y))
+        out.paste(frames[f - start], (x, y))
         text(out, x, y + 281, f"F{f:03}    {f / 30:.2f} s")
-        matte = solo[f].getchannel("A").resize((113, 64), 0)
+        matte = solo[f - start].getchannel("A").resize((113, 64), 0)
         out.paste("#090e1b", (x + 367, y + 274, x + 480, y + 338))
         out.paste("#f5dbb4", (x + 367, y + 274, x + 480, y + 338), matte)
     out.save(dest / f"{name}-keys.png")
@@ -306,3 +365,22 @@ if __name__ == "__main__":
             encoding="utf8",
         )
         movie(name, frames)
+        for clip, (parent, start, end, rect, marks) in details.items():
+            if parent != name:
+                continue
+            x, y, w, h = rect
+            assert 0 <= start < end <= count and 480 % w == 270 % h == 0 and 480 // w == 270 // h
+            assert (
+                x >= 0 and y >= 0 and x + w <= 480 and y + h <= 270 and all(start <= k < end for k in marks)
+            )
+
+            def cut(ims):
+                return [im.crop((x, y, x + w, y + h)).resize(size, 0) for im in ims[start:end]]
+
+            close = cut(frames)
+            panel(clip, close, cut(solo), marks, start)
+            meta = dict(parent=parent, start=start, end=end, rect=rect, keys=marks)
+            (dest / f"{clip}.js").write_text(
+                f"films.{clip}=" + json.dumps(meta, separators=(",", ":")) + ";\n", encoding="utf8"
+            )
+            movie(clip, close)

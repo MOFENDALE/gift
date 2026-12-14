@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>回灯渡 · 像素角色试映｜平安镇 V2.3</title>
+    <title>回灯渡 · 像素角色试映｜平安镇 V2.3.1</title>
     <style>
       :root {
         color-scheme: dark;
@@ -144,6 +144,16 @@
         flex: 1;
         white-space: nowrap;
       }
+      #editions {
+        margin-bottom: 10px;
+      }
+      #editions button {
+        padding-block: 4px;
+        min-height: 35px;
+      }
+      #editions small {
+        margin-left: auto;
+      }
       #window {
         overflow: auto;
         background: #0b101b;
@@ -172,6 +182,9 @@
       .info {
         margin: 16px 0 0;
         color: var(--muted);
+      }
+      #focus {
+        margin-top: 18px;
       }
       #markers {
         display: flex;
@@ -288,7 +301,8 @@
           grid-template-columns: repeat(6, 1fr);
           gap: 4px;
         }
-        #reels button:nth-last-child(-n + 2) {
+        #reels button:nth-child(4),
+        #reels button:nth-child(5) {
           grid-column: span 3;
         }
         #reels button {
@@ -318,6 +332,9 @@
         #player {
           padding-top: 14px;
         }
+        #focus {
+          margin-top: 18px;
+        }
         #markers {
           margin-bottom: 10px;
         }
@@ -338,17 +355,23 @@
     <header>
       <div class="brand"><span class="seal">平安</span>回灯渡 · 角色试映</div>
       <nav>
-        <a href="#player">放映</a><a href="#match">对照</a><a href="#lion">醒狮</a><a href="#people">人物</a
-        ><a href="#notes">复核</a>
+        <a href="#player">放映</a><a href="#detail">精修</a><a href="#match">对照</a><a href="#lion">醒狮</a
+        ><a href="#people">人物</a><a href="#notes">复核</a>
       </nav>
     </header>
     <main>
       <section id="player">
         <div class="row">
           <h1 id="title">小狮子与绣球</h1>
-          <span class="cap">V2.3　/　像素试稿　·　无声</span>
+          <span class="cap">V2.3.1　/　局部精修　·　无声</span>
         </div>
         <div id="reels" class="tools" aria-label="切换试片"></div>
+        <div id="editions" class="tools" aria-label="同帧版本对照">
+          <button id="new" aria-pressed="true">精修 2.3.1</button>
+          <button id="prior" aria-pressed="false">原稿 2.3</button>
+          <button id="return" hidden>同帧看全身</button>
+          <small id="grid"></small>
+        </div>
         <div id="window">
           <canvas id="screen" width="480" height="270" aria-label="像素动画放映区"></canvas>
         </div>
@@ -382,9 +405,24 @@
         <div class="info" id="cue"></div>
         <div id="markers" aria-label="跳至关键帧"></div>
         <div class="links">
-          <a id="normal">原速 MP4</a><a id="slow">半速 MP4</a><a id="keys">关键帧与剪影</a
-          ><a id="solo">透明图集</a><a id="source">原稿与说明</a><a href="phone.png">390 宽实景</a>
+          <a id="normal">新版原速 MP4</a><a id="slow">新版半速 MP4</a><a id="keys">新版关键帧与剪影</a
+          ><a id="solo">透明图集</a><a id="source">制作说明</a><a href="phone.png">390 宽实景</a>
         </div>
+      </section>
+      <section id="detail" class="chapter">
+        <div class="row">
+          <h2>睫根与指尖</h2>
+          <span class="cap">同一帧，换一稿</span>
+        </div>
+        <p class="info">
+          从下方进入关键动作。播放中切换「原稿」和「精修」，速度、帧号与放大倍率不变。三段手部特写直接取自母片，沿用母片帧号。
+        </p>
+        <div id="focus" class="tools"></div>
+        <div class="links">
+          <a href="hands/motion.mp4">翻掌三案同放 MP4</a><a href="face/phone.png">眉眼手机预览</a
+          ><a href="turn/blink-raw.png">六向原格</a><a href="face/states-raw.png">表情原格</a>
+        </div>
+        <div id="local" class="spread"></div>
       </section>
       <section id="match" class="chapter">
         <div class="row">
@@ -448,8 +486,8 @@
           的先停后带。
         </p>
         <p>
-          演出按 480 × 270 排像素，30
-          格／秒。视频是整数四倍放映，不是原生写实高清。手机预览只模拟宽度。造型、手感和人物与狮子的比例均待审。
+          全景按 480 × 270 排像素，三个局部取固定窗口，30
+          格／秒。视频是整数倍放映，不是原生写实高清。手机预览只模拟宽度。造型、手感和人物与狮子的比例均待审。
         </p>
         <div class="links">
           <a href="README.md">制作与复验</a><a href="../平安镇画册.html#film">V2.1 原版</a
@@ -457,7 +495,7 @@
         </div>
       </section>
     </main>
-    <footer>平安镇　/　第一阶段 · 角色与表演　　<small>V2.3　·　LOCAL PROOF</small></footer>
+    <footer>平安镇　/　第一阶段 · 角色与表演　　<small>V2.3.1　·　LOCAL PROOF</small></footer>
     <script>
       const films = {}
     </script>
@@ -466,6 +504,10 @@
     <script src="film/pair.js"></script>
     <script src="film/turn.js"></script>
     <script src="film/face.js"></script>
+    <script src="film/wave.js"></script>
+    <script src="film/grip.js"></script>
+    <script src="film/point.js"></script>
+    <script src="film/v23/map.js"></script>
     <script src="gallery.js"></script>
   </body>
 </html>

@@ -3,77 +3,66 @@ import csv
 import tempfile
 from paint import C, Grid, HANDS, HERE, Image, Path, apron, hand, head, leg, paste, sleeve, sprig, text
 
-OUT=Path(tempfile.gettempdir())/'pingan21/v23/door'
-HANDS.update({
- 'reach':(-9,-4,'.....DDDDD/...DDWppppD/..DpppppppsD/.DpspppppssD/DpspsspssssD/DsspspsssrD/DDspspsrDD/.DspssD/..DsrrD/...DDD'),
- 'palm':(-12,-5,'....DDDD/..DDWWppDD/.DppppppppDD/DpppsppppppsD/DrsspspppppsD/.DpppspspsssD/..DsrsspsssrD/...DDppsrsrD/.....DrrDD/......DD'),
- 'touch':(-12,-6,'....DDD/..DDWppDD/.DpppppppDD/.DrsspppppsD/.DpppspppppsD/.DrsspsppppsD/.DpppspsppssD/..DrsppssssrD/..DpppsrsrDD/...DrrDDDD/....DD'),
- 'hold':(-12,-6,'....DDDD/...DWsppDD/.DDDrsppppDD/DpsD.spppppsD/DrsD.rpppppsD/DpsD.pppsppsD/DrsD.ppspsssD/DpsD.pssssrD/DrsD.rrrrDD/.DsD.DDDD/..DD'),
- 'open':(-12,-6,'....DDDD/...DWpppDD/.DDrrsppppDD/DpppsspppppsD/DrrrsspppppsD/DpppspppsppsD/DrsrsppspsssD/.DppspssssrD/..DrrrrrrDD/...DDDDDD'),
- 'free':(-12,-5,'....DDDD/.DDDppppDD/DpppppppppDD/.DsssppppppsD/..DpppsppppsD/...DsspppsssD/....DppsssrD/.....DrrDDD/......DD'),
- 'passing':(-8,-1,'.....DppppsD/....DpsppsD/...DpppppsD/..DpspspsD/.DpspspsD/DpspssssD/DsssssDD/.DrrDD/..DD'),
- 'edge':(-10,-8,'..DDDDD/.DpspppDD/DpppsppppD/.DsrssppppD/..DrspppppsD/...DspspppsD/....DrspsssD/.....DssssrD/......DsssD/.......DDD'),
- 'side':(-8,-14,'...DD/..DppD/.DDWpD/.DpspD/.DpspD/.DsppsD/.DsppsD/.DsppssD/..DppssD/..DpsrsD/...DpsssD/....DppsD/....DpssD/....DsssD/....DrrrD'),
- 'thumb':(-8,-15,'...DD/..DppD/.DDWpD/.DpppD/.DpspsD/.DpspsD/.DpspsD/.DpsppD..DD/..DppsD.DpsD/..DppsDDpsD/..DpppppsD/..DppppsD/...DpsssD/....DsssD/....DsssD/....DrrrD'),
- 'spread':(-10,-16,'......DD/....DDppD/...DppWpD/..DDpsppD/..DpspspD/.DDpspspsD/.DpsppspsD/.DpsppppsD..DD/.DsppppppD.DppD/..DpppsppDDpsD/..DpppsppppsD/...DpppsppsD/...DpsppssD/....DppsssD/.....DsssD/.....DsssD/.....DrrrD'),
- 'tip':(-8,-14,'.....DD/...DDppD/..DppppD/.DpssrpD/.DpspspsD/.DpspppsD..DD/.DsppppsD.DppD/.DpppsppDDpsD/..DpppspppsD/..DpsppppsD/...DppspsD/...DppsssD/...DpssssD/...DsssrD/...DrrrrD'),
- 'curl':(-7,-12,'....DDD/..DDpppD/.DppWssD/DppsDrrD/DpspsppsD/DDsppppsDDD/.DsppppsDpsD/.DpppsppssD/..DpspsssD/..DpppssD/..DpssssD/..DsssrD/..DrrrrD'),
- 'resting':(-9,-13,'..DDDD/.DppppD/.DpsppD/.DpspspD/.DpspspD/.DsppppD.DD/..DpppsDDppD/..DppsppssD/...DpsppsD/....DppssD/....DpsssD/....DpsssD/....DssssD/....DrrrrD'),
-})
+from palm import CONTACT, POSES
 
+OUT=Path(tempfile.gettempdir())/'pingan21/v231/door'
+HANDS.update(POSES)
+HANDS.update({name:(-16,-6,art) for name,art in CONTACT.items()})
 # Shoulder → elbow, wrist and hand. Discrete cloth widths, never a transformed sprite.
 REACH={
  'a':(16,69,14,89,'down'),'b':(15,69,6,88,'loose'),
  'c':(13,69,-5,84,'reach'),'d':(10,69,-14,79,'reach'),
- 'e':(7,69,-21,74,'palm'),'f':(4,68,-25,69,'palm')}
+ 'e':(7,69,-19,74,'palm'),'f':(4,68,-22,69,'palm'),
+ 'leave':(6,79,-17,75,'unhook'),'sweep':(7,77,-13,78,'skim'),
+ 'waist':(9,75,-7,82,'slope'),'pocket':(11,73,0,85,'arc'),
+ 'tuck':(13,71,7,88,'tuck'),'trail':(15,70,13,89,'trail'),
+ 'lower':(17,70,18,90,'down')}
 GREET={
  'a':(-20,69,-26,89,'loose'),'b':(-21,69,-33,87,'passing'),
- 'c':(-22,69,-40,81,'reach'),'d':(-23,68,-44,73,'palm'),
- 'e':(-23,68,-46,64,'palm'),'turn':(-24,68,-46,60,'edge'),'f':(-25,68,-46,56,'edge'),
- 'g':(-25,68,-44,50,'edge'),'side':(-25,68,-43,46,'side'),
- 'thumb':(-25,68,-43,46,'thumb'),'spread':(-25,68,-43,46,'spread'),
- 'tip':(-25,68,-43,46,'tip'),'curl':(-25,68,-43,46,'curl'),
- 'relax':(-25,68,-43,47,'resting'),'settle':(-25,69,-43,50,'resting'),
- 'end':(-25,69,-44,52,'resting')}
+ 'c':(-22,69,-40,81,'reach'),'d':(-23,68,-44,73,'skim'),
+ 'halfway':(-23,68,-45,69,'palm'),
+ 'e':(-23,68,-46,64,'palm'),'turn':(-24,68,-46,60,'turn'),'f':(-25,68,-46,56,'edge'),
+ 'g':(-28,68,-47,50,'slant'),'side':(-29,68,-48,48,'side'),
+ 'rim':(-30,68,-49,47,'rim'),'under':(-30,68,-49,46,'under'),
+ 'thumb':(-30,67,-49,45,'thumb'),'half':(-30,67,-49,45,'half'),
+ 'spread':(-30,67,-49,45,'spread'),'together':(-30,67,-49,45,'together'),
+ 'lead':(-30,67,-49,45,'lead'),'fold':(-30,67,-49,45,'fold'),
+ 'curl':(-29,67,-48,45,'curl'),'in':(-28,67,-48,45,'in'),
+ 'draw':(-28,67,-47,45,'cup'),'pause':(-27,67,-46,45,'cup'),
+ 'lag':(-27,68,-46,46,'cup'),'resting':(-27,69,-46,48,'resting'),
+ 'ease':(-27,69,-46,49,'ease'),'soft':(-27,69,-45,50,'soft'),
+ 'settle':(-27,69,-45,51,'settle'),'drop':(-27,69,-45,52,'drop'),
+ 'end':(-27,69,-45,53,'end')}
 
+
+RETURN=[REACH[k] for k in ('sweep','waist','pocket','tuck','trail','lower')]
+RISE=[GREET[k] for k in ('d','halfway','e')]
 
 # Wrist relative to the elbow. Three hand-pixelled folds; the roll overlaps the wrist.
-ROLLED = (
-    '..........DDD/'
-    '........DD0AD/'
-    '......DD0ABjD/'
-    '..DrDD0ABjjqiD/'
-    '..DD0ABjjiAqqiD/'
-    '.D0ABjiiiBWAqqD/'
-    '.DljiAiiiqAvqqD/'
-    '..DiBWAiiviqqAD/'
-    '..DiiAvvvqqAAD/'
-    '...DiiqqqAADD/'
-    '....DqqAAAD/'
-    '.....DAADD/'
-    '......DD')
 LIFT = (
-    '.......DD/'
-    '......DABD/'
-    '.....DABjjD/'
-    '.....DBjiqiD/'
-    '....DAjiAqqiD/'
-    '...DBjiBWAqqD/'
-    '...DliiiAvqqAD/'
-    '..D0jiAivqqAD/'
-    '..DiiBWAqqAD/'
-    '.D0iiivqqAD/'
-    '.DiqiqqqAD/'
+    '.......DDD/'
+    '......DABjDD/'
+    '.....DABjjiiD/'
+    '.....DBjiqiqiD/'
+    '....DAjiAqqqqAD/'
+    '...DBjiBWAqqqAD/'
+    '...DliiiAvqqqAD/'
+    '..D0jiAivqqqAD/'
+    '..DiiBWAqqqAD/'
+    '.D0iiivqqqAD/'
+    '.DiqiqqqqAD/'
+    '.DiiqqqqAD/'
     '..DiqqqAD/'
     '...DqqAD/'
     '....DAD/'
     '.....D')
 
 
-def raised(g,dx,dy):
+def raised(g,dx,dy,name):
     # Draw into the elbow from its crease, leaving the wrist independent of the hand.
     b=g.at(dx,dy)
     if dy==8:
+        hand(g,0,0,name)
         g.stamp(1,-3,
             '.......DDDDD/'
             '.....DD55444DD/'
@@ -132,6 +121,8 @@ def raised(g,dx,dy):
             '............55443322D/'
             '..............54332D/'
             '.................33')
+        g.stamp(-5,-6,'.....DDDD/...DDiqqD/..DHHHHHD/..DHHHHHD/.DHHHHHHD/.DHHHHHD/.DHHHHHD')
+        hand(g,0,0,name)
         g.stamp(-6,-6,LIFT)
     else:
         b.stamp(-18,-16,
@@ -160,13 +151,88 @@ def raised(g,dx,dy):
             g.stamp(0,2,'...DDDD/..D5444D/.D544433DD/D554443333D/D5544443332D/.D5444443332D/.D54444443322D/..D54444433322D/..D544444433322D/...D544444333322D/...D544444433322D')
         else:
             g.stamp(-1,1,'.....DDDDD/....D5444DDD/...D544433DDDD/..D5544433332DD/..D544444333332DD/...D544444333332D/...D554444443332D/....D554444443332D')
-        g.stamp(-7,-3,ROLLED)
+        # Dark rear welt → wrist → embroidered front welt. The edge slips down at release.
+        sag=int(dy<=19)
+        g.stamp(-7,-3+sag,'......DDDDDDD/...DDDiiqqqqqD/..DiiHHHHHHHHiD/.DiqHHHHHHHHqqD/.DqqHHHHHHiijjD/.DiqqHHHijjjiD/..DiiijjjiiD')
+        g.stamp(-4,-2,'rsxxxxsa/rsxppxsa/asxppxxsa/.asxppxsa/.assxxssra/..arrssra')
+        hand(g,0,0,name)
+        g.stamp(-3,-1,'sxxps/.sxps/.sxps')
+        g.stamp(-7,-1+sag,'..........DDD/........DD0AjD/......DDABjiiD/....DD0BjiAqqD/..DDABiii0BAqqD/.D0jiiiiii0vqqD/.DjiAiiivvqqqAD/..D0B0ivqqqA0D/..DiAvvqqA0DD/...DiqqA00D/....DA0DD/.....DD')
+
+
+# The wrist moves first through the rim, which turns more slowly than the hand.
+ROLL={
+ 'skim':(-4,-10,
+    '...DDDDD/..D0BjjjDDD/..DBjiiiijj0DD/..DAjiiiiiiqAD/..DAiiAiiiiqAD/...DBiBWAiiiqAD/...DBiiAvviiqAD/...DAiiiviiiqAD/....DAiiAiiiqAD/....DAiBWAiiqAD/....DBiiAviiqAD/.....DAiiiviiqAD/.....DAiiiiqqqAD/.....DAiqqqqqqAD/......DAqqqqqqAD/......D0qqqqqqAD/.......D0qqqqqAD/........DDqqqAD/..........DDDD'),
+ 'swing':(-6,-11,
+    '...DDDDD/..D0BjjjDDD/..DBjiiiijj0DD/..DAjiiiiiiqAD/...DAiiAiiiiqAD/...DBiBWAiiiqAD/....DBiiAvviiqAD/....DAiiiviiiqAD/.....DAiiAiiiqAD/.....DAiBWAiiqAD/......DBiiAviiqAD/......DAiiiviiqAD/.......DAiiiiqqAD/.......DAiqqqqqAD/........DAqqqqqAD/........D0qqqqqAD/.........D0qqqAD/..........DDqAD/............DD'),
+ 'slope':(-5,-11,
+    '....DDDD/...D0BjjDD/...DBjiii0DD/...DAjiiiiqADD/...DAiiAiiiq0AD/....DBiBWAiiiqAD/....DBiiAvviiqAD/....DAiiiviiiqAD/.....DAiiiAiiqAD/.....DBiiBWAiqAD/......DBiiAvqqAD/......DAiiivqqAD/.......DAiiqqqAD/.......DAqqqqqAD/........DAqqqqAD/........D0qqqAD/.........D0qqAD/..........DDD'),
+ 'arc':(-7,-12,
+    '.......DDD/......DB0jDD/.....D0jjii0DD/....D0jiiiii0DD/...D0jiAiiiii0DD/..D0iiBWAviiii0DD/..DAiiiAviiAiiqqD/...DBiiiivBWAiqqD/....DBiiiiivqqqqD/.....DAiiqqvqqqD/......DAiqqqqqqD/.......DAqqqqqD/........DAqqqqD/.........D0qqD/..........DAD/...........D'),
+ 'tuck':(-9,-13,
+    '.......DDDD/......DA0jjDD/.....DjiqBAiDD/....DAiiiiqBAjDD/...D0jiiAiiiqBAjDD/...DBiiBWAviiiqBAjD/..D0iiiiviiiviiiqAD/..DiiiqiviiAiiqqqqD/.DjiqqqqiiBWAiqqqD/.D0BAiqqiiivqqqqqD/..D0BAiqqqqvqqqqD/....D0BAiqqqqqqqD/......D0BAiqqqqD/........D0BAiqqD/..........D0BAD/............DD'),
+ 'trail':(-9,-13,
+    '...DDDDDD/..D0AAAAADDDD/..DjiijiiAAAADDDD/..DjiiiiiiiiqAAADDD/.DjiAiiiiiiiiqqqqqD/.DjiBWAviiiviiiiqqD/.DiiiAviiAiiiAiiqqD/.DiiqiiivBWAivqqqqD/DiiqqqqqqiAvqqqqqD/DiiqqqqqqqqqqqqqqD/D0AAAqqqqqqqqqqqqD/.DDD0AAAAqqqqqqqD/....DDDD0AAAAqqqD/........DDDD0AAAD/............DDDD'),
+ 'down':(-9,-12,
+    '.DDDDDDDDDDDD/DAAAAAAAAAAAADDDDDD/DjjiiiiiiiiiqAAAAAD/DjiiiiiiiiiiiiqqqqD/DjiAiiiiiiiiAiqqqqD/DiiBWAiviiivBWAiqqD/DiiqAiiiiviiAqqqqqD/DiqqqqiiBWAiqqqqqqD/DiqqqqqqqAvqqqqqqqD/DqqqqqqqqqqqqqqqqqD/DAAAAAAAAAAqqqqqqqD/DD11111111AAAAAAAAD/..........DD111111D'),
+ 'palm':(-3,-9,
+    '..DDDDDDDDDD/.D0BjjjjjjjADD/.DBiiiiiiiiqAD/.DBiiAiiiiiqqAD/.DAiBWAiiiiqqAD/.DAiiAviiiiqqAD/..DAiiiviiiqqAD/..DAiiiiAiiqqAD/..DAiiiBWAiqqAD/..DAiiiiAviqqAD/...DAiiiiviiqAD/...DAiiiiiqqqAD/...DAiiiiqqqqAD/...D0iiiqqqqqAD/....D0iiqqqqqAD/....D0qqqqqqqAD/.....DDqqqqqAD/.......DDDDDD'),
+ 'tilt':(-3,-8,
+    '.....DDDDDDD/....D0BjjjjADD/....DBjiiiiiAD/....DAjiAiiqqAD/....DAiBWAiqqAD/...DBiiiAviiqAD/...DBiiiiviiqAD/...DAiiiiAiiqAD/..D0iiiBWAiqqAD/..D0iiiiAvqqqAD/..DAiiiiivqqAD/.D0iiiiiqqqqAD/.DBiiiqqqqqqAD/.DAiiqqqqqqAD/.D0qqqqqqqqAD/..DDqqqqqqAD/....DDDDDDD'),
+}
+
+
+def rolling(g,dx,dy,name):
+    if dx>abs(dy):
+        for j in range(6,dx+5):
+            w=8-max(0,j-dx);k=min(dx,j)*dy//dx
+            b=g.at(j,k);b.box(0,-w,1,2*w+1,'D');b.box(0,1-w,1,2*w-1,'2')
+            b.box(0,1-w,1,w+1,'4');b.box(0,1-w,1,2,'5')
+    else:
+        for k in range(dy-4,-5):
+            x=dx*min(k,0)//dy if k>=dy else dx
+            w=8-max(0,dy-k)
+            g.row(k,(x-w,x+w,'D'),(x-w+1,x+w-1,'2'),(x-w+1,x+w-3,'3'),(x-w+1,x,'4'),(x-w+1,x-w+2,'5'))
+    g.stamp(-4,-5,'...DDDDD/..DqqqqqDD/.DqqHHHHqqDD/DqiHHHHHHqqD/DqiHHHHHHHqD/.DqqHHHHHHqD/..DDqqHHHHqD/....DDqqqqD/......DDDD')
+    hand(g,0,0,name)
+    if name=='palm' and dy>0:name='tilt'
+    if name=='skim' and dy<-1:name='swing'
+    x,y,art=ROLL[name];g.stamp(x,y,art)
+
+
+def falling(g,dx,dy,name):
+    # Downstroke: the low corner of the wool cuff trails the elbow.
+    for k in range(dy-4,1):
+        x=dx*max(0,-k)//(-dy) if k>=dy else dx
+        w=8 if k>=dy else 8-(dy-k)
+        g.row(k,(x-w,x+w,'D'),(x-w+1,x+w-1,'2'),(x-w+1,x+w-3,'3'),(x-w+1,x,'4'),(x-w+1,x-w+2,'5'))
+    g.stamp(-9,-6,'...DDDDD/..DqqqqqDD/.DqqHHHHqqDD/DqiHHHHHHqqD/DqiHHHHHHHqD/.DqqHHHHHHqD/..DDqqHHHHqD/....DDqqqqD/......DDDD')
+    hand(g,0,0,name)
+    g.stamp(-9,-13,
+        '........DDD/'
+        '.......DA0jDD/'
+        '......DjiqBAiDD/'
+        '.....DAiiiiqBAjDD/'
+        '....D0jiiAiiiqBAjDD/'
+        '....DBiiBWAviiiqBAjD/'
+        '...D0iiiiviiiviiiqAD/'
+        '...DiiiqiviiAiiqqqqD/'
+        '..DjiqqqqiiBWAiqqqD/'
+        '..D0BAiqqiiivqqqqqD/'
+        '...D0BAiqqqqvqqqqD/'
+        '.....D0BAiqqqqqqqD/'
+        '.......D0BAiqqqqD/'
+        '.........D0BAiqqD/'
+        '...........D0BAD/'
+        '.............DD')
 
 
 def arm(g,near,pose):
     ex,ey,wx,wy,name=pose
-    sx=14 if near else -15
+    sx=14 if near else -15-(ey<=68)-(ex<=-26)
     shoulder=43 if near and wx<-20 else 45 if near else 44
+    if not near:shoulder-=int(ex<=-26)
     for y in range(shoulder,ey+8):
         d=y-shoulder
         x=sx+(ex-sx)*max(0,min(d-5,ey-50))//(ey-50)
@@ -177,11 +243,18 @@ def arm(g,near,pose):
         if d in (16,17,18):g.row(y,(x+1,x+d-13,'2'))
     sprig(g,sx-5,shoulder+5)
     # The deep edge of the cuff is the final row on the wrist.
-    hand(g,wx,wy,name)
     dx,dy=ex-wx,ey-wy
+    if (near and pose in RETURN) or (not near and pose in RISE):
+        rolling(g.at(wx,wy),dx,dy,name)
+        return
+    if name in ('passing','loose','reach') and dx>=9:
+        falling(g.at(wx,wy),dx,dy,name)
+        return
     if not near and dy>=8:
-        raised(g.at(wx,wy),dx,dy)
-    elif dx>abs(dy):
+        raised(g.at(wx,wy),dx,dy,name)
+        return
+    hand(g,wx,wy,name)
+    if dx>abs(dy):
         for j in range(dx+6):
             x=wx+j; y=wy+min(dx,j)*dy//dx
             w=9 if j<13 else (8 if j<dx else [8,7,7,6,5,4][j-dx])
@@ -194,6 +267,7 @@ def arm(g,near,pose):
             else:
                 b.box(0,1-w,1,2*w-1,'2');b.box(0,1-w,1,w+2,'4');b.box(0,1-w,1,2,'5')
                 if j>dx-3:b.box(0,-5,1,4,'3')
+        g.stamp(wx-2,wy-7,'..DD/.Dqj/.Di/.qH/..H/..H/..H/..H/..H/.qH/.Di/.Dqj/..DD')
         g.stamp(wx+4,wy+6*dy//dx-5,'..A/.BWA/..A.v/...0v/...A/..BWA/...A..v/....0')
     else:
         for j in range(abs(dy)+5):
@@ -223,9 +297,9 @@ def actor(r):
     if p=='rest':sleeve(a,14,45,1)
     elif p in REACH:arm(a,True,REACH[p])
     else:
-        x=r['edge']-a.x+9+(4 if p=='free' else 0)
+        x=r['edge']-a.x+12+(3 if p=='free' else 0)
         y=148+(r['edge']-221)//10-a.y
-        arm(a,True,(x+28,y+5,x,y,p))
+        arm(a,True,(x+25,y+(3 if p=='pull' else 6),x,y,p))
     return im
 
 
@@ -304,7 +378,7 @@ def keys(frames):
     im=Image.new('RGB',(1830,1450),'#f9eed5')
     im.paste('#462036',(0,0,1830,105));text(im,255,50,'外婆开门    /    沈阿婆',37,'#fff0c9',True)
     text(im,1480,53,'480 × 270     /     30 fps     /     F000 — 119',24,'#ffca85')
-    for i,(f,title) in enumerate(((5,'闻声'),(16,'送腕'),(22,'扣住门棱'),(32,'近脚落地'),(40,'远脚跟进'),(56,'再让一步 · 门停'),(61,'眼低 · 松指'),(69,'笑起'),(77,'另一臂抬肘'),(85,'立侧掌'),(91,'拇指翻出 · 掌开'),(96,'两指勾回'))):
+    for i,(f,title) in enumerate(((5,'闻声'),(16,'送腕'),(22,'扣住门棱'),(32,'近脚落地'),(40,'远脚跟进'),(56,'再让一步 · 门停'),(61,'搭门 · 看低'),(69,'笑起'),(77,'另一臂抬肘'),(85,'立侧掌'),(91,'让出掌根'),(101,'招进屋里'))):
         x=18+i%4*454;y=124+i//4*432
         im.paste('#344261',(x,y,x+432,y+364));paste(im,frames[f].crop((180,60,396,242)),x+216,y+364,2)
         text(im,x+216,y+395,f'F{f:03}     {title}',22)
@@ -317,8 +391,10 @@ def render():
     with (HERE/'exposure.csv').open(encoding='utf8') as fp:
         rows=[{k:int(v) if k not in ('mood','grip','greet') else v for k,v in row.items()} for row in csv.DictReader(fp)]
     assert rows[0]['f']==0 and rows[-1]['f']<120
-    # 只招呼一次：勾指时笑开，回掌不再重复张掌。
-    assert [r['greet'] for r in rows if r['f']>=91] == ['spread','tip','curl','curl','tip','tip','relax','settle','end']
+    assert [r['greet'] for r in rows].count('spread')==1
+    assert all(r['edge']==221 for r in rows if r['f']<25)
+    assert all(r['grip']=='brace' for r in rows if 56<=r['f']<=62)
+    skin={C[k] for k in 'Wpxsra'}
     for i,r in enumerate(rows):
         assert not (r['liftF'] and r['liftN'])
         assert r['grip']=='rest' or r['greet']=='rest'
@@ -329,18 +405,17 @@ def render():
         layer=actor(r);merged=frame(base,r,layer)
         assert layer.getbbox()[3]==max(232-r['liftN'],229-r['liftF'])
         assert r['near']-r['far']<=42
-        if r['grip']=='hold':
+        if r['grip'] in ('hold','pull','brace'):
             x,y=r['edge'],148+(r['edge']-221)//10
-            assert layer.getpixel((x-2,y))==C['r'] and layer.getpixel((x+2,y))==C['p']
+            assert layer.getpixel((x-2,y)) in skin and layer.getpixel((x+2,y)) in skin
             assert layer.getpixel((x+1,y))[3]==0 and merged.getpixel((x+1,y))==C['0']
         if r['edge']==276:assert merged.crop((224,0,250,229)).getbbox() is None
-        if 85<=r['f']<112:
-            assert not layer.crop((274,108,277,126)).getbbox()
-            left,_,right,_=layer.crop((254,129,285,130)).getbbox()
-            assert right-left<=14
-            fixed=layer.crop((252,126,293,160)).tobytes()
-            if r['f']==85:raised=fixed
-            else:assert fixed==raised
+        if r['greet']!='rest':
+            _,_,wx,wy,_=GREET[r['greet']]
+            x=r['hip']+r['lean']*2//3+wx; y=80+r['bob']+wy
+            assert sum(n for n,k in layer.crop((x-11,y-9,x+2,y+10)).getcolors() if k in skin)>12
+        if 85<=r['f']<=107:
+            assert not layer.crop((274,103,277,121)).getbbox()
         if i:
             for leg,lift in (('near','liftN'),('far','liftF')):
                 if not r[lift] and not rows[i-1][lift]:assert r[leg]==rows[i-1][leg]

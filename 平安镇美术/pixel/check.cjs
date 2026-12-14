@@ -1,10 +1,11 @@
-// 离线画册回归。加 --play 以墙钟完整播放五片三速；不通过 seek 伪造播放。
+// 离线画册回归。加 --play 以墙钟完整播放八片三速；不通过 seek 伪造播放。
 const { chromium } = require('playwright'),
   path = require('node:path'),
   fs = require('node:fs'),
   { pathToFileURL, fileURLToPath } = require('node:url'),
   assert = require('node:assert/strict')
-const counts = { lion: 240, door: 120, pair: 135, turn: 96, face: 60 }
+const counts = { lion: 240, door: 120, pair: 135, turn: 96, face: 60, wave: 48, grip: 54, point: 48 }
+const marks = { lion: 12, door: 91, pair: 61, turn: 81, face: 52, wave: 91, grip: 61, point: 106 }
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
   const shots = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'pingan-proof-'))
@@ -28,9 +29,18 @@ const counts = { lion: 240, door: 120, pair: 135, turn: 96, face: 60 }
       assert.equal(await t.inputValue('#scrub'), '0')
       await t.click('#markers button:nth-child(3)')
       assert.ok(+(await t.inputValue('#scrub')) > 0)
-      if (k === 'lion') await t.click('#markers [data-key="146"]')
+      await t.click(`#markers [data-key="${marks[k]}"]`)
+      const shot = async () => (await t.locator('#screen').screenshot()).toString('base64')
+      const before = await shot(),
+        marker = await t.inputValue('#scrub')
+      await t.click('#prior')
+      assert.ok(before !== (await shot()), `${k} expected a visible change`)
+      assert.equal(await t.inputValue('#scrub'), marker)
+      await t.click('#new')
+      assert.ok(before === (await shot()))
       for (const mode of ['alpha', 'shadow', 'actor', 'scene']) {
         await t.selectOption('#mode', mode)
+        await t.waitForSelector(`#screen[data-ready="${k}"]`)
         await t.locator('#screen').screenshot({ path: path.join(shots, `${k}-${mode}.png`) })
       }
       if (k === 'lion') await t.screenshot({ path: path.join(shots, 'desktop.png') })
@@ -57,9 +67,30 @@ const counts = { lion: 240, door: 120, pair: 135, turn: 96, face: 60 }
         }
         assert.equal(+(await t.inputValue('#scrub')), count - 1)
       }
+      if (['wave', 'grip', 'point'].includes(k)) {
+        await t.click(`#focus [data-key="${k}:${marks[k]}"]`)
+        await t.waitForSelector(`#screen[data-ready="${k}"]`)
+        assert.ok(before === (await shot()))
+        await t.click('#return')
+        await t.waitForSelector(`#screen[data-ready="${k === 'wave' ? 'door' : 'pair'}"]`)
+        assert.equal(+(await t.inputValue('#scrub')), marks[k])
+      }
       console.log(k, count)
     }
     await t.setViewportSize({ width: 390, height: 844 })
+    for (const k of Object.keys(counts)) {
+      await t.click(`#reels [data-key="${k}"]`)
+      await t.waitForSelector(`#screen[data-ready="${k}"]`)
+      await t.click(`#markers [data-key="${marks[k]}"]`)
+      await t.selectOption('#zoom', '480')
+      assert.equal(
+        (await t.locator('#screen').boundingBox()).width,
+        { wave: 160, grip: 96, point: 96 }[k] || 480,
+      )
+      await t.selectOption('#zoom', '390')
+      assert(await t.evaluate(() => document.body.scrollWidth <= innerWidth))
+      await t.locator('#screen').screenshot({ path: path.join(shots, `${k}-390.png`) })
+    }
     await t.click('#reels [data-key="lion"]')
     await t.waitForSelector('#screen[data-ready="lion"]')
     await t.click('#markers [data-key="84"]')

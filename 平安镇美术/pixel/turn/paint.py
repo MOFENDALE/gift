@@ -4,6 +4,7 @@ from math import atan2, degrees
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps, ImageFilter
+from lid import blink
 
 HERE = Path(__file__).resolve().parent
 MP = HERE.parents[2] / '醒狮拜年小程序'
@@ -51,13 +52,17 @@ paws = {k:trim(parts.crop(b)) for k,b in dict(toe=(381,188,421,220),rear=(370,22
 def heel():
     pad = Image.new('RGBA',(29,23))
     d = ImageDraw.Draw(pad)
-    for y,ink in [(4,'#632634'),(2,'#c56d30'),(0,'#ffc464')]:
+    for y,ink in [(4,'#65252a'),(2,'#a65424'),(0,'#e28b35')]:
         d.rounded_rectangle((2,y,26,y+18),5,ink)
-    d.polygon([(1,0),(27,0),(28,11),(23,10),(21,12),(13,11),(9,14),(6,11),(1,12)],'#994936')
-    d.polygon([(1,0),(27,0),(27,8),(24,7),(21,10),(13,9),(10,12),(5,9),(2,10)],'#ffddc8')
-    d.polygon([(1,0),(26,0),(25,5),(22,4),(20,8),(15,6),(10,9),(6,7),(1,7)],'#fff6e6')
-    d.line((5,14,7,13,9,14),'#ffedaf',2)
-    d.line((19,14,21,13,24,14),'#e28b35')
+    d.polygon([(4,12),(18,8),(24,11),(22,15),(16,17),(10,16),(6,17)],'#ffc464')
+    # 后跟向两侧展，白毛压过金底。脚踝露出袖口的红边。
+    d.polygon([(1,6),(8,1),(19,0),(27,5),(28,12),(22,10),(20,13),(14,11),(8,15),(7,12),(1,13)],'#994936')
+    d.polygon([(2,6),(9,2),(19,1),(26,5),(26,10),(22,9),(19,11),(14,9),(8,13),(7,10),(2,11)],'#dcae9e')
+    d.polygon([(3,7),(9,3),(19,2),(24,5),(23,8),(20,6),(20,9),(13,8),(9,11),(8,8),(3,10)],'#fff6e6')
+    d.line((6,6,11,4,16,4),'#fffff6',2)
+    d.line((7,15,10,14,14,14),'#ffedaf')
+    d.line((17,15,22,13,23,14),'#f5a747')
+    d.line((7,18,20,18),'#c56d30')
     return pad
 
 
@@ -69,10 +74,32 @@ for k in ('toe','rear','flat'):
         d.rectangle((0,16,2 if k=='flat' else 1,16),0)
     else:
         d.point((0,18),0)
-    d.line((3,pad.height-1,pad.width-5,pad.height-1),'#642126')
+        d.line((2,18,1,19,2,19),'#8a3918')
+        d.line((24,18,24,19,22,19),'#8a3918')
+    left,_,right,_=pad.crop((0,pad.height-1,pad.width,pad.height)).getbbox()
+    d.line((left,pad.height-1,right-1,pad.height-1),'#65252a')
     d.line((4,pad.height-2,pad.width-6,pad.height-2),'#ae5522')
     for x in [pad.width//3,2*pad.width//3]:
-        d.line((x,pad.height-4,x-1,pad.height-2),'#8a3918')
+        y=pad.height-5
+        d.polygon([(x-1,y-2),(x+1,y+1),(x+3,y+2),(x-2,y+2)],'#c56d30')
+        d.line((x-1,y-1,x,y+1,x-1,y+3),'#8a3918')
+        d.line((x+2,y-3,x+4,y-4,x+5,y-4),'#ffdb89')
+    d.line((4,pad.height-6,6,pad.height-8),'#ffedaf')
+
+# 毛尖、袖口和结心直接落在原分件上，不换外轮廓。
+d=ImageDraw.Draw(plume)
+d.polygon([(6,16),(11,12),(16,5),(15,13),(12,16),(12,14),(8,18)],'#ffddc8')
+d.polygon([(5,12),(9,10),(13,5),(11,11),(6,15)],'#fffff6')
+d.polygon([(12,20),(17,14),(18,10),(18,17),(15,20),(16,17)],'#ca988b')
+d=ImageDraw.Draw(sleeve)
+d.line((4,22,9,20,14,21,18,25),'#9c2019',2)
+d.line((6,24,10,23,13,24),'#f05a32')
+d.line((6,12,12,10,17,12),'#ffdb89')
+d=ImageDraw.Draw(knot)
+d.polygon([(6,14),(16,17),(21,22),(15,20),(10,20)],'#0b665c')
+d.polygon([(50,14),(42,17),(37,22),(44,20),(48,20)],'#0b665c')
+d.line((26,32,28,31,30,31),'#fff8ce')
+d.line((26,63,31,63,33,61),'#e28b35',2)
 
 
 def put(im, piece, x, y, size=None, tilt=0, flip=False, shade=0):
@@ -98,6 +125,11 @@ def tail(im, nodes):
         angle = degrees(atan2(x-u,y-v))
         put(im, cuff if i==2 else link,(x+u)/2,(y+v)/2,(16,21),angle)
     put(im,plume,u,v-8,tilt=angle*.65,flip=angle>0)
+    # 回身露出尾根的一小圈压毛，盖住绳芯收头。
+    x,y=nodes[0]
+    d.polygon([(x-8,y-1),(x,y+2),(x+7,y-3),(x+6,y+3),(x+2,y+6),(x-4,y+6)],'#7b171e')
+    d.polygon([(x-6,y),(x,y+2),(x+6,y-2),(x+3,y+4),(x,y+3),(x-3,y+5)],'#f8b59e')
+    d.line((x-4,y+1,x,y+2,x+4,y),'#fff6e6',2)
 
 
 def leg(im, shoulder, elbow, palm, kind='toe', shadow=0, flip=False, tilt=0):
@@ -108,9 +140,11 @@ def leg(im, shoulder, elbow, palm, kind='toe', shadow=0, flip=False, tilt=0):
         wx = x
     if kind in ('pad','roll'):
         wx,wy = x+10,y-21
-    for (a,b),(c,d) in [(shoulder,elbow),(elbow,(wx,wy))]:
+    # 前肩丰厚，到腕部收窄；胯侧更短，踝袖从被下探出。
+    width=31 if kind in ('rear','heel') else 35
+    for (a,b),(c,d),w in [(shoulder,elbow,width+2),(elbow,(wx,wy),width-2)]:
         length = round(((a-c)**2+(b-d)**2)**.5)
-        put(im,sleeve,(a+c)/2,(b+d)/2,(31 if kind in ('rear','heel') else 35,length+18),degrees(atan2(c-a,d-b)),shade=shadow)
+        put(im,sleeve,(a+c)/2,(b+d)/2,(w,length+18),degrees(atan2(c-a,d-b)),shade=shadow)
     put(im,tip,x,y-(tip.height+1)//2,tilt=tilt,flip=flip,shade=shadow)
 
 
@@ -219,6 +253,30 @@ def profile(source, away=False):
         fill('d48a78',36,100,44,97,50,97,54,94,49,99,42,100)
         fill('fff6e6',34,104,43,103,40,107,42,111,37,106)
         d.polygon([(78,99),(82,103),(81,114),(76,114)],0)
+    # 鼻翼返光、金鼓内圈、耳窝折毛。侧与后斜分别画颌尖转折。
+    fill('a65424',x+7,y+2,x+15,y-2,x+14,y+2,x+10,y+3)
+    fill('ffedaf',x+2,y+1,x+3,y-3,x+7,y-4,x+5,y-1)
+    gx,gy = (40,70) if away else (69,71) if source==13 else (77,70)
+    d.line((gx-6,gy+3,gx-3,gy+7,gx+2,gy+8,gx+5,gy+5),'#c56d30',2)
+    d.line((gx-5,gy+3,gx-2,gy+6,gx+2,gy+6),'#ffdb89')
+    d.line((gx-1,gy-8,gx+3,gy-6,gx+4,gy-3),'#fff8ce')
+    if away:
+        fill('fff6e6',31,97,41,99,33,107,35,102,29,104)
+        fill('ffddc8',48,83,60,86,53,87,47,85)
+        fill('f8b59e',50,55,56,43,55,53,52,58)
+    else:
+        fill('b52b1b',18,96,23,97,30,98,36,97,45,98,36,100,25,100)
+        fill('f8b59e',24,94,32,92,37,94,33,94,33,96,27,96)
+        fill('ffcdb5',27,94,30,93,31,94)
+        fill('ffddc8',33,102,43,104,48,102,44,109,42,106,38,110)
+        fill('fff6e6',29,101,35,105,40,105,35,107,34,110)
+        fill('ffddc8',33,79,48,81,52,84,44,82,42,84)
+        fill('fffff6',24,78,32,77,39,80,34,80,36,82)
+        if source==9:
+            fill('84302c',25,26,28,23,33,23,29,28,26,42,20,46,22,33)
+            fill('de4022',25,26,31,24,27,34,23,40,23,33)
+            fill('ffab72',24,32,28,26,26,32,27,34,23,37)
+            fill('f8b59e',84,47,91,32,91,42,88,48,88,44)
     return trim(im)
 
 
@@ -232,7 +290,17 @@ def quarter(source):
     near = head[source].crop((36,0,head[source].width,145))
     im.paste(near,(25,0),near)
     d = ImageDraw.Draw(im)
-    d.polygon([(96,24),(104,24),(108,27),(105,33),(103,31)],'#ffe9d3')
+    d.polygon([(95,23),(102,21),(107,26),(105,35),(103,31)],'#ca988b')
+    d.polygon([(94,24),(98,21),(102,23),(105,27),(103,31),(101,26),(101,29)],'#fff6e6')
+    d.line((97,21,101,22,103,25),'#fffff6')
+    d.polygon([(98,33),(101,27),(102,34),(100,42),(97,46),(99,39)],'#f8b59e')
+    # 颊鼓后露出一缕扇毛和颊边金滚线，拆开原稿的平直暗红接缝。
+    d.polygon([(100,57),(104,61),(105,72),(103,87),(99,98),(94,98),(98,89),(94,80),(100,76)],'#b52b1b')
+    d.line((102,64,103,69,101,78,99,81),'#f5a747',2)
+    d.polygon([(92,79),(98,79),(104,75),(100,82),(102,81),(98,87),(99,89),(94,94),(95,86)],'#ca988b')
+    d.polygon([(93,80),(98,80),(102,77),(98,83),(99,83),(96,87),(96,84)],'#ffead7')
+    d.line((85,105,91,103,96,98),'#c7391e',3)
+    d.line((86,104,91,102,94,99),'#ffc464')
     return trim(im)
 
 
@@ -244,8 +312,17 @@ for i in (0,8):
 heads.update({11:quarter(11), 10:quarter(4), 9:profile(9), 13:profile(13), 12:profile(12,True)})
 
 
-def face(im, idx, x, y, tilt=0, flip=False):
-    put(im,heads[idx],x,y,tilt=tilt,flip=flip)
+# 额镜左上受暖光，右下留冷灰反边；沿各角度的实画镜面收窄。
+for i,x,y,r in [(8,71,44,6),(11,38,44,6),(10,42,44,7),(4,53,44,7),(9,32,42,6),(13,28,43,5),(12,17,41,3)]:
+    d=ImageDraw.Draw(heads[i])
+    d.line((x-r,y+2,x-r+3,y+5,x+2,y+5,x+r,y+1),'#bcb6a7')
+    d.line((x-r+1,y-1,x-1,y-5,x+1,y-5),'#fffff6',2)
+    d.line((x,y+6,x+r-1,y+5,x+r+1,y+2),'#ffedaf')
+
+
+def face(im, idx, x, y, tilt=0, flip=False, phase=0):
+    source={'low':11,'high':4}.get(idx,idx)
+    put(im,blink(heads[source],idx,phase),x,y,tilt=tilt,flip=flip)
 
 
 def axial(back):
@@ -330,6 +407,9 @@ def inks(im):
     ImageDraw.floodfill(specks,(int(x[len(x)//2]),int(y[len(y)//2])),0)
     assert np.count_nonzero(specks)<=8, specks.getbbox()
     a.paste(0,(0,0,*im.size),specks)
+    # F029 曾在角座漏底；须、足、绦间可以留白，顶冠不应有封闭孔。
+    cap=a.getbbox()[1]+55
+    assert not np.any((np.asarray(holes)[:cap]>0) & (np.asarray(a)[:cap]==0)), '角座漏底'
     p = im.convert('RGB').quantize(palette=palette, dither=Image.Dither.NONE).convert('RGBA')
     p.putalpha(a)
     p.paste(0,(0,0,*im.size),ImageOps.invert(a))

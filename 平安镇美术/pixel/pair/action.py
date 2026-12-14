@@ -9,7 +9,7 @@ from pixels import rows, Pen, page, SWATCH
 from pair import person,grip
 from board import HERE, panel, label, show, GOLD, SLATE
 
-OUT=Path(tempfile.gettempdir())/'pingan21/v23/pair'
+OUT=Path(tempfile.gettempdir())/'pingan21/v231/pair'
 
 # (frame, hip X, rise on Y, shoulder shift, head drop, [skirt drag])
 MOTHER=[(0,88,0,2,0,-3),(3,94,1,2,0,-4),(9,106,-2,1,0,-1),
@@ -25,7 +25,7 @@ GIRL=[(0,171,0,2,0),(2,175,1,2,0),(6,184,-2,1,0),(12,196,0,2,0),
       (30,234,-2,3,-1),(35,245,0,3,-1),(38,248,2,3,0),(42,246,0,0,0),
       (46,245,0,-1,0),(52,244,-1,-3,-1),(58,243,-1,-4,-2),(64,244,0,-3,-1),
       (70,245,0,-2,0),(76,245,0,-2,-1),(82,245,1,-1,0),(89,246,0,1,-1),
-      (95,247,1,2,0),(100,248,0,3,-1),(105,249,-1,4,-2),(111,248,0,3,-1),
+      (95,247,1,2,0),(100,248,0,4,-1),(105,249,-1,5,-2),(111,248,0,4,-1),
       (117,248,0,2,-1),(123,247,1,2,0),(132,247,0,1,0)]
 # Shared clasp, independent of either sleeve.
 CLASP=[(0,128,181),(6,140,179),(13,156,183),(18,165,180),(24,177,182),
@@ -33,6 +33,11 @@ CLASP=[(0,128,181),(6,140,179),(13,156,183),(18,165,180),(24,177,182),
        (52,202,183),(55,204,180),(59,208,173),(61,209,171),(64,208,172),
        (69,205,176),(74,204,177),(81,205,178),(88,206,181),(94,205,182),
        (100,207,180),(105,209,179),(112,208,182),(121,206,184),(130,205,184)]
+# The cuff starts the pull. The elbow trails the wrist, catches up, then settles.
+CLENCH={0:'rest',34:'curl',37:'pull',41:'yield',45:'rest',53:'curl',58:'pull',
+        66:'curl',69:'yield',77:'settle',89:'rest',98:'curl',111:'yield',120:'rest'}
+DROP=[(0,0),(54,0),(58,3),(61,6),(63,6),(67,3),(73,0)]
+LAG=[(0,0),(52,0),(55,2),(59,4),(62,2),(65,-1),(69,-2),(73,1),(76,0)]
 # Actual contacts plus in-flight drawings. Tracks stay constant between marked steps.
 M_NEAR=[(0,71,231),(2,71,231),(5,80,227),(9,102,223),(13,128,226),
         (16,138,230),(17,139,231),(36,139,231),(39,141,229),(42,146,227),
@@ -54,7 +59,7 @@ SLEEVE=[(0,3,10,8,21),(6,1,11,3,22),(12,-2,10,-4,21),(18,0,11,3,22),
         (113,13,2,30,-7),(119,13,2,30,-7),(124,13,4,27,-1),
         (127,13,6,25,6),(130,11,8,20,13),(134,8,10,12,19)]
 CUFF={0:'bend',94:'slant',96:'roll',98:'tip',99:'side',102:'point',126:'side',130:'tip',131:'roll',133:'slant',134:'bend'}
-HAND={0:'bend',94:'knuckle',96:'thumb',98:'pad',100:'half',102:'reach',106:'set',125:'reach',127:'half',129:'pad',131:'thumb',133:'knuckle',134:'bend'}
+HAND={0:'bend',94:'knuckle',96:'thumb',98:'pad',100:'half',102:'reach',106:'set',114:'ease',125:'reach',127:'half',129:'pad',131:'thumb',133:'knuckle',134:'bend'}
 M_FACE={0:'soft',15:'blink',18:'soft',40:'oh',45:'soft',59:'down',65:'blink',67:'down',
         72:'answer',78:'down',102:'follow',108:'soft',114:'oh',120:'soft',128:'laugh',132:'soft'}
 G_FACE={0:'soft',21:'blink',23:'oh',39:'soft',45:'blink',47:'soft',50:'oh',53:'up',
@@ -82,7 +87,11 @@ def frame(f):
     gx,gy,gl,gn=at(GIRL,f)
     retreat,=at(SHOULDER,f)
     hold=at(CLASP,f)
-    tight=35<=f<44 or 54<=f<73
+    phase=cel(CLENCH,f)
+    lag,=at(LAG,f)
+    drop,=at(DROP,f)
+    raised=59<=f<=65
+    tight=phase in ('curl','pull')
     ms=((*at(M_NEAR,f),'toe' if 0<=f<9 or 35<=f<41 else 'heel' if 13<=f<17 else 'flat'),
         (*at(M_FAR,f),'toe' if 18<=f<26 else 'heel' if 30<=f<34 else 'flat'))
     gs=((*at(G_NEAR,f),'toe' if 0<=f<6 or 25<=f<30 else 'heel' if 9<=f<12 or 33<=f<36 else 'flat'),
@@ -90,17 +99,17 @@ def frame(f):
     hand=cel(HAND,f)
     arm=(*at(SLEEVE,f),hand,cel(CUFF,f))
     person(p,False,mx,hold=hold,view=cel(M_TURN,f),mood=cel(M_FACE,f),
-        bob=my,lean=ml,nod=mn,steps=ms,sway=sway)
+        bob=my,lean=ml,nod=mn,steps=ms,sway=sway,lag=lag)
     person(p,True,gx,hold=hold,view=cel(G_TURN,f),mood=cel(G_FACE,f),
-        bob=gy,lean=gl,nod=gn,steps=gs,arm=arm,retreat=retreat)
-    grip(p.at(*hold),tight)
+        bob=gy,lean=gl,nod=gn,steps=gs,arm=arm,retreat=retreat,drop=drop,raised=raised)
+    grip(p.at(*hold),phase,drop,raised=raised)
     return im, (mx,my,ml,mn,sway,cel(M_TURN,f),cel(M_FACE,f),*ms[0],*ms[1],
-        gx,gy,gl,gn,cel(G_TURN,f),cel(G_FACE,f),*gs[0],*gs[1],*hold,int(tight),*arm,retreat)
+        gx,gy,gl,gn,cel(G_TURN,f),cel(G_FACE,f),*gs[0],*gs[1],*hold,int(tight),*arm,retreat,phase,lag,drop)
 
 
 FIELDS=('frame cel mHip mBob mLean mNod skirt mView mMood mNearX mNearY mNearShoe mFarX mFarY mFarShoe '
         'gHip gBob gLean gNod gView gMood gNearX gNearY gNearShoe gFarX gFarY gFarShoe '
-        'holdX holdY tight elbowX elbowY wristX wristY hand cuff gShoulder').split()
+        'holdX holdY tight elbowX elbowY wristX wristY hand cuff gShoulder grip elbowLag cuffDrop').split()
 
 
 def verify(pic,f):
@@ -108,6 +117,16 @@ def verify(pic,f):
     x,y,r,b=pic.getbbox()
     assert x>0 and y>0 and r<=335 and b==232, (f,x,y,r,b)
     mask=pic.getchannel('A')
+    if f==61:
+        # Leave air under the chin, above the child's raised sleeve.
+        assert not mask.crop((223,167,225,171)).getbbox()
+    if 98<=f<=102:
+        # Exposed wrist between the dark cuff lining and the unfolding palm.
+        gx,gy,gl,_=at(GIRL,f)
+        _,_,dx,dy=at(SLEEVE,f)
+        wx,wy=gx+gl+11+dx,176+gy+dy
+        skin={(*bytes.fromhex(SWATCH[k]),255) for k in 'Dasbpo'}
+        assert all(c in skin for _,c in pic.crop((wx-1,wy-2,wx+3,wy+3)).getcolors()), f
     if 109<=f<=113:
         # Read the turquoise earring, not the interpolated head position.
         bx=(160,164,164,167,171)[f-109]
@@ -125,11 +144,11 @@ def verify(pic,f):
 
 
 def keys():
-    im=panel(2290,'娘，快看   /   动作原寸取样','林晚娘  ×  阿禾    ·    135 格    /    30 fps    /    4.5 秒')
+    im=panel(2290,'娘，快看   /   动作原寸取样','V2.3.1    ·    135 格    /    30 fps    /    4.5 秒')
     draw=ImageDraw.Draw(im)
     for i,(f,what) in enumerate([(0,'牵手走'),(12,'阿禾换脚'),(23,'看见了'),(36,'脚先停'),
         (46,'娘跟上'),(53,'仰脸喊娘'),(61,'轻拉'),(73,'娘低头应声'),
-        (87,'转回去'),(95,'送肘'),(106,'指给娘看'),(115,'一起看')]):
+        (87,'转回去'),(95,'送肘'),(106,'指给娘看'),(115,'松指一起看')]):
         x,y=55+520*(i%4),175+410*(i//4)
         label(im,x,y,f'F{f:03}',29,GOLD)
         label(im,x+112,y,what,30)

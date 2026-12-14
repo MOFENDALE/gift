@@ -121,6 +121,14 @@ const tracks = [
     [239, -65, 0, 0],
   ],
 ]
+// 压下与回程分别取上眼缘原格，不能把合眼倒放当成回弹。
+function upperPhase(f, ref, lid) {
+  if (ref) return { 336: 2, 337: 4, 338: 7, 340: 9, 341: 10, 343: 12 }[f] ?? (Math.abs(lid) > 1 ? 2 : 0)
+  if (f >= 8 && f <= 19) return [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13][f - 8]
+  if (f >= 146 && f <= 158) return [1, 2, 4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 13][f - 146]
+  if (f >= 189 && f <= 196) return [1, 3, 5, 7, 9, 10, 11, 12][f - 189]
+  return Math.abs(lid) < 0.45 ? 0 : Math.abs(lid) < 1.3 ? 1 : 2
+}
 function paint(art, f, ref) {
   const pose = (t) => (ref ? poseAt(t) : sample(keys, t))
   const [travel, headX, headY, deg, sx, sy, hx, hy, tail, ear, jaw, lid, gaze] = pose(f)
@@ -133,6 +141,10 @@ function paint(art, f, ref) {
     (!ref && f >= 146 && f < 162 ? 0.38 * Math.sin((f - 146) * 0.39) : 0)
   const spine = { tail: trail, flutter: (tail - trail[2]) * 1.45 + swing }
   const turn = (deg * Math.PI) / 180
+  const phase = upperPhase(f, ref, lid)
+  const pad = art.eyes.getContext('2d')
+  pad.clearRect(0, 0, 144, 66)
+  pad.drawImage(art.upper, phase * 144, 0, 144, 66, 0, 0, 144, 66)
   const p = {
     x: 0,
     y: 0,
@@ -143,8 +155,8 @@ function paint(art, f, ref) {
     jaw,
     swing,
     spine,
-    blink: Math.abs(lid) / 6,
-    smile: lid < 0,
+    blink: 0,
+    smile: false,
     gaze: gaze === 0 ? 0 : 0.25,
     focus: gaze,
     listening: false,
@@ -198,11 +210,11 @@ function paint(art, f, ref) {
   face(g, art, p, view)
   const name = ref ? 'r' + f : String(f)
   fs.writeFileSync(path.join(dest, name + '.png'), c.toBuffer('image/png'))
-  return { name, dx, feet, headX, headY, turn, lid, view, hx, hy, sx, sy, jaw, gaze }
+  return { name, dx, feet, headX, headY, turn, lid, phase, view, hx, hy, sx, sy, jaw, gaze, trail }
 }
 ;(async () => {
   const art = {}
-  for (const name of ['parts', 'details', 'body', 'turns', 'eyes', 'head', 'gaze', 'festival'])
+  for (const name of ['parts', 'details', 'body', 'turns', 'head', 'gaze', 'festival'])
     art[name] = await loadImage(
       path.join(
         mp,
@@ -210,6 +222,10 @@ function paint(art, f, ref) {
         name + '.png',
       ),
     )
+  // 斜脸与特写共用绒睑原稿。正脸（第 3 行）另在 ink.py 逐格描画。
+  art.eyes = createCanvas(144, 198)
+  art.upper = await loadImage(path.join(__dirname, '../face/upper-C.png'))
+  assert.equal(art.upper.width, 15 * 144)
   retouch(art)
   const drawings = [
     217, 324, 298, 300, 302, 305, 308, 311, 314, 318, 335, 336, 337, 338, 340, 341, 343, 347, 351,

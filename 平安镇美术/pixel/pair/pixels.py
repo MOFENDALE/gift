@@ -81,22 +81,22 @@ def eye(p,x,y,kid,mood,far=False):
         e.stamp(-3,-1,'..###.','v#...#','h....v')
     elif mood in ('down','answer'):
         if far: e.stamp(-2,0,'h##v','ww##','owaq','..b.')
-        else: e.stamp(-4,0,'vlhhhhh','..wwhw##','..ww###v','...oQag')
+        else: e.stamp(-4,0,'vlhhhhh','..ww#w##','..ww###h','...oQag')
     elif far:
-        e.stamp(-2,-2,'.hhv','hwww','w#hl','w###','wqa.','.og.')
+        e.stamp(-2,-2,'.hhv','h###','w#w#','w###','wQag','.ob.')
     elif kid:
-        e.stamp(-4,-3,'...hhh..','..#####v','h#wwv###','.hwow###','.wwh###h','.wwvQaa.','..obyg..')
+        e.stamp(-4,-3,'...vhhh.','..#####v','hhww#w##','.hww####','.oww#h##','.oowvQag','..obpyb.')
     else:
-        e.stamp(-4,-2,'.vhhhhh.','h##ww##v','.hwwow##','.wwh###w','..ovQag.','...sbo..')
+        e.stamp(-4,-2,'..vhhhh.','hh######','.hww#w##','.oww####','..owvQag','...sbo..')
     if mood in ('up','wait'):
-        if far: e.stamp(-2,-2,'h###','wwh#','wvaq','wygw','bobo')
-        else: e.stamp(-2,-3,'wh###','www##','wv###','wqaa.','wyyoo','woooo')
-    if mood=='follow': e.stamp(-1,0,'wwh##','ww###','wwQag')
+        if far: e.stamp(-2,-2,'h###','w#w#','w###','wQag','obbo')
+        else: e.stamp(-3,-3,'..vhhh.','vhw#w##','wwh####','wwvQag.','owoooo.','obpppo.')
+    if mood=='follow' and not far: e.stamp(0,0,'#w##','####','vQag')
     by = -7 if kid else -6
     if mood in ('up','oh'): by -= 1
-    if mood=='down': by += 1
+    if mood in ('down','answer'): by += 1
     e.stamp(-3,by,'..vvv.','.v...l' if kid else 'vh...v')
-    e.stamp(-5,4 if kid else 3,'.bzzzbb','zbzzzb.','bssbb..')
+    e.stamp(-5,5 if kid else 4,'.bbzzbb','bzzzzb.','bsbbb..')
 
 
 def face(p,kid=False,style='B',view='turn',mood='soft'):
@@ -136,6 +136,7 @@ def face(p,kid=False,style='B',view='turn',mood='soft'):
     if not kid:
         p.stamp(-11,top+6,'.........vl....v','.......vv.....vv','.....vvv.....vl','...vvl.....vvl','..v......vvv','......vvvl','..vvvvl','vvll')
         p.stamp(-3,top+7,'...vvvvl','.vvvvvl...vll','..vll...vvvl','...v..vvvl','....vvlv','..vvl')
+        p.stamp(-10,top+3,'......l..lm','.....lv.ll','...vlv.ll','..vl..l','....vl','...vv')
         p.stamp(w-10,top+9,'.lvm','.lvml','..l..l','.....lm','......ll','.......l')
         p.stamp(3-w,-6,'u','uv','.v','.v','.u','.u','..u','..uv','...vv')
     if back:
@@ -143,6 +144,7 @@ def face(p,kid=False,style='B',view='turn',mood='soft'):
             q=p.at(0,1,s)
             q.stamp(3,-3,'..........vl','.........vl','.......vvl','.....vvl','..vvvl')
             q.stamp(0,5,'.....vlv','..vvvl','vvl')
+        p.stamp(-8,top+5,'..uvv....vl...ll','vvv..u..vl...ll','....u.vvl..ll','...vvvl....l','...vl....vl','..vv....vl')
         if not kid: coil(p.at(0,-6),10)
     else:
         # Face and separate fringe locks. Cheek side changes before the bridge of the nose.
@@ -160,6 +162,7 @@ def face(p,kid=False,style='B',view='turn',mood='soft'):
             p.stamp(-7,top+3,'.lll..l..ll','lv..ll..vvl','...lv...vl','..lv...vl','.vv...vl')
             p.fill('hv' ,(-13,L-1,L+1,R),(-10,L-1,R-4,R),(-8,L,R-2,R),edge='#')
             p.stamp(L, -10,'vh..h', 'vh..h','v...h','h...b','h')
+            p.stamp(L+4,-13,'..vl..lv','..l..ll','.ll..v','.v')
             p.stamp(C-4,-11,'.lv...l.','.v...lv.','h..hhv..','h.hh#..h','hp##b..h','pbb....#')
         else:
             part=C-1
@@ -169,7 +172,7 @@ def face(p,kid=False,style='B',view='turn',mood='soft'):
             p.stamp(L+1,-9,'...vvvl','vvvl','vl')
             p.stamp(L,-4,'hh','hv','hv','hv','h','h','h','.v','..v')
         if not front:
-            p.stamp(L-5,0,'.##ahh','#spoph','#pbssb','#sDbsb','.aspsa','..aag.')
+            p.stamp(L-5,-1,'.##ahh','#sppoh','#pbssb','#sDpsb','#saasb','.aspsa','..aag.')
             if not kid:
                 p.stamp(L-3,4,'y','g','#','y')
                 p.stamp(L-4,8,*bead)
@@ -182,7 +185,7 @@ def face(p,kid=False,style='B',view='turn',mood='soft'):
             eye(p.at(0,0,-1),near,rise,kid,mood)
             if mood=='glance':
                 for x in (near,-near):
-                    p.stamp(x-3,-1,'hwww###','wwwwow#','www####','wooQaa.')
+                    p.stamp(x-3,-1,'hwwh#w#','www####','www####','wooQaa.')
         elif turn==1:
             p.stamp(R-4,-5,'lvv','...v','...h','..hh','.vwh','.w##','.wag','..b','bzz')
         elif turn==2:
@@ -199,7 +202,7 @@ def face(p,kid=False,style='B',view='turn',mood='soft'):
         elif mood=='answer': mouth.stamp(-3,-1,'D....D','.dwwd.','..rr..')
         elif mood in ('laugh','up','call'): mouth.stamp(-4,-1,'D.....D','.dwwwd.','.dRfrd.','..att..')
         elif profile or turn==2: mouth.stamp(-2,0,'D...', '.dDD')
-        else: mouth.stamp(-3,0,'D.....D','.DDDad.','..bb..')
+        else: mouth.stamp(-3,0,'a.....D','.DDDad.','..bb..')
     if kid:
         for sign in (-1,1):
             if profile and sign>0: continue

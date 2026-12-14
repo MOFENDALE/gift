@@ -1,0 +1,46 @@
+"""沈阿婆 · 腕骨为原点。W/p/x/s/r/a 依次是亮节、受光面、转面、背光面、指根、闭塞。"""
+# 触门的行首在门棱左四格。指头绕到木棱后，. 透出棱亮面。
+CONTACT = {
+    'touch': '......aaaa/....aapppxaa/..aapppxxpxaa/..assxppWpppxa/...rxsssxxxppxaa/....apppppxpppxxa/....rsxxxpppxpxsa/....axppxxxxpxxsa/.....rssspxpxxssa/.....axppxxsssra/......arrssrraa/.........aaa',
+    'hook': '......aaa/....aWppxaa/..aappppppxa/.apxxrsxpWppxaa/.arsa..axpppppxa/.apxa.axxxppppxsa/..rsr.arsxppxxxsa/..axr.apppxxxxssa/...ar.asssxxxssra/....a.asxssssraa/......aarrraa',
+    'hold': '......aaa/....aapppxa/..aapppxxppa/.apsr.apWpppxaa/axrsa.asxpppppxa/apxsr.asxxpppppsa/arsrr.axxxppxpxsa/apxsa.appppxxxssa/.arsa.arsxxxxssra/.asxa.axxxsssraa/..asa.aassrraa/.......aaa',
+    'pull': '......aaa/....aapWpxa/..aaaxpppxxa/.apxr.axWpppxaa/aprsa.assxppppxa/apxsa.axxpppppxxa/axsrr.aaxpppxppsa/axpra.apppxxxxssa/.arsa.asxxxsssrra/.axsa.axsssrraa/..ara.arraa',
+    'brace': '......aaaa/....aapWpxa/..aaxpppppxaa/.apxr.axxpppxaa/apssa.arssxpppxa/axrra.axxrsxpppxa/apxxr.apxxrsxxxsa/asrsa.apppxsssssa/.apxr.axpppxsssra/.asra.asxxxsrrra/..ara.arssrraa/.......aaaa',
+    'open': '.......aaa/.....aaxpxaa/...aappxxppxa/..appsrspWppxaa/..ass.asspppppxa/.appxaaxxxpppppxa/.asss.asxpppppxsa/..apxaxppppxxxxsa/..asssrsxxxssssra/...apppxssssraa/....aaaarrrra',
+    'part': '.......aaa/....aaapxxaa/..aappppxppxa/..asrssxxpppxxaa/...aappppxppppxa/..apxxssxxpppppxa/..arrrsppppxppxsa/...apppxxxxxxxssa/....rassxxsssssra/.....aapxxxsrraa/.......aarrra',
+    'free': '........aaa/.....aaappxa/...aapWppppxa/..apppxxpppppxa/...aarsxxxppppxa/....apppppppppxxa/.....arsxpppxxxsa/......axpxxxxsssa/.......aasxsssra/.........aaaara',
+}
+
+# 独立轮廓，不把正掌压成侧掌。先画背缘，掌心转出后小指先弯，最后才轮到食指。
+POSES = {
+ 'unhook':(-15,-4,'.......aaaa/.....aappppxaa/...aaxppWpppppxa/..appxxxxpppppxxa/.asssxpppxppppxsa/.apppppxxppxxxxsa/axxxssxppxxxxssa/asxxpppxxsssraa/.aarxxsssraa/...arraaa'),
+ 'skim':(-14,-3,'........aaaa/......aappxaaa/....aapWpppppxa/...axpppppxppxsa/..axppxxxppppxsa/.axxsspppxxxxssa/.spxpppxxxssra/axxxpxxsssra/aarxxsraaa/..arsa/....a'),
+ 'slope':(-13,-2,'.........aaaa/.......aapppxa/.....aapWppppxa/....axpppxpppxa/...axpppxppxxsa/..axpxpsxxxssa/..sppxppxsraa/.aspaxxxsra/axpxxxsraa/arsxsra/.asra/..aa'),
+ 'arc':(-12,-2,'.........aaaa/.......aapppxa/......axpWppxa/....aaxpppppxa/...axpppxppxsa/...sxpxpxpxsa/..axpxpxxssa/.axpxpxxssa/.asxpxxsra/axsxpxsra/arsaassra/.a..arra'),
+ 'tuck':(-10,-1,'.......aaaa/.....aaxpppxa/....axpWpppxa/...axppppxxsa/..aspxppxxsa/.axppxpxxsa/axpxpxpxsa/asaxpxssa/.aspxsra/.arsxra/..ara'),
+ 'trail':(-8,-1,'.....aaaa/...aaxpppxa/..axppWppxa/.axpppppxxa/.sxpxxpxxsa/axpxpxpxsa/asrxpxpxsa/.aspxpxsa/..rsxsra/..asra/...aa'),
+ 'passing':(-8,-1,'.....arrxxsa/....asxpppxa/...axppppxxa/..axWpxpssa/.asppxpxsa/axpsxpssa/arsxpxsa/.asssra/..ara'),
+ 'reach':(-12,-3,'........aaaa/.....aaapWpxxa/...aappppppppxa/..axpxpppppppxsa/.axsrxpppxxppssa/axsspxpxsspxxra/araspspxsxsrra/.aasrxxsraa/...aasraa/.....aa'),
+ 'palm':(-15, -5, '.......aaa/.....aapppxa/...aapWpxppxaa/.aappppprxpppxxa/apppxxxxpppxpppsa/aarsspppppxxxpxsa/.appxxssxxxppxssa/..aaxppxxpxsssra/....aasxxssrraa/.......aaaa'),
+ 'turn':(-15,-6,'....aaaa/..aapWppaaa/.appppppppxaa/axpxxxpxxpppxa/assspppxpppppxxa/.aapxxssxppppxxxa/..arsspxpppxxxxsa/....aaxxxpxxsssra/......aarsssrra/.........aaaa'),
+ 'edge':(-15,-9,'...aaa/.aapWpxaa/apppppppxaa/assxxxppppxa/.axpxxssxppxa/..arspppppppxa/...aaxxxpppppxa/.....assxpppppxa/......arsxxpppxxa/........arsxxpxsa/..........assssra/............aaa'),
+ 'slant':(-13, -12, '....aa/..aapWxa/.axpxppxa/.asxpsppxa/..arsxpppxa/..asrxppppxa/...asxxpsxpxa/....asrxxpppxa/....arxpWpppxa/.....asxpppxxa/......rsxppxpsa/.......arsxxxxsa/........arsssra/..........aaa'),
+ 'side':(-11, -15, '...aaa/..apWxa/.axpppxa/.aspxsxxa/..rspxppxa/..axssppxa/..asrxpppsa/...asxppxxa/...arsxpsrxa/....asxpppxa/....arspWppxa/.....asxxppxa/......rsxxpsa/......arssxxsa/.......asxxxsa/........arssra/.........aaa'),
+ 'rim':(-10, -16, '...aaa/..apWxa/.axpppxa/.aspxppxa/.aspxxpxa/.axppxpxa/.aspxpxxxa/..axxxppxa/..arspppxsa/..axxpppxsa/..asxpWppxa/...assppppxa/....asxxxpxa/.....arsxxpxa/......asxxxsa/......arsxxsa/.......asssra/........aaaa'),
+ 'under':(-10,-17,'...aaaa/..apWpxa/.axppppxa/.aspxppxa/.aspxxpxa/..rppxpxa/..aspxpxa/..asxxppxa/..arppppxaaa/...sppppxasa/...xpWppxpxa/...aspppxpsa/....asxxxpsa/.....asxxpxa/.....asxxppxa/......asxppsa/......arxxssa/.......asssra/........aaaa'),
+ 'thumb':(-10,-18,'....aa/...apWaa/..axpppxa/.aspxppxa/.aspxxpxa/.axppxpxa/.aspxpxxa/..ssppppxa/..arspppxa.aa/..axppppxaspa/..aspppppxpxa/...sxWpppspsa/...aspppxxxsa/....rxpxxpsa/....asxxpxxa/.....asxpppxa/.....asxxppsa/......aspxssa/......arsssra/.......aaaa'),
+ 'half':(-10,-18,'....aa/..aapWaa/.apspppxa/.axpxspxa/asspxspxa/asxpxppsa/.rxpxppxa/.rxxppppxa/.assxxppxa..aa/.axpxpppxa.apa/..spppppxaspxa/..sxpppxxxpxa/..asWppxspxsa/...asppxppsa/....rsxxxpxa/....asxxppxa/.....asxpppxa/.....asxxpxsa/......arsssra/.......aaaa'),
+ 'spread':(-10,-18,'....aa/..aapWaa/.apsppxpa/.axpxsxpa/asspxsxpa/asxpxpxpsa/asxpppxpxa/.rsxppppxa/.axssxxxpa...aa/.axxppppxaa.apa/.asppppppxaspxa/..sxpWpxsspxxa/..axxppxsppsa/...asxxpppxa/...asxxsppxa/....asxxppxa/.....aspppxxa/.....asxpxxsa/......arsssra/.......aaaa'),
+ 'together':(-9,-18,'....aa/..aapWaa/.apsppxpa/.aspxsxpa/.aspxsxpa/asxpxpxpa/asxpppxpxa/.rsxxpppxa/.axssxxxpa..aa/.axxppppxa.apa/.aspppppxaspxa/..sxpWpxsxpxa/..axxppxsppsa/...asxxpppxa/...asxxsppxa/....asxxppxa/.....aspppxa/.....asxpxsa/......arsra'),
+ 'lead':(-8,-17,'....aaa/..aapWpaa/.aspxpppxa/.axpxsxxpa/.aspxsxppa/axppxpxpxa/asxxxpppxa/.asssxppxa..aa/.axpppppxa.apa/.aspppppxaspxa/..sxpWpxsxpxa/..asppxsppsa/...rsxxppxa/...asxxppxa/....aspppxa/....asxpxsa/.....arssra/......aaaa'),
+ 'fold':(-8, -16, '.....aaaa/...aapppxa/..apxWpWxa/.aspppxssra/.asxxxpsxaa/axssxppxsa/asxssxppxa...a/.asxxxxpxa.apxa/.axpppppxaspxa/.asxWppssxpxa/..aspppxppsa/..arxpxxpxa/...rsxppxxa/...asxpppxa/...asxxpxsa/....arsxssa/.....aaaa'),
+ 'curl':(-7, -15, '.....aaa/...aapppxa/..apxxpWpxa/.axppxppxxa/.asxxspxpsa/axsssxsxsa..aa/axxxrsssra.apa/.axpxpppxrasxa/.aspppppsxpxa/..sxWppxppsa/..arxppppxa/...sxxpppxa/...aspppxa/...asxpxsa/....rsssra/.....aaa'),
+ 'in':(-7, -14, '.....aaaa/...aapppxa/..appxxWpxa/.axpxppxpxa/.asxspxpxsa.aa/axsxssxsra.apa/axpxsrrsxaapxa/.aspppppxxpsa/.asxpWpxsppsa/..arxpppppxa/..asxxpppxa/..asxpppxa/...sxxpxsa/...arssra/....aaaa'),
+ 'cup':(-7,-13,'.....aaaa/...aapWppxa/..apxpxpppxa/.axpxpxpxpxa/.asxsxsxsxa.aa/axsxsrsrsra.apa/axpxxrsrxxaspa/.asWpppxsxpxa/.asxpppppxxa/..rsxxpppxa/..asxxxpxa/...asxpssa/....asssa/.....aaa'),
+ 'resting':(-7,-15,'.....aaaa/...aapWpxa/..apppxxpxa/.axpxpxpxxa/.asxpxpxpxa/axsxsxsxsa...a/aspxsrsrsa..apa/.spppppxxxaspa/.asWpppspxpxa/..rxxppppxxa/..asxppppxa/..aspppxxa/...sxxpxsa/...arssra/....aaaa'),
+ 'ease':(-8,-16,'....aaa/..aapWpaa/.axpppppxa/.aspxpsxxa/axpppsxpxa/asxxxpppxa/aspxxxpxxa...aa/.sxxppppxa..apa/.axWppppxrrpxa/..rspppxxppsa/..asxxppxxsa/...axxxppxa/...asppppxa/....asxxpxa/.....rsssra/......aaa'),
+ 'soft':(-9,-16,'....aaa/..aapWpaa/.axpppppxa/.aspxpsxxa/axpppsxpxa/asxpppxpxa/aspxppxpxa/.sxsxxxxxa...aa/.axWppppxa..apa/..rsppppxaspxa/..asxxpppxpxa/...axxxpppsa/...asppppxa/....asxxpxa/.....rsssra/......aaa'),
+ 'settle':(-10,-15,'...aaaa/..apWppaa/.axpxxppxa/assxpspppxa/asxppxppxxa/.sxxpxxppxa/.rxxpppppxa/..assxppxxa..aa/...asppppxxaspa/....aspWppppxa/....asxxpppxa/.....asxpppxa/......arsxxsa/.......arssa/.........aa'),
+ 'drop':(-11,-13,'...aaaa/..apWppaa/.axpxxppxa/assxppxppxa/assxxpppppxa/.aarsxpppppxa/..asxxxxpppxa/....aspppxxxa.aa/.....aspppppxspa/......axxxppxxa/.......asxppsa/........arsssa/..........aaa'),
+ 'end':(-12,-11,'...aaaaa/..apWpppxaa/.axpxxppppxa/assxppxppppxa/assxxpppppppxa/.aarsxxpppppxa/....asxxpppppxaa/.....arsxxpxxpxa/.......asxxxxxsa/........arsssra/..........aaa'),
+}

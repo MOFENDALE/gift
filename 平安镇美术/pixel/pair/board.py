@@ -29,7 +29,7 @@ def show(im,src,x,y,k):
 
 
 def board():
-    im=panel(1970,'平安镇   /   娘，快看','林晚娘  ×  阿禾      ·      人物设定     02     /     试稿')
+    im=panel(1970,'平安镇   /   娘，快看','林晚娘  ×  阿禾      ·      人物设定    /    V2.3.1')
     d=ImageDraw.Draw(im)
     for i,style in enumerate('ABC'):
         x=82+694*i

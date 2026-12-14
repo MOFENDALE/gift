@@ -4,8 +4,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from paint import (NEAR, ASSETS, face, front, put, head, heads, coat, paws,
-                   leg, tail, knot, sheet, inks, export)
+from paint import (NEAR, blink, face, front, put, head, heads, coat, paws,
+                   leg, tail, knot, inks, export)
 
 
 def blank():
@@ -15,10 +15,7 @@ def blank():
 def pitch(up=False, sleepy=False):
     # 平视不动，俯拍多见顶冠少见颌底，仰拍把下巴撑开。
     # 俯视另有后冠垫底，保留原纹样；其他姿势用修过角座的正面。
-    p = (heads[8] if up or sleepy else head[8]).copy()
-    if sleepy:
-        lids=sheet(ASSETS/'eyes.png').crop((864,132,1008,198))
-        p.paste(lids,(-6,18),lids)
+    p = blink(heads[8] if up or sleepy else head[8],8,2 if sleepy else 0)
     im=Image.new('RGBA',(151,160))
     if up:
         bands = [(0,31,21,135),(31,79,45,141),(79,101,24,151),(101,145,55,145)]
@@ -53,9 +50,9 @@ def look(down):
     put(im,front[3],108,177 if down else 149,(71,57),8)
     put(im,knot,173,172 if down else 182,(40,51),9 if down else -8)
     if down:
-        face(im,11,90,134,26)
+        face(im,'low',90,134,26)
     else:
-        face(im,4,89,85,-24)
+        face(im,'high',89,85,-24)
     return im
 
 

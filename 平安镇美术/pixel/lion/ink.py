@@ -3,6 +3,7 @@
 import csv, json, math, sys
 from pathlib import Path
 import numpy as np
+from front import glance
 from PIL import Image, ImageDraw
 
 # 明暗各走自己的色阶；白绒在暗面走玫灰，额镜走湖青，不加噪点。
@@ -109,13 +110,11 @@ def paint(p, n):
             line(20, (113, 149), (107, 146))
             line(12, (94, 66), (98, 65), (101, 61))
             line(8, (91, 55), (94, 54), (96, 55))
-        if abs(p["lid"]) <= 1.6:
-            # 留下外长内短的睫尖；闭眼露出原画的另一组弯睫。
-            dy = round((abs(p["lid"]) - 1) * 2)
-            for x, y, k in [(133, 106, 1), (139, 108, 1), (49, 106, -1)]:
-                line(0, (x, y + dy), (x + 4 * k, y - 4 + dy), (x + 5 * k, y - 7 + dy), w=2)
-                if hd:
-                    line(1, (x + 2 * k, y + dy), (x + 5 * k, y - 3 + dy), (x + 6 * k, y - 7 + dy))
+        # 鼻翼和颊边各自吃光。外耳的赭线保留耳根与眉尾间的负形。
+        line(10, (78, 128), (80, 132), (84, 133), (88, 132), (90, 130))
+        line(14, (83, 124), (86, 124), (87, 125))
+        line(20, (49, 143), (55, 144), (61, 142))
+        line(22, (110, 143), (115, 145), (121, 146))
         if p["jaw"] < -0.44:
             # 下齿收入白绒之下；不能把咧牙当成收口。
             k = min(1, (-p["jaw"] - 0.44) / 0.30)
@@ -123,7 +122,7 @@ def paint(p, n):
             def shape(i, *points):
                 d.polygon([point(*xy) for xy in points], rgb[i])
 
-            low = round(165 - 4 * k)
+            low = round(165 - 6 * k)
             shape(
                 2,
                 (63, 157),
@@ -169,11 +168,49 @@ def paint(p, n):
             )
             shape(21, (77, 153), (82, 152), (83, 154), (78, 154))
             shape(21, (84, 152), (91, 152), (92, 154), (85, 154))
-            if k < 0.8:
+            if k >= 0.82:
+                line(1, (69, low - 2), (84, low - 2), (99, low - 2), (106, low - 1), w=2)
+            if k < 0.72:
                 shape(22, (70, 155), (73, 154), (72, 158), (71, 158))
                 shape(22, (98, 155), (102, 156), (100, 160), (99, 160))
-            else:
-                line(19, (73, low + 3), (81, low + 5), (95, low + 5), (102, low + 3), w=2)
+            if k >= 0.48:
+                # 下唇绒先遮舌，厚束中间留出折光；两端仍在颊须后面。
+                t = low - 159
+                shape(
+                    16,
+                    (66, 159 + t),
+                    (79, 157 + t),
+                    (96, 158 + t),
+                    (108, 160 + t),
+                    (101, 166),
+                    (84, 168),
+                    (70, 165),
+                )
+                shape(
+                    19,
+                    (69, 159 + t),
+                    (82, 160 + t),
+                    (96, 160 + t),
+                    (105, 160 + t),
+                    (99, 165),
+                    (84, 167),
+                    (74, 164),
+                )
+                shape(
+                    21,
+                    (72, 160 + t),
+                    (85, 161 + t),
+                    (101, 160 + t),
+                    (97, 164),
+                    (90, 165),
+                    (92, 166),
+                    (81, 166),
+                    (76, 164),
+                )
+                shape(22, (77, 162 + t), (87, 162 + t), (83, 164 + t), (80, 164 + t))
+                shape(22, (86, 164 + t), (92, 162 + t), (98, 161 + t), (95, 163 + t), (90, 165 + t))
+                line(18, (72, 161 + t), (75, 164 + t), (78, 165 + t))
+                line(19, (95, 165), (100, 164), (103, 161 + t))
         if hd:
             for x, y in [(53, 135), (58, 136), (126, 142), (132, 140)]:
                 line(27, (x, y), (x + 1, y - 2))
@@ -184,6 +221,31 @@ def paint(p, n):
                 if k != ".":
                     d.point((round(x * scale) + i, round(y * scale) + j), rgb[inks[int(k)]])
 
+    # 尾穗的亮绒与暗根随最后一节，织结的亮线随髋；不把两者绑在同一摆角上。
+    if "trail" in p:
+        root, middle, end, plume = p["trail"]
+        pitch = (p["hy"] - p["sy"]) * 0.009
+        tx, ty = 90 + p["hx"], 82 + p["hy"]
+        for angle, length in [(1.05 + root * 0.57, 8), (0.68 + middle * 0.9, 8), (0.28 + end, 7)]:
+            tx += math.sin(angle + pitch) * length
+            ty -= math.cos(angle + pitch) * length
+        angle = pitch + 0.05 + plume + 0.4 * (plume - end)
+
+        def tuft(color, *points):
+            coords = [
+                (
+                    round((tx - 58 + dx * math.cos(angle) - dy * math.sin(angle) + 72) * n / 144),
+                    round((ty - 121 + dx * math.sin(angle) + dy * math.cos(angle) + 144) * n / 144),
+                )
+                for dx, dy in points
+            ]
+            d.line(coords, fill=rgb[color], width=2 if hd else 1)
+
+        tuft(23, (-3, -5), (-2, -8), (1, -10), (2, -13))
+        tuft(21, (-4, -4), (-3, -7), (-2, -7))
+        tuft(19, (0, -2), (3, -4), (5, -7))
+        tuft(22, (0, -3), (2, -6), (2, -8))
+        tuft(18, (0, 0), (3, -1), (5, -3))
     # 结心只保留随绳结一起转动的一层。初稿的第二枚金心用于复现问题。
     if "--first" in sys.argv and n == 240:
         x = 164 + p["hx"] * 5 / 3
@@ -343,29 +405,8 @@ def paint(p, n):
                 ["...0001112", "..0001112.", ".001112...", "00112.....", "0112......", "112......."],
                 [7, 8, 6],
             )
-            if frame in (199, 200, 201, 202, 203, 204, 205, 206, 215, 216, 217):
-                # 换向时两瞳不再一起挤向鼻梁。按原格眶位逐格设眼心，眨眼另稿。
-                left, right = {
-                    199: ((70, 122), (130, 125)),
-                    200: ((72, 122), (132, 125)),
-                    215: ((71, 122), (130, 125)),
-                    216: ((71, 121), (129, 124)),
-                    217: ((69, 120), (127, 123)),
-                }.get(frame, ((72, 122), (132, 126)))
-                for j, (cx, cy) in enumerate((left, right)):
-                    d.ellipse((cx - 11, cy - 11, cx + 11, cy + 10), fill=rgb[33])
-                    cx += (-2 if j == 0 else 0) - (2 if frame >= 215 else 0)
-                    d.ellipse((cx - 9, cy - 10, cx + 9, cy + 10), fill=rgb[2], outline=rgb[1])
-                    d.ellipse((cx - 6, cy - 7, cx + 6, cy + 5), fill=rgb[1])
-                    d.ellipse((cx - 4, cy - 5, cx + 4, cy + 3), fill=rgb[0])
-                    mark(cx - 6, cy - 6, [".0110", "01111", "01111", ".0110"], [21, 23])
-                    mark(
-                        cx - 5,
-                        cy + 4,
-                        ["11.......22", "111....2221", ".33111111..", "..111111..."],
-                        [9, 9, 11, 19],
-                    )
-                    mark(cx + 3, cy + 3, ["01", "10"], [12, 14])
+        if 196 <= frame <= 220:
+            glance(d, rgb, frame)
     im.putalpha(Image.fromarray(alpha.astype("uint8") * 255))
     if n == 240 and lift == 0:
         # 脚掌锚点在世界格上取整一次。接重时趾端固定，只改腕部上方受力。

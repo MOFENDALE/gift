@@ -4,7 +4,7 @@ import math, json
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 from reference.board import old
-from stage import root, work, size, text, cub, pose, duet, shadow, rgba, scene, backdrop, shots
+from stage import root, work, size, text, cub, pose, duet, shadow, rgba, scene, backdrop, shots, details
 
 out = root / "lion"
 drafts = json.loads((work / "pencil/layout.json").read_text())
@@ -111,19 +111,28 @@ def rough():
 
 
 def phone():
-    sheet = Image.new("RGB", (1206, 976), "#132036")
+    sheet = Image.new("RGB", (1608, 976), "#132036")
     for i, (name, frames) in enumerate(
-        [("lion", [12, 84, 146, 201]), ("door", [20, 40, 69, 91]), ("pair", [12, 36, 61, 106])]
+        [
+            ("lion", [12, 210]),
+            ("face", [9, 52]),
+            ("turn", [5, 81]),
+            ("door", [22, 91]),
+            ("pair", [61, 106]),
+            ("grip", [48, 61]),
+            ("point", [102, 106]),
+            ("wave", [85, 102]),
+        ]
     ):
         panel = rgba(root / "film" / (name + "-keys.png"))
-        keys = shots[name][1]
-        for j, f in enumerate(frames):
+        keys = shots[name][1] if name in shots else details[name][-1]
+        for j, f in enumerate(frames, 2 * (i // 4)):
             n = keys.index(f)
             x = n % 3 * 500 + 20
             y = n // 3 * 360 + 78
             shot = panel.crop((x, y, x + 480, y + 270))
-            sheet.paste(shot.resize((390, 219), Image.Resampling.LANCZOS), (6 + i * 402, j * 244))
-            text(sheet, 12 + i * 402, 220 + j * 244, f"{name}    /    F{f:03}", 15)
+            sheet.paste(shot.resize((390, 219), Image.Resampling.LANCZOS), (6 + i % 4 * 402, j * 244))
+            text(sheet, 12 + i % 4 * 402, 220 + j * 244, f"{name}    /    F{f:03}", 15)
     sheet.save(root / "phone.png")
 
 
@@ -161,6 +170,52 @@ def compare():
         plate.crop((x, y, x + 480, y + 270)).save(root / "film" / f"match{a}.png")
 
 
+def focus():
+    film = root / "film"
+
+    def load(path):
+        return json.loads(path.read_text("utf8").strip().split("=", 1)[1].rstrip(";"))
+
+    old_map = load(film / "v23/map.js")
+    board = Image.new("RGB", (1860, 1550), "#162134")
+    text(board, 34, 22, "一眼，一招手    /    同格精修", 41)
+    text(board, 1260, 40, "左   V2.3         右   V2.3.1     ·     同窗整数倍", 23, "#a8d4cc")
+    crops = {
+        "face": [(9, 132, 55, 2, "自然闭眼"), (52, 132, 55, 2, "笑时收绒")],
+        "lion": [(151, 145, 97, 3, "接重压帘"), (210, 173, 78, 3, "扑空，偷笑")],
+        "turn": [(81, 215, 47, 3, "转面眨眼")],
+        "door": [(91, 230, 94, 6, "掌心向外")],
+        "pair": [(61, 164, 147, 6, "牵高回握"), (106, 247, 139, 6, "指尖错开栏柱")],
+    }
+    i = 0
+    for name, marks in crops.items():
+        current = load(film / f"{name}.js")["layers"]
+        for col, (folder, ids) in enumerate([(film / "v23", old_map[name]), (film, current)]):
+            base = rgba(film / (("turn" if name == "pair" and not col else name) + ".png"))
+            atlas = rgba(folder / f"{name}-scene.webp")
+            for j, (frame, x, y, k, label) in enumerate(marks, i):
+                left = 34 + 916 * (j % 2)
+                top = 105 + 360 * (j // 2)
+                if not col:
+                    text(
+                        board,
+                        left,
+                        top,
+                        f"{label}     /     {name}    F{frame:03}     ·     {k}×",
+                        24,
+                        "#edc37d",
+                    )
+                n = ids[0][frame]
+                u = n % 10 * 480
+                v = n // 10 * 270
+                shot = Image.alpha_composite(base, atlas.crop((u, v, u + 480, v + 270)))
+                patch = shot.crop((x, y, x + 432 // k, y + 288 // k))
+                board.paste(patch.resize((432, 288), 0), (left + col * 441, top + 43))
+        i += len(marks)
+    board.save(root / "focus.png")
+
+
+focus()
 poster()
 rough()
 phone()

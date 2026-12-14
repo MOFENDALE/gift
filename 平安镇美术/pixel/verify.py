@@ -16,13 +16,33 @@ def cell(sheet, i):
     return sheet.crop((x, y, x + 480, y + 270))
 
 
-for name, count in [("lion", 240), ("door", 120), ("pair", 135), ("turn", 96), ("face", 60)]:
-    data = json.loads((film / f"{name}.js").read_text().strip().split("=", 1)[1].rstrip(";"))
-    fg, ac = data["layers"]
+def read(path):
+    return json.loads(path.read_text("utf8").strip().split("=", 1)[1].rstrip(";"))
+
+
+old = read(film / "v23/map.js")
+counts = dict(lion=240, door=120, pair=135, turn=96, face=60, wave=48, grip=54, point=48)
+for name, count in counts.items():
+    data = read(film / f"{name}.js")
+    parent = data.get("parent", name)
+    start, end = data.get("start", 0), data.get("end", count)
+    x, y, w, h = data.get("rect", (0, 0, 480, 270))
+    assert 0 <= start < end <= counts[parent] and end - start == count
+    assert all(start <= k < end for k in data["keys"])
+    fg, ac = [layer[start:end] for layer in read(film / f"{parent}.js")["layers"]]
     assert len(fg) == len(ac) == count
-    bg = Image.open(film / f"{name}.png").convert("RGBA")
+    bg = Image.open(film / f"{parent}.png").convert("RGBA")
     assert bg.size == (480, 270)
-    layer, solo = [Image.open(film / f"{name}-{tag}.webp").convert("RGBA") for tag in ("scene", "actor")]
+    if parent == name:
+        for ids, tag in zip(old[name], ("scene", "actor"), strict=True):
+            with Image.open(film / "v23" / f"{name}-{tag}.webp") as prior:
+                assert (
+                    len(ids) == count
+                    and min(ids) == 0
+                    and max(ids) < 10 * (prior.height // 270)
+                    and prior.width == 4800
+                )
+    layer, solo = [Image.open(film / f"{parent}-{tag}.webp").convert("RGBA") for tag in ("scene", "actor")]
     assert {n for n, total in enumerate(solo.getchannel("A").histogram()) if total} == {0, 255}
     expected = []
     support = []
@@ -31,9 +51,10 @@ for name, count in [("lion", 240), ("door", 120), ("pair", 135), ("turn", 96), (
         assert a.getbbox() and a.getbbox()[2] <= 480
         if name == "lion" and f >= 146:
             support.append(a.getchannel("A").crop((161, 238, 202, 239)).tobytes())
-        expected.append(
-            np.asarray(Image.alpha_composite(bg, cell(layer, fg[f])).convert("RGB"), dtype="int16")
-        )
+        frame = Image.alpha_composite(bg, cell(layer, fg[f]))
+        if parent != name:
+            frame = frame.crop((x, y, x + w, y + h)).resize(bg.size, 0)
+        expected.append(np.asarray(frame.convert("RGB"), dtype="int16"))
     if name == "lion":
         assert len(set(support)) == 1 and support[0] == bytes(9) + b"\xff" * 26 + bytes(6)
         with (here / "lion/exposure.csv").open() as fh:

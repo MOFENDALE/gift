@@ -4,7 +4,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from paint import HERE, PENS, NEAR
+from paint import HERE, PENS, NEAR, face, heads, inks
+from lid import EYES, blink
 from poses import titles
 
 NIGHT='#142537'
@@ -47,7 +48,7 @@ diamond(119,101,49,GOLD)
 diamond(119,101,43,'#b52b1b')
 text(119,102,'狮',48,MILK,'mm','simkai.ttf')
 text(214,93,'平安镇  ·  醒狮',80,MILK,'lm','simkai.ttf')
-text(1984,77,'角色原画     /     V2.3',36,GOLD,'rm')
+text(1984,77,'角色原画     /     V2.3.1',36,GOLD,'rm')
 text(1984,133,'240 × 240     ·     51 色     ·     原寸两倍',25,MIST,'rm')
 
 for y,key,section,note in [(195,'壹','八向转面','左右以画面为准    /    足底线下为留空'),(1357,'贰','体姿十六式','视线与身段    /    接地与换重')]:
@@ -63,3 +64,43 @@ for i,c in enumerate(PENS):
     d.rectangle((x,3607,x+24,3631),'#'+c)
 text(1984,3618,'朱砂    /    杏金    /    霜白    /    松石',26,GOLD,'rm')
 board.save(HERE/'board.png')
+
+# 同一排保持转轴与眼下缘，展示睫梢跟随的四个曝光。直接调正片分件，不另作板上修饰。
+for idx,eyes in EYES.items():
+    base=heads[{'low':11,'high':4}.get(idx,idx)]
+    stages=[blink(base,idx,phase) for phase in range(5)]
+    for a,b,y,_,_ in eyes:
+        cheek=(min(a,b),y-2,max(a,b)+1,base.height)
+        assert len({p.crop(cheek).tobytes() for p in stages})==1,(idx,a,b)
+
+views=[('正面',8,0,False),('左前',11,0,False),('右前',10,0,True),('侧面',9,0,False),
+       ('低头','low',26,False),('仰头','high',-24,False)]
+board=Image.new('RGB',(2160,3240),NIGHT)
+d=ImageDraw.Draw(board)
+d.fontmode='1'
+text(74,95,'平安镇  ·  六向眨眼',78,MILK,font='simkai.ttf')
+text(2090,74,'上眼缘     /     V2.3.1',36,GOLD,'rm')
+text(2090,134,'160 × 160     ·     原寸三倍',28,MIST,'rm')
+d.rectangle((64,194,2095,269),'#213b4b')
+for col,label in enumerate(['睁','半','闭','回']):
+    text(414+480*col,230,label,40,MILK,'mm','msyhbd.ttc')
+raw=Image.new('RGBA',(640,960))
+for row,(label,idx,deg,flip) in enumerate(views):
+    top=285+row*480
+    text(97,top+240,label,34,JADE,'mm')
+    if row:
+        d.line((64,top,2095,top),LINE,2)
+    cells=[]
+    for phase in range(4):
+        cell=Image.new('RGBA',(160,160))
+        face(cell,idx,80,80,deg,flip,phase)
+        cell=inks(cell)
+        l,t,r,b=cell.getbbox()
+        assert 0<l<r<160 and 0<t<b<160,(idx,l,t,r,b)
+        cells.append(cell.tobytes())
+        raw.paste(cell,(160*phase,160*row))
+        large=cell.resize((480,480),NEAR)
+        board.paste(large,(174+480*phase,top),large)
+    assert len(set(cells))==4
+board.save(HERE/'blink.png')
+raw.save(HERE/'blink-raw.png')

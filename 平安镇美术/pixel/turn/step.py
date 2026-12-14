@@ -70,7 +70,35 @@ heads[22]=head[1].copy()
 heads[22].paste(0,(0,68,22,116))
 cheek=heads[12].crop((1,51,61,117)).resize((24,56),NEAR)
 heads[22].paste(cheek,(0,54),cheek)
-ImageDraw.Draw(heads[22]).polygon([(22,92),(28,102),(28,112),(21,112)],0)
+# 颊须折向后脑，收掉垂直切边和窄长的下巴。
+d=ImageDraw.Draw(heads[22])
+d.polygon([(0,88),(9,98),(22,92),(28,102),(28,116),(0,116)],0)
+d.polygon([(0,83),(8,84),(19,87),(26,83),(30,91),(23,96),(20,95),(14,100),(10,97),(7,98)],'#84302c')
+d.polygon([(1,82),(5,80),(15,85),(24,83),(28,90),(21,95),(19,93),(14,98),(10,94),(7,95)],'#d48a78')
+d.polygon([(1,81),(8,78),(12,84),(19,85),(25,83),(28,87),(20,92),(19,89),(13,94),(8,90),(6,91)],'#fff6e6')
+d.line((5,85,9,83,13,87,18,87),'#ffddc8',2)
+
+# 从侧视到前斜，先露牙尖，再放开下颌。额冠不跟着移动。
+for idx,gap in [(2,9),(19,15)]:
+    jaw=heads[idx].copy()
+    jaw.paste(0,(0,91,jaw.width,jaw.height))
+    jaw.paste(heads[idx].crop((0,91,jaw.width,112)).resize((jaw.width,gap),NEAR),(0,91))
+    jaw.paste(heads[idx].crop((0,112,jaw.width,jaw.height)),(0,91+gap))
+    heads[idx]=jaw
+
+
+def trail(piece,dx,start):
+    # 上沿随肩，越近下摆越滞后；两侧补透明列而非卷回另一边。
+    if not dx:
+        return piece
+    w,h=piece.size
+    margin=abs(dx)
+    out=Image.new('RGBA',(w+2*margin,h))
+    out.paste(piece.crop((0,0,w,start)),(margin,0))
+    for y in range(start,h):
+        offset=round(dx*((y-start)/(h-start-1))**2)
+        out.paste(piece.crop((0,y,w,y+1)),(margin+offset,y))
+    return out
 
 
 def frame(f):
@@ -78,8 +106,10 @@ def frame(f):
     hx,hy,tilt,sx,cx,rx,dy=keys(f,spine)
     idx=next(i for a,i in reversed(expose) if a<=f)
     right=f>=38
+    # 起身侧眨一次；落掌先压绒，回睁慢一格再定睛。
+    phase={3:1,4:4,5:2,6:2,7:4,8:1,9:3,79:1,80:4,81:2,82:2,83:4,84:1,85:3}.get(f,0)
     def draw_head():
-        face(im,idx,hx,hy,tilt,right)
+        face(im,idx,hx,hy,tilt,right,phase)
     def draw_leg(name):
         x,y,lift=foot(name,f)
         near = name[0]==('R' if f>=34 else 'L')
@@ -129,21 +159,27 @@ def frame(f):
                  (round(.25*x+.75*tx)+angle,round(.5*y+.5*ty)),(tx,ty)])
     if f<14 or f>=54:
         brush()
+    # 两格前的腰位决定下摆带出的距离；不挪腰线，不牵动足印。
+    hem=round(.7*(keys(f-2,spine)[4]-cx))
     if 14<=f<54:
         if 26<=f<42:
-            put(im,head[3],cx,164+dy,(114,82))
+            put(im,trail(head[3].resize((114,82),NEAR),hem,42),cx,164+dy)
         else:
             w,h=keys(f,[(14,135,89),(21,131,91),(25,119,86),(42,118,84),(47,130,90),(53,135,84)])
-            put(im,head[14],cx,162+dy,(w,h),flip=right)
+            put(im,trail(head[14].resize((w,h),NEAR),-hem if right else hem,h//2),cx,162+dy,flip=right)
         brush()
     else:
         cloth=coat[7] if f<14 else coat[3] if f<71 else coat[0]
         w,h=keys(f,[(64,139,83),(74,109,80)])
-        put(im,cloth,cx,166+dy,(w,h),flip=right)
+        put(im,trail(cloth.resize((w,h),NEAR),-hem if right else hem,h//2),cx,166+dy,flip=right)
         draw_leg(near+'F')
-    bx,by,swing=keys(f,[(0,172,179,7),(18,143,173,14),(27,96,170,-12),(35,75,179,-11),
-       (44,63,180,-16),(53,66,175,9),(62,68,182,7),(75,72,177,-10),(83,75,185,4),(95,76,180,9)])
-    put(im,knot,bx,by,(36 if 27<=f<42 else 42,49),swing)
+    ties=[(0,172,179,7),(18,143,173,14),(27,96,170,-12),(35,75,179,-11),
+       (44,63,180,-16),(53,66,175,9),(62,68,182,7),(75,72,177,-10),(83,75,185,4),(95,76,180,9)]
+    bx,by,swing=keys(f,ties)
+    px,_,prev=keys(f-3,ties)
+    drag=round(.6*(px-bx)+.28*(prev-swing))
+    ribbon=knot.resize((36 if 27<=f<42 else 42,49),NEAR)
+    put(im,trail(ribbon,drag,24),bx,by,tilt=swing)
     if f<14 or f>=54:
         draw_head()
     return inks(im)

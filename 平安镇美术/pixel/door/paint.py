@@ -39,6 +39,51 @@ def plum(g,x,y):
     g.stamp(x,y,'..22./.2562./2255242/45WAB62/.35252/.22.2')
 
 
+# Three-quarter portraits: look first; only after the blink does the cheek press on the eyelid.
+def welcome(g,mood,dip):
+    g.stamp(-18,10,'...jjjikkkkkijji/..kjjiiissssssiiij/..iijssxxxxxxxxssaa/..issxxppppppppxxxss/.asxxpppppppppppppxxx')
+    g.stamp(-14,15,'xxxxxxx.....x/.......xxxxx')
+    g.stamp(-9,3,'..mmmllllllkk/....lmmmmlllkklk/......kllmmllllkkkk/...ij...kkkllllkkkkl/....jjkk....kkkkllllk/.....ijjkkk....jjkkkll/.......ijjjkkkk.....kkk/.........iijjjkkkk/............iijjjkkkk')
+    g.stamp(8,15,'iijjjkkkii/.ijiiijjjj/.iijjiiiii/..Hijjii/.sHiijji/.sHiHijj/.srHHHi/..sHHH')
+    g.stamp(5,23,'..xxs/..pxs/..xxs/..xxs/.pxxs/.pxxs/.xxss/..xsr')
+    b=g.at(0,21+dip)
+    tender=mood in ('call','glad','soft','joy')
+    if tender:
+        b.stamp(-18,-4,'..jkkk/.jllljj/jji..ki')
+        b.stamp(-6,-4,'...kkllkj/..kllkkjji/.iji....ji')
+    elif mood=='low':
+        b.stamp(-18,-4,'..kkkj/.klkkji/ji...i')
+        b.stamp(-6,-4,'....kkkjj/..jkllkkij/.jj.....i')
+    else:
+        y=-5-int(mood=='hear')
+        b.stamp(-18,y,'..jkkj/.klllkj/jii..ji')
+        b.stamp(-6,y,'...jkkkj/..klllkki/.ji....ij')
+    if mood=='blink':
+        lids=('......s/.arsssra/..iDDDai/...xxx','......s/.asssssr..s/..iDDDDiia/..xxxxxx')
+    elif mood=='joy':
+        lids=('..arra/.aDDDDa/ii...ii/..xxxs','...arra/..iDDDDi/.Di....iaa/.xxxxxxx..s')
+    elif mood in ('glad','soft'):
+        lids=('..ssssa/.iDDDDia/aHWHWla/.sDHsxx/..sxx','...rsssa/..iDDDDiaa/.iHWHWmsa/.xDDqsxx/...xxxx')
+    elif mood in ('low','call'):
+        lids=('..xssx/.iaarra/.iDDDDia/aHWHWmx/.iHHaxx/..ssx','...xssxs/..arrraaa/.iDDDDDiaa/aDWHHWmssr/.xDHHaxx/..ssxx')
+    else:
+        lids=('..sssr/.iDDDDi/aDWHWma/.DHqWmx/.xiasxs/..ssx','...sssxa/..iDDDDia/.iDWHHWmar/.sDHqqWlsr/..xiasxs/...ssx')
+    for x,eye in zip((-18,-7),lids):b.stamp(x,0,eye)
+    b.stamp(2,2,'...s/.sr/..xs/.s..s')
+    y=4 if tender else 5
+    b.stamp(-17,y,'..xxx/.xbbxx/..xxx' if not tender else '.xxxx/xbbbx/..xx')
+    b.stamp(-4,y,'..xxxxxx/.xxbbbxxx/..xxxxxx' if not tender else '.xxxxxxx/xxbbbbbxx/.xbbbbxx/..xxxx')
+    b.stamp(-13,4,'..x/.Wpx/WWpxs/.sxra/..sx')
+    b.stamp(-6,8,'s/.s/..x/..s');b.stamp(3,8,'.a')
+    lips={'rest':'.........a/.raaaaraa/...xxxs','hear':'...aaa/..a11a/..axxs/...xs',
+          'low':'........a/..raaaaa/...xxs','blink':'.......aa/.raaaaa/...xxxs',
+          'glad':'a.......aa/.a11111aa/..rxbbr/...xxs',
+          'call':'a.......aa/.aWWWWWWa/..11111a/..rbbbr/...xxs',
+          'joy':'a.......aa/.aWWWWWWa/..11111a/..rbbbr/...xxs',
+          'soft':'a.......aa/.a1111aa/..rxxxs/...xs'}
+    b.stamp(-14,10,lips[mood]);b.stamp(-11,15,'Wpxx')
+
+
 def head(g,view='left',extra=0,mood='rest',dip=0):
     front,back,side = view=='front',view=='back',view=='side'
     e=extra
@@ -116,10 +161,10 @@ def head(g,view='left',extra=0,mood='rest',dip=0):
     plum(h,-6,0);plum(h,-1,2);h.stamp(4,5,'..A/.BWA/..A')
     if back:return
     if not side and not front:
-        g.stamp(-5,3,'..lllmmmmlll/...kkklllllkkkk/..jjjjkkkklllkkkjj/.kkllkkjjjjkkkllkk/..jkklllkkjjjjkkkk/....ijjkklllkkjj/......ijjkkkllkkk/.........ijjjkkkkj/...........ijjjjj')
+        g.stamp(-9,5,'jii..kkkll/.ijji..kkk/..iijj..kk')
         g.stamp(9,18,'jji/.ji/.Hji/..Hi/..Hi/..Hi/..H/..H/.i')
-        g.stamp(-4,32+e,'..bbbxsss/.ssxbbbs/..psss')
-        g.stamp(-17,15,'..ssssssssss/ssppppppppppss')
+        welcome(g,mood,dip)
+        return
     if front:
         f=g.at(0,0)
     y=22+e+dip
@@ -156,7 +201,8 @@ def leg(g,x,y,hip,view,near=True,bend=0):
         a=hip+(x-hip)*(k+2)//(height-4)
         a-=max(0,bend*(16-abs(18-k))//16)
         w=9 if k<14 else 8 if k<height-10 else 7
-        if k in (19,20,25): w+=1
+        if k in (18,19,20,25): w+=1
+        if bend and k in (14,15,16,17): a-=1
         b=g.at(a,100+k)
         b.row(0,(-w,w,'H'),(1-w,w-2,'q'),(2-w,1,'n'),(1-w,2-w,'o' if near else 'i'))
         if k in (15,16,17,18): b.row(0,(12-k,15-k,'q'))
@@ -165,13 +211,18 @@ def leg(g,x,y,hip,view,near=True,bend=0):
         if not near and k<30:b.row(0,(0,6,'q'))
         if k<13:b.row(0,(k//3-3,k//3-2,'q'))
         if height-17<=k<height-11:b.row(0,(k-height+10,k-height+14,'q'))
+        if height-21<k<height-16 and near:b.row(0,(-4,-3,'o'))
+        if k==height-12:b.row(0,(-7,5,'H'),(-5,-1,'i'))
+        if k==height-11:b.row(0,(-7,5,'q'))
         if k==height-9:b.row(0,(-7,6,'i'))
     if view=='back':
         g.stamp(x-8,y-8,'.HHHHHHHHHHHHHH/.DuuuuuuuuuuutD/DvuuuuttuuuuuttD/DuuuutttttuuttuD/DttuuvvvvvuuttD/DAAAAAAAAAAAAAD/D7777777777777D/.DDDDDDDDDDDDD')
     elif view=='front':
         g.stamp(x-8,y-10,'..HHHHHHHHHHHH/..DuuuuuuuuutD/.DvvuuuuAuuuttD/.DvuuttBWBuuttD/DvvuuuuvAuvvuttD/DvuuuuuuvuuutttD/DwwvvuuttttttttD/DAAAABBBBBBAAA0D/D77788888888777D/.DDDDDDDDDDDDDD')
+    elif near:
+        g.stamp(x-14,y-10,'......HHHHHHHHHHHHHHH/......DuvuuuuuuuttutD/.....DvuuvvvvvvuutttD/....DuuuuuuuuuuuttttD/..DDvvAuuuuttuuuuvvtD/.DvwwBWBttttvvvvuuutD/DvvuvvAvvvvuuuutttttD/DAABBBBAAAAAAAAAA008D/D7888888888877777777D/.DDDDDDDDDDDDDDDDDDD')
     else:
-        g.stamp(x-14,y-10,'......HHHHHHHHHHHHHHH/......DuvuuuuuuuuttHD/.....DvuuvvvvvvuutttD/...DDuuuuuuuuuuuttttD/.DDvwvAuuuuttuuuuvvtD/DvwwwBWBttttvvvvuuutD/DvvuvvAvvvvvuuutttttD/DAABBBBAAAAAAAAAA008D/D7888888888877777777D/.DDDDDDDDDDDDDDDDDDD')
+        g.stamp(x-14,y-10,'......HHHHHHHHHHHHHH/......DutttttuuttutD/.....DuuvuuuuuuutttD/....DuuuuuuuuuuttttD/..DDuvAuuuttuuuututD/.DvvvBWBttttuuuutttD/DvuuvvAvvvvuuutttttD/D0AABAAAAA000008888D/D788888887777777777D/.DDDDDDDDDDDDDDDDDD')
 
 
 def apron(g,view,e=0):
@@ -209,9 +260,14 @@ def apron(g,view,e=0):
             if k>85: g.row(k,(c+3,c+4+(k-85)//6,'8'),(c-5,c-3,'9'))
             if k>103:g.row(k,(a,b,{104:'0',105:'9',106:'A',107:'8',108:'7',109:'D'}[k]))
     if not side and not back:
+        g.stamp(c-4,85,'...88/...88...0/..998...0/..998...00/..998....0/..998....0/.0998/..998/..998/..998/..998/.0998/.09988/.09988/.09988/.09988/.09988/.09988')
         g.box(c-14,87,12,14,'8');g.box(c-13,88,10,12,'9');g.box(c-14,88,12,1,'A');sprig(g,c-12,89)
     if not back:
         g.stamp(c-9,40+2*e,'11111111111111111111/12222222222222222221/.111222222222222211/.0A1111111111111A1/..11AAA22222AAA11/...1111AAAAA1111/......111111')
+        if not side:
+            # The collar catches the jaw shadow before the shoulder seam.
+            g.stamp(c-10,39+2*e,'..11111rrrrrrr11111/...111rrssssrr1111/....1rrssxxssr111/.....1rrrrrr1111/......11222111/........1111')
+            g.stamp(c+1,38+2*e,'.......21/......221/.....211/....211A/...211A1/..211A1/.211A1/111A11/AA111/1111')
         g.stamp(c-7,67,'..8899/....8899.....8/......8899..88/.......899988/..000...998/....00...8/.....00')
         if not side:
             for k in (50+2*e,58+2*e):g.stamp(c-3,k,'...A/B0AWAA0B/..008')
@@ -224,8 +280,8 @@ def apron(g,view,e=0):
 
 # Thumb and finger grouping painted for each palm position; wrist is (0,0).
 HANDS={
- 'down':(-5,-1,'DDppppppsD/DsppppppsD/DpWpppspsD/DpWsppsssD/DppspspsrD/DssrspsprD/.DDpppssrD/..DspspsD/..DrsrsrD/...DDDDD'),
- 'loose':(-7,-1,'..DppppppD/.DsppppspsD/.DpspppspsD/DpspspspssD/DpspspsrsD/DsspspsDD/.DDpspsD/...DsrsD/...DDDD'),
+ 'down':(-6,-1,'..arrssssa/.asxxpppxsa/.axppWpppxa/axppppppxxa/aspxsxxxpsa/asrxpxppxsa/.aaspxspxsa/...rspsxsa/...assssa/....rara/.....aa'),
+ 'loose':(-7,-1,'..arssxxxa/.asxppppxxa/.axpppppsxa/apWpxpxpssa/axpxpsxssa/asrspxsaa/.aaxsxsa/...asra/...aaa'),
 }
 
 
@@ -253,6 +309,7 @@ def sleeve(g,x,y,sign,near=True,back=False):
     sprig(g,x-4+sign*2,y+5)
     g.stamp(x+sign*5-5,y+34,'.A.....v..A/BWB...v..BW/..A..B.A/..v.AWA.v/...v.A.v/....0')
     hand(g,x+sign*6,y+45,'down' if near else 'loose')
+    g.stamp(x+sign*6-7,y+43,'11qqq1111qqq111/.HH111111111HH/..H........H')
 
 
 def stand(view='left',e=0,mood='rest'):
@@ -284,7 +341,7 @@ def board():
     text(im,252,58,'沈阿婆    /    等你回家',40,'#fff0c9',True)
     text(im,1450,61,'平安镇   ·   人物原画     02   /   冬',25,'#ffca85')
     im.paste('#ede1c4',(304,146,580,720));im.paste('#b3927c',(862,160,864,720))
-    for i,name in enumerate(('A     3.0','B     3.5   ·   提案','C     4.0','正面','左侧','背面')):
+    for i,name in enumerate(('A     3.0','B     3.5   ·   采用','C     4.0','正面','左侧','背面')):
         x=160+i*282
         v=stand(('front','front','front','left','side','back')[i],(3,0,-2,0,0,0)[i]); assert v.height==152
         if i==3:name='左前   ·   入镜'
