@@ -285,6 +285,10 @@
       .player video {
         max-height: 78svh;
       }
+      #listen video {
+        cursor: pointer;
+        aspect-ratio: 16 / 9;
+      }
       #feature {
         margin-bottom: 54px;
       }
@@ -548,8 +552,9 @@
           <div class="row">
             <nav aria-label="定位镜头">
               <button data-at="0">万家灯火</button><button data-at="161">娘，快看</button
-              ><button data-at="334">落掌</button><button data-at="407">开门</button
-              ><button data-at="463">招手</button><button data-at="522">应声</button>
+              ><button data-at="334">落掌</button><button data-at="401">回望</button
+              ><button data-at="407">开门</button><button data-at="463">招手</button
+              ><button data-at="522">应声</button>
             </nav>
             <nav>
               <a class="em" href="reel/story.jpg">横竖关键帧</a
@@ -564,6 +569,52 @@
           <p>
             可以先静音看一遍。三维段用来检验接重和转身，片尾二维特写用来看神情。眼睛、牙列和绒毛还没有统一。
           </p>
+        </div>
+        <div class="spread" id="listen">
+          <div class="copy">
+            <small>返修试镜　 /　 1.5 秒　·　未换入上方试剪</small>
+            <h2>桥边，谁在叫我？</h2>
+            <p>小狮子眨眨眼，耳朵动了动，才转头望向外婆家。这次它站在平安桥西头，背后是泊船和竹篓。</p>
+            <p>先看朱墨勾线，再切到三维原片，看眼神和绣纹是否更清楚。骨架 305 对应上方「回望」的 F401。</p>
+            <nav>
+              <a class="em" href="reel/carmine.jpg">朱墨与三维</a>
+              <a href="reel/west.jpg">街区重拍</a><a href="facepass/compare.png">狮头原尺寸</a>
+              <a href="reel/refit.jpg">落掌与收口</a><a href="reel/turn.jpg">转头十八格</a>
+              <a href="reel/lashes.png">睫线细修</a><a href="reel/look.jpg">看朱墨原图</a>
+            </nav>
+          </div>
+          <div>
+            <div class="switch" role="group" aria-label="切换桥头试镜画法和帧率">
+              <button data-take="Ink" aria-pressed="true">朱墨 30</button>
+              <button data-take="30" aria-pressed="false">三维 30</button>
+              <button data-take="60" aria-pressed="false">三维 60</button>
+              <button id="watch" hidden>播放</button>
+              <a class="em" id="separate" href="reel/listenInk.mp4">单播 ↗</a>
+            </div>
+            <div class="player">
+              <video
+                playsinline
+                muted
+                controls
+                loop
+                preload="metadata"
+                src="reel/listenInk.mp4"
+                aria-label="桥头回望，无声循环"
+              ></video>
+            </div>
+            <p role="status" hidden>试镜未能加载。再点一次画法重试，或打开「转头十八格」。</p>
+            <div class="controls">
+              <button>上帧</button><button>下帧</button><button aria-pressed="false">半速</button>
+              <input
+                type="range"
+                min="261"
+                max="305"
+                step="1"
+                value="261"
+                aria-label="桥头试镜骨架帧号"
+              /><output>F261</output>
+            </div>
+          </div>
         </div>
         <div class="spread" id="study">
           <div class="copy">
@@ -669,6 +720,7 @@
           </figure>
         </div>
         <div class="side">
+          <a class="em" href="turn/board.png">女孩六向设定</a><a href="turn/phone.png">六向手机排样</a>
           <a href="shops/left.png">揭笼的包子铺</a><a href="shops/right.png">花灯铺与楼上街坊</a
           ><a href="family/pair.png">牵手母稿</a><a href="family/granny.png">门边的外婆</a>
         </div>
@@ -820,24 +872,29 @@
         const movie = root.querySelector('video'),
           cursor = root.querySelector('.controls input')
         const [back, next, rate] = root.querySelectorAll('.controls button')
-        const first = Number(cursor.min),
-          last = Number(cursor.max)
+        const first = Number(cursor.min)
+        const step = () => Number(cursor.step || 1)
         function mark(f) {
           cursor.value = f
           root.querySelector('output').textContent = 'F' + String(f).padStart(3, '0')
         }
         function go(f) {
           movie.pause()
-          f = Math.max(first, Math.min(last, f))
+          f = Math.max(first, Math.min(Number(cursor.max), f))
           mark(f)
           if (movie.readyState) movie.currentTime = (f - first + 0.05) / 30
         }
         movie.ontimeupdate = () => {
           if (movie.readyState && !movie.seeking)
-            mark(Math.min(last, first + Math.floor(movie.currentTime * 30 + 1e-4)))
+            mark(
+              Math.min(
+                Number(cursor.max),
+                first + step() * Math.floor((movie.currentTime * 30) / step() + 1e-4),
+              ),
+            )
         }
-        back.onclick = () => go(Number(cursor.value) - 1)
-        next.onclick = () => go(Number(cursor.value) + 1)
+        back.onclick = () => go(Number(cursor.value) - step())
+        next.onclick = () => go(Number(cursor.value) + step())
         cursor.oninput = () => go(Number(cursor.value))
         rate.onclick = () => {
           movie.playbackRate = movie.playbackRate === 0.5 ? 1 : 0.5
@@ -846,6 +903,51 @@
         return go
       }
       transport(one('#study'))
+      const cue = transport(one('#listen')),
+        take = one('#listen video'),
+        watch = one('#watch'),
+        tick = one('#listen input'),
+        missing = one('#listen [role=status]'),
+        takes = document.querySelectorAll('[data-take]')
+      // Native controls cover the ball and grounded paws in a paused phone-size frame.
+      take.controls = watch.hidden = false
+      take.onplaying = () => {
+        watch.textContent = '暂停'
+      }
+      take.onpause = () => {
+        watch.textContent = '播放'
+      }
+      take.onclick = watch.onclick = async () => {
+        if (!take.paused) return take.pause()
+        try {
+          await take.play()
+        } catch (error) {
+          if (error.name !== 'AbortError') missing.hidden = false
+        }
+      }
+      take.onerror = () => {
+        missing.hidden = false
+      }
+      takes.forEach((button) => {
+        button.onclick = () => {
+          const src = `reel/listen${button.dataset.take}.mp4`
+          const step = button.dataset.take === '60' ? 0.5 : 1
+          if (take.getAttribute('src') === src && !take.error) return
+          const frame = take.paused ? Number(tick.value) : 261 + take.currentTime * 30
+          const speed = take.playbackRate
+          take.pause()
+          missing.hidden = true
+          tick.max = 306 - step
+          tick.step = step
+          tick.value = Math.floor(frame / step) * step
+          takes.forEach((x) => x.setAttribute('aria-pressed', x === button))
+          take.onloadedmetadata = () => {
+            take.playbackRate = speed
+            cue(Number(tick.value))
+          }
+          take.src = one('#separate').href = src
+        }
+      })
       const go = transport(one('#feature')),
         reel = one('#feature video'),
         quiet = one('#quiet')

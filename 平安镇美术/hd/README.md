@@ -15,6 +15,7 @@ node "$h/family/draw.cjs"
 node "$h/family/sheet.cjs"
 node "$h/family/faces.cjs"
 node "$h/family/hands.cjs"
+node "$h/turn/turn.cjs"         # 女孩六向和 390 宽排样
 node "$h/shishi/paint.cjs"
 node "$h/shops/shops.cjs"
 python "$h/lanterns.py" "$h/art"  # 末尾可另给 A B C V，V 同时导出两种手机画幅
@@ -80,3 +81,24 @@ node "$h/wechat/check.cjs" --native     # 依赖 WECHAT_DEVTOOLS_CLI；重建试
 `cut.py` 在输出目录后追加帧号（如 `334 339`）只出该画幅子目录中的 PNG，帧号从 0 算。正常构建由原生 RGB 帧流生成 BT.709 / H.264 母版，三维镜 F240–431 轻降噪，母版转随库试剪及静音半速，各次成功后再替换目标。若系统占用阻止替换，关播放器，重跑对应画幅并校验，不能仅看时长。
 
 `proof.py` 带 `$d` 时读当地 `平安镇·雪夜归狮.mp4`、两幅 `平安镇·雪夜归狮V2·横/竖.mp4` 及对应 `·半速静音.mp4`。重建 [跨版对照](reel/match.jpg)，核六片画序及 AAC 声点。再带 `$tmp` 时从合成原像素重建 [压缩对照](reel/detail.png)；如另存有 `$tmp/firstcut/{landscape,portrait}.mp4` 才重出 [两剪对照](reel/revision.jpg)。历史初剪只留本机，不是重建当前版的输入。
+
+## 桥西回望 · 可逆的候选镜头
+
+[画册试镜](index.html#listen) · [朱墨与三维](reel/carmine.jpg) · [原窗景与街区](reel/west.jpg) · [狮头同灯对照](facepass/README.md) · [女孩 B 六向](turn/README.md)。本节只读两个 `.blend`，不改 18 秒试剪、收礼页或微信样机。以下目录均为新建的中间目录，需在同一版本下生成；不要拿旧底片混用。`$bl` 需 CUDA 和 Workbench 图形上下文，`python` 指前述普通 Python。已有试剪原底 `track` / `tall` 时略过前两行。
+
+```powershell
+& $bl "$h/reel/rouge.py" "$tmp/track" CUDA 185 238 285 301 305
+& $bl "$h/reel/rouge.py" "$tmp/tall" CUDA --portrait 185 238 285 305
+& $bl "$h/reel/footing.py"                   # 不渲图，验半格支撑、尾带及门标
+& $bl "$h/reel/west.py" "$tmp/west" 185 238
+& $bl "$h/reel/west.py" "$tmp/west" --sixty  # 261、261.5…305.5，90 张
+& $bl "$h/reel/west.py" "$tmp/west-v" --portrait 185 238 261 285 301 305
+& $bl "$h/reel/separate.py" "$tmp/plates"
+& $bl "$h/reel/separate.py" "$tmp/plates-v" --portrait
+python "$h/reel/carmine.py" "$tmp/west" "$tmp/plates" "$tmp/print"
+python "$h/reel/carmine.py" "$tmp/west-v" "$tmp/plates-v" "$tmp/print-v"
+python "$h/reel/listen.py" "$tmp/track" "$tmp/tall" "$tmp/west" "$tmp/west-v" "$tmp/print" "$tmp/print-v"
+node "$h/check.cjs"
+```
+
+`west.py` 按三维街区的铺路石顶定位，继承原相机与脚步，重做披被、球面、颊花、末段收颌和尾尖。桥头三维横片从同一批时间采样分出 30 / 60 fps；`separate.py` 按同一骨架再出材质分色，`carmine.py` 在原生大小套固定色阶与轮廓。朱墨版只做整格 30 fps；竖镜只做六个时点，不是竖版连续片。`listen.py` 核对相机投影、全帧回读，生成视频与看板。命令末尾可另给本地第五次试拍目录，重建 [落掌与收口](reel/refit.jpg)；[睫线细修](reel/lashes.png) 是另存的原片、首版与当前版历史裁片（骨架 298、301、305，左上 795,306，420×315）。历史中间帧不入库，不影响新镜头重建。

@@ -9,7 +9,7 @@ BASE = Path(__file__).resolve().parents[1]
 
 def embroidery(obj, source):
     # Bind the cloud motif to rest coordinates. It deforms with the mantle, not the camera.
-    from math import cos, sin, pi
+    from math import cos, sin
     import numpy as np
     from PIL import Image, ImageDraw
 
@@ -121,7 +121,6 @@ def pigments(scene):
 
 
 def snowcourt(scene, portrait):
-    from mathutils import Vector
     import random
 
     rng = random.Random(118)
@@ -232,7 +231,13 @@ def snowcourt(scene, portrait):
                 box(
                     i * 1.16 + (j % 2) * 0.58, j * 0.51, -0.051, 1.156, 0.506, 0.102, rng.choice(slate), 0.006
                 )
-        cam = scene.camera.data
+    camera(scene, portrait)
+    bounce()
+
+
+def camera(scene, portrait):
+    cam = scene.camera.data
+    if portrait:
         for frame, lens, shift in [
             (144, 54, 0.075),
             (187, 46, 0.071),
@@ -245,11 +250,15 @@ def snowcourt(scene, portrait):
             cam.keyframe_insert("lens", frame=frame)
             cam.keyframe_insert("shift_y", frame=frame)
     # Focus on the player, keep the street just far enough away to avoid a grid behind its eyes.
-    cam = scene.camera.data
     cam.dof.use_dof = True
     cam.dof.focus_distance = 7.90
     cam.dof.aperture_fstop = 1.7
     scene.view_settings.exposure = -0.16
+
+
+def bounce():
+    from mathutils import Vector
+
     for name, loc, target, power, color in [
         ("Porch", (1, -1.6, 1.65), (1, 0, 0.46), 95, (1, 0.27, 0.046)),
         ("Door", (-1, 3.6, 1.34), (0.71, 0, 0.73), 0, (1, 0.39, 0.085)),
@@ -289,12 +298,12 @@ def catch_plane(scene, out):
     print("F238 planted edge", row[94])
 
 
-def render(out, frames, device, portrait=False):
+def render(out, frames, device, portrait=False, finish=None, location=snowcourt):
     assert bpy.app.background
     bpy.ops.wm.open_mainfile(filepath=str(BASE / "beast/beast.blend"), load_ui=False, use_scripts=False)
     scene = bpy.context.scene
     pigments(scene)
-    snowcourt(scene, portrait)
+    location(scene, portrait)
     if device == "CUDA":
         pref = bpy.context.preferences.addons["cycles"].preferences
         pref.compute_device_type = device
@@ -313,11 +322,13 @@ def render(out, frames, device, portrait=False):
     scene.cycles.use_denoising = False
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
+    if finish:
+        finish(scene)
     out.mkdir(exist_ok=True, parents=True)
     catch_plane(scene, out)
     for f in frames:
         assert 90 <= f <= 359
-        scene.frame_set(f)
+        scene.frame_set(int(f), subframe=f - int(f))
         scene.render.filepath = str(out / f"{f:03}.png")
         bpy.ops.render.render(write_still=True)
 

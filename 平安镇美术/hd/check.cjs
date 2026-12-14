@@ -94,6 +94,8 @@ async function check(browser, width) {
   await checkShot(first, 334)
   await main.evaluate((v) => v.play())
   await page.waitForFunction(() => document.querySelector('#feature video').currentTime > 11.23)
+  await page.click('[data-at="401"]')
+  await checkShot(first, 401)
   await page.click('[data-at="463"]')
   await checkShot(first, 463)
   await main.evaluate((v) => {
@@ -124,9 +126,84 @@ async function check(browser, width) {
   await jump(359)
   await page.click('#next')
   assert.equal(await page.inputValue('#study .controls input'), '359')
+  const take = page.locator('#listen video')
+  const checkFrame = async (fps, frame) => {
+    await page.waitForFunction(
+      ([fps, frame]) => {
+        const v = document.querySelector('#listen video')
+        return (
+          v.src.endsWith(`listen${fps}.mp4`) &&
+          !v.seeking &&
+          v.readyState >= 2 &&
+          Math.abs(v.currentTime - (frame - 261) / 30) < 0.008
+        )
+      },
+      [fps, frame],
+    )
+    assert.deepEqual(await take.evaluate((v) => [v.videoWidth, v.videoHeight, v.duration]), [1920, 1080, 1.5])
+    assert.equal(await page.textContent('#listen output'), `F${frame}`)
+    assert.equal(await page.getAttribute('#separate', 'href'), `reel/listen${fps}.mp4`)
+    assert.equal(await page.getAttribute(`#listen [data-take="${fps}"]`, 'aria-pressed'), 'true')
+    await fits()
+  }
+  const pad = page.locator('#listen .controls button')
+  await checkFrame('Ink', 261)
+  await pad.nth(1).click()
+  await checkFrame('Ink', 262)
+  await page.click('[data-take="30"]')
+  await checkFrame(30, 262)
+  await page.click('[data-take="60"]')
+  await checkFrame(60, 262)
+  await pad.nth(0).click()
+  await checkFrame(60, 261.5)
+  await take.evaluate((v) => {
+    v.src = 'reel/missing.mp4'
+  })
+  await page.waitForSelector('#listen [role=status]')
+  await page.click('[data-take="60"]')
+  await checkFrame(60, 261.5)
+  assert(await page.locator('#listen [role=status]').isHidden())
+  await pad.nth(2).click()
+  await page.click('[data-take="30"]')
+  await checkFrame(30, 261)
+  assert.equal(await take.evaluate((v) => v.playbackRate), 0.5)
+  assert.equal(await take.evaluate((v) => v.controls), false)
+  await page.click('#watch')
+  await page.waitForFunction(() => document.querySelector('#watch').textContent === '暂停')
+  await take.click()
+  await page.waitForFunction(() => document.querySelector('#watch').textContent === '播放')
+  await page.locator('#listen input').evaluate((slider) => {
+    slider.value = '261'
+    slider.dispatchEvent(new Event('input'))
+  })
+  for (const fps of ['Ink', 30, 60]) {
+    await page.click(`[data-take="${fps}"]`)
+    await checkFrame(fps, 261)
+    await take.evaluate(async (v) => {
+      v.loop = false
+      for (const rate of [1, 0.5]) {
+        v.playbackRate = rate
+        const done = new Promise((resolve, reject) => {
+          v.onended = resolve
+          v.onerror = reject
+          setTimeout(() => reject(Error('bridge preview did not end')), 9000)
+        })
+        await v.play()
+        await done
+      }
+    })
+    await page.locator('#listen input').evaluate((el) => {
+      el.value = '261'
+      el.dispatchEvent(new Event('input'))
+    })
+    await checkFrame(fps, 261)
+  }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：构图、原图、离线链接、机位、试剪换幅/静音/缺片重试、双播放器半速/步进通过')
+  console.log(
+    width,
+    'px：构图、原图、离线链接、机位、试剪换幅/静音/缺片重试、半速/步进与朱墨、三维 30/60 双速实播通过',
+  )
 }
 // Run one player at a time. Screenshots or competing playback skew browser presentation counters.
 async function screen(browser, width) {
