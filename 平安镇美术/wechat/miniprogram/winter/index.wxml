@@ -1,0 +1,7 @@
+<canvas type="2d" id="screen" style="width:100vw;height:56.25vw;max-width:142vh;max-height:79.875vh;margin:0 auto;display:block"/>
+<view class="caption" aria-live="polite">{{message}}</view>
+<button wx:if="{{error}}" bindtap="retry">重新载入</button>
+<block wx:else>
+  <button bindtap="toggle" disabled="{{!ready}}">{{playing?'暂停':ended?'再看一次':started?'继续':'播放'}}</button>
+  <button plain bindtap="sound" disabled="{{silent}}">{{muted?'打开声音':'静音'}}</button>
+</block>

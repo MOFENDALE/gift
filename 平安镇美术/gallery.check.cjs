@@ -1,0 +1,93 @@
+// Playwright + 本机 Chrome；从本地文件打开，不要求 HTTP 服务、成片或微信登录。
+const { chromium } = require('playwright')
+const { pathToFileURL } = require('node:url')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const album = pathToFileURL(path.join(__dirname, '平安镇画册.html')).href
+async function check(browser, width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 844 },
+    isMobile: width < 600,
+    hasTouch: width < 600,
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  // 刻意延迟大图页，验证读图中点封面能开演。小屏同时模拟丢失音频。
+  let release
+  const held = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route('**/actor/lion1.png', async (route) => {
+    await held
+    await route.continue()
+  })
+  if (width === 320) await page.route('**/sound/home.mp3', (route) => route.abort())
+  await page.goto(album, { waitUntil: 'domcontentloaded' })
+  await page.click('#watch')
+  release()
+  await page.waitForFunction(() => Number(document.querySelector('#clock').value) > 2, null, {
+    timeout: 6000,
+  })
+  await page.click('#play')
+  if (width === 320) assert(await page.isDisabled('#mute'))
+  for (const id of ['views', 'weather', 'modes']) {
+    for (const b of await page.locator('#' + id + ' button').all()) {
+      await b.click()
+      assert.equal(await b.getAttribute('aria-pressed'), 'true')
+      const ok = await page.evaluate(async (id) => {
+        const imgs = [...document.querySelectorAll(id === 'views' ? '#towns img' : '#season')]
+        await Promise.all(imgs.map((i) => i.decode()))
+        return (
+          imgs.length === (id === 'views' ? 6 : 1) &&
+          imgs.every((i) => i.naturalWidth === 800 && i.naturalHeight === 450) &&
+          document.documentElement.scrollWidth <= innerWidth
+        )
+      }, id)
+      assert.ok(ok, `${width}: ${id}`)
+    }
+  }
+  for (const group of ['towns', 'fish', 'studies']) {
+    const photos = page.locator(`#${group} a.image`)
+    await photos.first().click()
+    const n = await photos.count()
+    assert(n === (group === 'fish' ? 3 : 6))
+    for (let i = 0; i < n; i++) {
+      assert.equal(
+        await page.locator('#full').evaluate(async (img) => {
+          await img.decode()
+          return img.src
+        }),
+        await photos.nth(i).evaluate((a) => a.href),
+      )
+      await page.click('#forward')
+    }
+    await page.keyboard.press('Escape')
+  }
+  await page.locator('#clock').evaluate((el) => {
+    el.value = '238'
+    el.dispatchEvent(new Event('input'))
+  })
+  await page.click('#previous')
+  assert.equal(await page.inputValue('#clock'), '237')
+  await page.click('#next')
+  assert.equal(await page.inputValue('#clock'), '238')
+  await page.click('#speed')
+  assert.equal(await page.getAttribute('#speed', 'aria-pressed'), 'true')
+  await page.click('#again')
+  assert.equal(await page.textContent('#play'), '暂停')
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log(width, 'px：首开、画册原图、时令、路线、步进与重播通过')
+}
+async function main() {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    for (const w of [320, 390, 1440]) await check(browser, w)
+  } finally {
+    await browser.close()
+  }
+}
+main().catch((err) => {
+  console.error(err)
+  process.exitCode = 1
+})

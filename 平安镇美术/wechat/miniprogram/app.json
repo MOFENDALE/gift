@@ -1,0 +1,10 @@
+{
+  "pages": ["start/index"],
+  "subpackages": [{"root": "winter", "pages": ["index"]}],
+  "window": {
+    "navigationBarTitleText": "平安镇 · 冬",
+    "navigationBarBackgroundColor": "#101b2d",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#101b2d"
+  }
+}

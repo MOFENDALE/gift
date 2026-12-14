@@ -1,0 +1,6 @@
+page {background:#101b2d;color:#ffe7ba;text-align:center;font-size:28rpx;line-height:1.6}
+.title {margin:12vh auto 32rpx;letter-spacing:.25em;font-size:54rpx}
+.caption {display:block;color:#cad6e5;margin:32rpx auto;max-width:90vw}
+button {background:#f9ce8d;color:#35252a;font-size:30rpx;border-radius:12rpx;margin:22rpx auto;max-width:68vw}
+button[plain] {color:#ffd99f;border-color:#987548}
+button[disabled] {opacity:.5}

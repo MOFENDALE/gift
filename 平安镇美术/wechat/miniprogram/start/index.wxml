@@ -1,0 +1,4 @@
+<view class="title">雪夜归狮</view>
+<view class="caption">山口的灯亮了。谁在等它回家？</view>
+<button bindtap="enter" loading="{{busy}}" disabled="{{busy}}">进入回灯渡</button>
+<view class="caption">平安镇 · 12 秒独立试映</view>

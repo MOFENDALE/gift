@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>平安镇 · 回灯渡｜冬日画册</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #0c1626;
+        --line: #374152;
+        --muted: #a6b7c8;
+        --gold: #ffd59a;
+        --paper: #f4ede0;
+        --serif: 'Songti SC', 'STSong', 'SimSun', serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--paper);
+        font:
+          16px/1.7 'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        width: min(1200px, 92vw);
+        margin: auto;
+      }
+      header,
+      nav,
+      .tools,
+      .time,
+      .row,
+      .choices {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        height: 78px;
+        border-bottom: 1px solid var(--line);
+        font: 17px var(--serif);
+      }
+      .brand {
+        font-weight: bold;
+        letter-spacing: 0.22em;
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .seal {
+        display: inline-block;
+        color: #ffc97a;
+        border: 2px solid #ed8056;
+        width: 18px;
+        height: 18px;
+        transform: rotate(45deg);
+        outline: 1px solid #a85237;
+        outline-offset: 3px;
+        background: #c74a2a;
+        box-shadow: 0 0 12px #f85c3238;
+      }
+      .seal:after {
+        content: '';
+        display: block;
+        border: 1px solid;
+        width: 6px;
+        height: 6px;
+        margin: 3px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover,
+      button:hover {
+        color: var(--gold);
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+      }
+      h1,
+      h2,
+      h3,
+      blockquote {
+        font-family: var(--serif);
+        font-weight: 500;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(48px, 6.3vw, 88px);
+        letter-spacing: 0.13em;
+        line-height: 1.36;
+      }
+      h2 {
+        font-size: clamp(28px, 3.3vw, 46px);
+        letter-spacing: 0.06em;
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: 24px;
+      }
+      p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        max-width: 46em;
+      }
+      .ed {
+        color: var(--gold);
+        letter-spacing: 0.17em;
+        font-size: 13px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 2.25fr;
+        gap: 3.4%;
+        align-items: center;
+        padding: 55px 0 58px;
+      }
+      .hero p {
+        margin: 15px 0 30px;
+        line-height: 2.1;
+        font-family: var(--serif);
+        font-size: 18px;
+        color: #e4d9c9;
+      }
+      .hero figure {
+        margin: 0;
+      }
+      .hero figcaption {
+        color: var(--muted);
+        font: 14px/1.5 var(--serif);
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .section {
+        padding: 47px 0 62px;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 6px;
+      }
+      .primary,
+      button {
+        font: inherit;
+        cursor: pointer;
+        letter-spacing: 0.03em;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        padding: 7px 0;
+        line-height: 1.6;
+        border-bottom: 2px solid transparent;
+      }
+      .primary {
+        display: inline-block;
+        background: #f8cb91;
+        color: #331e1a;
+        padding: 9px 21px;
+        border-radius: 4px;
+        border-bottom: none;
+        font-weight: 600;
+      }
+      .primary:hover {
+        background: #ffe1ac;
+        color: var(--ink);
+      }
+      button[aria-pressed='true'] {
+        color: var(--gold);
+        border-color: #e58656;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      img,
+      canvas {
+        width: 100%;
+        display: block;
+        height: auto;
+      }
+      canvas {
+        aspect-ratio: 16/9;
+        background: #131c2a;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      canvas,
+      .hero img {
+        image-rendering: pixelated;
+      }
+      .choices {
+        gap: 23px;
+      }
+      .row {
+        margin: 15px 0 20px;
+      }
+      .towns,
+      .spread,
+      .proof {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px 24px;
+      }
+      .towns figcaption {
+        margin-top: 10px;
+      }
+      .towns p {
+        font-size: 15px;
+        margin-top: 5px;
+      }
+      .towns figure {
+        margin: 0;
+      }
+      .towns a {
+        display: block;
+      }
+      .towns img {
+        aspect-ratio: 16/9;
+      }
+      figure b {
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        color: var(--gold);
+        margin-right: 12px;
+      }
+      a.image {
+        cursor: zoom-in;
+      }
+      blockquote {
+        font-size: clamp(17px, 2.2vw, 28px);
+        border-left: 2px solid #d26947;
+        padding-left: 24px;
+        margin: 26px 0;
+        color: var(--gold);
+        line-height: 1.95;
+      }
+      #cinema {
+        max-width: 1000px;
+        margin: auto;
+      }
+      .time {
+        gap: 15px;
+        margin: 13px 0;
+      }
+      input {
+        accent-color: #f8cb91;
+        min-width: 0;
+        flex: 1;
+        cursor: pointer;
+      }
+      output {
+        font:
+          14px/1.4 Consolas,
+          monospace;
+        color: var(--gold);
+        min-width: 121px;
+      }
+      .tools {
+        gap: 21px;
+      }
+      .links a,
+      .proof a,
+      .row > a,
+      footer a {
+        border-bottom: 1px solid #876546;
+        color: var(--gold);
+      }
+      .links {
+        display: flex;
+        gap: 12px 22px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+        font-size: 15px;
+      }
+      .proof {
+        margin-top: 21px;
+        gap: 24px;
+        align-items: start;
+      }
+      .proof a {
+        border: 0;
+      }
+      .proof figcaption {
+        margin-top: 8px;
+      }
+      .proof figure {
+        margin: 0;
+      }
+      footer {
+        display: flex;
+        border-top: 1px solid var(--line);
+        padding: 24px 0 42px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .quiet {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #selected {
+        color: var(--gold);
+      }
+      dialog {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        background: #080f19ed;
+        padding: 0;
+        border: 0;
+        margin: auto;
+      }
+      dialog[open] {
+        display: grid;
+        align-content: center;
+      }
+      dialog img {
+        width: auto;
+        max-height: 82vh;
+        max-width: 100%;
+        object-fit: contain;
+        margin: auto;
+        image-rendering: pixelated;
+      }
+      dialog .row {
+        justify-content: center;
+        gap: 24px;
+      }
+      dialog::backdrop {
+        background: #080f19;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip: rect(0, 0, 0, 0);
+        overflow: hidden;
+      }
+      #status:empty {
+        display: none;
+      }
+      #everyday {
+        margin-top: 42px;
+      }
+      @media (min-width: 611px) {
+        #fish {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 850px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding: 32px 0;
+        }
+        .hero figure {
+          grid-row: 1;
+        }
+        .hero article {
+          padding: 9px 0 28px;
+        }
+        .hero article p {
+          font-size: 17px;
+          margin: 6px 0 15px;
+          line-height: 1.7;
+        }
+        .hero article p br {
+          display: none;
+        }
+        .hero .ed {
+          display: none;
+        }
+        .section {
+          padding: 32px 0 40px;
+        }
+        .tools,
+        .choices {
+          gap: 9px 17px;
+        }
+        .choices button,
+        .tools button {
+          font-size: 15px;
+        }
+        .towns,
+        .proof {
+          gap: 24px 15px;
+        }
+        nav {
+          font-size: 15px;
+        }
+        #cinema canvas {
+          width: 100vw;
+          margin-left: -4vw;
+        }
+        .row {
+          gap: 10px;
+        }
+        .time {
+          margin: 14px 0 8px;
+        }
+        header {
+          height: 65px;
+        }
+        figcaption span + span {
+          display: none;
+        }
+      }
+      @media (max-width: 610px) {
+        .towns,
+        .proof {
+          grid-template-columns: 1fr;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        .hero figure {
+          margin: 0 -4vw;
+        }
+        .hero figcaption {
+          padding: 0 4vw;
+        }
+        .hero {
+          padding-top: 0;
+        }
+        .hero h1 {
+          font-size: 40px;
+        }
+        .section h2 {
+          font-size: 29px;
+        }
+        nav {
+          gap: 14px;
+          font-size: 14px;
+        }
+        .time {
+          gap: 9px;
+        }
+        output {
+          font-size: 12px;
+          min-width: 107px;
+        }
+        .tools {
+          gap: 6px 14px;
+        }
+        #play {
+          padding: 8px 16px;
+        }
+        .row {
+          margin: 11px 0 15px;
+        }
+        h3 {
+          font-size: 22px;
+        }
+        footer {
+          font-size: 12px;
+        }
+        .quiet {
+          font-size: 13px;
+        }
+        dialog .row {
+          gap: 12px;
+        }
+        dialog button {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="top">
+      <a class="brand" href="#top"><i class="seal" aria-hidden="true"></i>平安镇</a>
+      <nav>
+        <a href="#places">六案</a><a href="#film">试映</a><a href="#seasons">四季</a><a href="#work">原稿</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <article>
+          <div class="ed">平安镇　／　冬日画册</div>
+          <h1>回灯渡</h1>
+          <p>岸上点一盏灯，给夜里归家的人。<br />船头也亮起一盏，报个平安。</p>
+          <a href="#film" class="primary" id="watch">▶　看《雪夜归狮》</a>
+        </article>
+        <figure>
+          <a class="image" href="views/cover.png"
+            ><img
+              src="views/cover.png"
+              width="800"
+              height="450"
+              alt="雪后的回灯渡，女孩扯着娘的衣角指向石桥边的小狮子，橘猫趴在两人和狮子中间。"
+          /></a>
+          <figcaption>
+            <span>候选 F　·　平安桥南岸，薄雪初停</span><span>十二秒试映　／　美术提案</span>
+          </figcaption>
+        </figure>
+      </div>
+      <section class="section" id="places">
+        <div class="ed">壹　／　城镇色稿</div>
+        <div class="row">
+          <h2>平安镇，长什么样？</h2>
+          <div class="choices" id="views" aria-label="选择对照机位">
+            <button data-view="night" aria-pressed="true">春节夜景</button
+            ><button data-view="aerial">俯看水路</button><button data-view="town">白昼与黄昏</button
+            ><button data-view="street">走进街巷</button>
+          </div>
+        </div>
+        <div id="towns" class="towns"></div>
+        <div class="links">
+          <a href="views/nights.jpg">六案夜景长图</a><a href="views/aerials.jpg">俯瞰长图</a
+          ><a href="views/streets.jpg">街巷长图</a>
+        </div>
+      </section>
+      <section id="film" class="section">
+        <div id="cinema">
+          <div class="ed">贰　／　十二秒试映</div>
+          <div class="row">
+            <h2>雪夜归狮</h2>
+            <div class="choices" id="modes" aria-label="切换技术路线">
+              <button data-view="A">A　平面</button><button data-view="B">B　分层</button
+              ><button data-view="C" aria-pressed="true">C　三维辅助</button>
+            </div>
+          </div>
+          <canvas
+            id="screen"
+            width="800"
+            height="450"
+            aria-label="醒狮过桥，扑空绣球，转身看向门里来接它的人。"
+            >浏览器需要支持 2D 画布。</canvas
+          >
+          <div class="time">
+            <label for="clock" class="sr">试映时间轴</label
+            ><input id="clock" type="range" min="0" max="359" step="1" value="0" /><output
+              for="clock"
+              id="stamp"
+              >00.00 s　F000</output
+            >
+          </div>
+          <div class="tools">
+            <button class="primary" id="play" disabled>播放</button><button id="again">重播</button
+            ><button id="mute" aria-pressed="false">静音</button
+            ><button id="speed" aria-pressed="false">半速</button><button id="previous">上一帧</button
+            ><button id="next">下一帧</button>
+          </div>
+          <p role="status" id="status">正在准备灯火…</p>
+          <p class="quiet" id="modeNote">
+            同一个时钟切换三种画法。看木门打开时，暖光怎样一步步落到狮子脸上。
+          </p>
+          <audio id="music" src="sound/home.mp3" preload="auto"></audio>
+          <div class="links">
+            <a href="views/frames.png">十八格分镜</a><a href="views/action.png">落掌与表情</a
+            ><a href="views/before.png">上一版与新片</a><a href="views/routes.png">三路线对照</a
+            ><a href="views/density.png">像素密度</a><a href="sound/home.mp3">听配乐《隔河应一声》</a>
+          </div>
+        </div>
+      </section>
+      <section id="seasons" class="section">
+        <div class="ed">叁　／　同一座桥</div>
+        <div class="row">
+          <h2>有一天，不逢节也来</h2>
+          <div class="choices" id="weather" aria-label="选择时令">
+            <button data-view="0">春雨</button><button data-view="1">夏荷</button
+            ><button data-view="2">秋渡</button><button data-view="3">冬雪</button
+            ><button data-view="4">晨</button><button data-view="5">午</button
+            ><button data-view="6">昏</button><button data-view="7">夜</button>
+          </div>
+        </div>
+        <a class="image" id="seasonLink" href="views/spring-mist.png"
+          ><img id="season" width="800" height="450" src="views/spring-mist.png" alt="春雨中的西桥头"
+        /></a>
+        <p id="selected" aria-live="polite"></p>
+        <blockquote>“外婆，楼上明明只有一盏灯。”<br />“你再等一等。等那条船过去。”</blockquote>
+        <p>
+          三百年前，山路走到水边就断了。雾重的夜里，渡头人家把饭桌上的灯挪到窗台，等晚船靠岸。后来两岸合建灯楼，在四角木楼的正中悬起一盏菱灯。桨痕散尽，河面也亮出一盏。小孩管这叫“灯也到家了”。
+        </p>
+        <div class="links">
+          <a href="views/seasons.jpg">四季并看</a><a href="views/hours.jpg">冬日四时</a
+          ><a href="views/F-night.png">回灯渡夜景原图</a>
+        </div>
+        <div class="row" id="everyday">
+          <h3>西桥头，今天不过节</h3>
+          <a href="views/fish.jpg">看三格长图</a>
+        </div>
+        <p>早起路过竹铺，檐下挂着一条缺尾巴的鱼。你猜，到傍晚谁会来？</p>
+        <div class="proof" id="fish"></div>
+      </section>
+      <section id="work" class="section">
+        <div class="ed">肆　／　幕后手记</div>
+        <div class="row">
+          <h2>从桥心到家门</h2>
+          <a href="../醒狮拜年小程序/本地演出预览.html#eve">看原版除夕演出</a>
+        </div>
+        <p>街从东向西，河从北往南。船从桥前经过，小狮子会在哪一扇门前停下来？</p>
+        <div class="proof" id="studies"></div>
+        <div class="links">
+          <a href="space/ferry.blend">回灯渡三维源稿</a><a href="rig/blocking.blend">动作支点源稿</a
+          ><a href="people/tug-review.gif">牵衣角原速与半速</a><a href="people/tug-grip.png">握点局部</a>
+        </div>
+      </section>
+    </main>
+    <footer><span>平安镇　·　冬日试作　／　美术方向待审</span><a href="#top">回到渡口 ↑</a></footer>
+    <dialog id="zoom" aria-label="原图对看">
+      <img id="full" alt="" />
+      <div class="row">
+        <button id="back">上一张</button><span id="info"></span><button id="forward">下一张</button
+        ><button id="close">关闭</button>
+      </div>
+    </dialog>
+    <script>
+      var module = { exports: {} }
+    </script>
+    <script src="actor/motion.js"></script>
+    <script>
+      const motion = module.exports
+    </script>
+    <script src="people/tug.js"></script>
+    <script>
+      const tug = module.exports
+    </script>
+    <script src="film/show.js"></script>
+    <script src="gallery.js"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "description": "平安镇独立试映 · 不覆盖春节礼物工程",
+  "projectname": "雪夜归狮试映",
+  "appid": "",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "libVersion": "3.8.0",
+  "setting": {"es6": true, "postcss": true, "minified": false}
+}
