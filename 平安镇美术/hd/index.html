@@ -285,19 +285,22 @@
       .player video {
         max-height: 78svh;
       }
-      #listen video {
+      #listen video,
+      #answer video {
         cursor: pointer;
         aspect-ratio: 16 / 9;
       }
       #feature {
         margin-bottom: 54px;
       }
-      #feature video {
+      #feature video,
+      #answer video {
         max-height: 68svh;
         object-fit: contain;
         margin: auto;
       }
-      #feature video.tall {
+      #feature video.tall,
+      #answer video.tall {
         width: min(100%, 38.25svh);
         aspect-ratio: 9/16;
       }
@@ -358,6 +361,18 @@
         .spread {
           grid-template-columns: 1fr;
           gap: 6px;
+        }
+        #answer .copy {
+          display: contents;
+        }
+        #answer h2 {
+          margin: 0;
+        }
+        #answer > .screen {
+          grid-row: 3;
+        }
+        #answer video.tall {
+          width: min(100%, 38.25svh, max(155px, (100svh - 222px) * 9 / 16));
         }
         .camera {
           grid-template-columns: repeat(3, 1fr);
@@ -563,7 +578,7 @@
               ><a class="em" href="reel/revision.jpg">返修前后</a
               ><a class="em" href="reel/detail.png">编码前后</a
               ><a class="em" href="threshold/contact.jpg">门缝光</a
-              ><a class="em" href="reel/mobile.webp">手机视口</a>
+              ><a class="em" href="#answer">西院新镜头 ↓</a><a class="em" href="reel/mobile.webp">手机视口</a>
             </nav>
           </div>
           <p>
@@ -613,6 +628,47 @@
                 value="261"
                 aria-label="桥头试镜骨架帧号"
               /><output>F261</output>
+            </div>
+          </div>
+        </div>
+        <div class="spread" id="answer">
+          <div class="copy">
+            <small>西院试镜　 /　 1.8 秒　·　无声</small>
+            <h2>灯下那一步</h2>
+            <p>门开了，外婆低头一笑，抬手招呼小狮子。它向前迈了一步，爪子落地，肩膀又沉了一点。</p>
+            <p>停在 F320，从「望门」切到「迎光」，看同一刻的门缝和狮脸。这段还没剪进上方的原声试剪。</p>
+            <nav>
+              <a class="em" href="threshold/reply.jpg">横竖关键帧</a>
+              <a href="threshold/light.jpg">同姿势看灯光</a><a href="threshold/margins.jpg">尾尖补拍</a>
+              <a class="em" href="grandmother/answer.mp4">招手近景 ↗</a
+              ><a href="grandmother/answer.jpg">表情与手势</a
+              ><a href="threshold/revision.jpg">门内与须边返修</a>
+              <a href="threshold/phone.webp">手机视口</a>
+            </nav>
+          </div>
+          <div class="screen">
+            <div class="switch" role="group" aria-label="西院镜头和画幅">
+              <button data-cut="home" aria-pressed="true">望门</button
+              ><button data-cut="light" aria-pressed="false">迎光</button> <button data-aspect="">横屏</button
+              ><button data-aspect="-v">竖屏</button> <button hidden>播放</button
+              ><a class="em" href="threshold/home.mp4">单播 ↗</a>
+            </div>
+            <div class="player">
+              <video
+                playsinline
+                muted
+                controls
+                loop
+                preload="metadata"
+                aria-label="门开后醒狮走向外婆，试镜无声循环"
+              ></video>
+            </div>
+            <p role="status" hidden>试镜未能加载。再点一次镜头重试，或打开「横竖关键帧」。</p>
+            <div class="controls">
+              <button>上帧</button><button>下帧</button><button aria-pressed="false">半速</button>
+              <input type="range" min="306" max="359" value="306" aria-label="西院试镜骨架帧号" /><output
+                >F306</output
+              >
             </div>
           </div>
         </div>
@@ -720,7 +776,13 @@
           </figure>
         </div>
         <div class="side">
-          <a class="em" href="turn/board.png">女孩六向设定</a><a href="turn/phone.png">六向手机排样</a>
+          <a class="em" href="turn/board.png">女孩六向设定</a><a href="turn/phone.png">女孩手机排样</a>
+          <a class="em" href="mother/board.png">母亲六向设定</a><a href="mother/phone.png">母亲手机排样</a
+          ><a href="mother/revision.png">斜背鞋位</a>
+          <a class="em" href="grandmother/board.png">外婆六向设定</a
+          ><a href="grandmother/phone.png">外婆手机排样</a>
+        </div>
+        <div class="side">
           <a href="shops/left.png">揭笼的包子铺</a><a href="shops/right.png">花灯铺与楼上街坊</a
           ><a href="family/pair.png">牵手母稿</a><a href="family/granny.png">门边的外婆</a>
         </div>
@@ -903,51 +965,74 @@
         return go
       }
       transport(one('#study'))
-      const cue = transport(one('#listen')),
-        take = one('#listen video'),
-        watch = one('#watch'),
-        tick = one('#listen input'),
-        missing = one('#listen [role=status]'),
-        takes = document.querySelectorAll('[data-take]')
-      // Native controls cover the ball and grounded paws in a paused phone-size frame.
-      take.controls = watch.hidden = false
-      take.onplaying = () => {
-        watch.textContent = '暂停'
-      }
-      take.onpause = () => {
-        watch.textContent = '播放'
-      }
-      take.onclick = watch.onclick = async () => {
-        if (!take.paused) return take.pause()
-        try {
-          await take.play()
-        } catch (error) {
-          if (error.name !== 'AbortError') missing.hidden = false
+      // Keep the controls outside paused frames: the paws and the ball sit near the lower edge.
+      function trial(root) {
+        const cue = transport(root),
+          take = root.querySelector('video'),
+          watch = root.querySelector('.switch button[hidden]'),
+          tick = root.querySelector('input'),
+          missing = root.querySelector('[role=status]'),
+          end = Number(tick.max) + 1
+        take.controls = watch.hidden = false
+        take.onplaying = () => {
+          watch.textContent = '暂停'
         }
-      }
-      take.onerror = () => {
-        missing.hidden = false
-      }
-      takes.forEach((button) => {
-        button.onclick = () => {
-          const src = `reel/listen${button.dataset.take}.mp4`
-          const step = button.dataset.take === '60' ? 0.5 : 1
+        take.onpause = () => {
+          watch.textContent = '播放'
+        }
+        take.onclick = watch.onclick = async () => {
+          if (!take.paused) return take.pause()
+          try {
+            await take.play()
+          } catch (error) {
+            if (error.name !== 'AbortError') missing.hidden = false
+          }
+        }
+        take.onerror = () => {
+          missing.hidden = false
+        }
+        return (src, step = 1) => {
           if (take.getAttribute('src') === src && !take.error) return
-          const frame = take.paused ? Number(tick.value) : 261 + take.currentTime * 30
+          const frame = take.paused ? Number(tick.value) : Number(tick.min) + take.currentTime * 30
           const speed = take.playbackRate
           take.pause()
           missing.hidden = true
-          tick.max = 306 - step
+          tick.max = end - step
           tick.step = step
           tick.value = Math.floor(frame / step) * step
-          takes.forEach((x) => x.setAttribute('aria-pressed', x === button))
           take.onloadedmetadata = () => {
             take.playbackRate = speed
             cue(Number(tick.value))
           }
-          take.src = one('#separate').href = src
+          take.src = root.querySelector('.switch a').href = src
+        }
+      }
+      const listen = trial(one('#listen')),
+        takes = document.querySelectorAll('[data-take]')
+      takes.forEach((button) => {
+        button.onclick = () => {
+          takes.forEach((x) => x.setAttribute('aria-pressed', x === button))
+          listen(`reel/listen${button.dataset.take}.mp4`, button.dataset.take === '60' ? 0.5 : 1)
         }
       })
+      const answer = trial(one('#answer'))
+      const choices = { cut: 'home', aspect: matchMedia('(max-width:600px)').matches ? '-v' : '' }
+      function showAnswer() {
+        one('#answer video').classList.toggle('tall', choices.aspect === '-v')
+        answer(`threshold/${choices.cut}${choices.aspect}.mp4`)
+      }
+      for (const key of ['cut', 'aspect']) {
+        const group = document.querySelectorAll(`#answer [data-${key}]`)
+        group.forEach((button) => {
+          button.setAttribute('aria-pressed', button.dataset[key] === choices[key])
+          button.onclick = () => {
+            choices[key] = button.dataset[key]
+            group.forEach((b) => b.setAttribute('aria-pressed', b === button))
+            showAnswer()
+          }
+        })
+      }
+      showAnswer()
       const go = transport(one('#feature')),
         reel = one('#feature video'),
         quiet = one('#quiet')

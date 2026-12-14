@@ -1,5 +1,34 @@
 # 西院留灯 · 门闩与开门光
 
+## 西院试镜 · 灯下那一步
+
+[画册同帧切换](../index.html#answer) · 望门 [横](home.mp4) / [竖](home-v.mp4) · 迎光 [横](light.mp4) / [竖](light-v.mp4) · [横竖关键帧](reply.jpg) · [手机视口](phone.webp) · [外婆近景](../grandmother/answer.mp4)
+
+这一组从 `ac819c2` 的桥西回望接出，用**骨架编号** 306–359，30 fps、54 格、1.8 秒，四条均无声。若按原剪的时钟换算是全片 F402–455，尚未替换原声片。「望门」从狮背看院门，F331 外婆招手，F332 切到狮脸；「迎光」全程从院口反拍，前 26 格可检查门扇遮光。F332 起两版共用同批底片，不是又演一次。
+
+- [home.py](home.py) 只读 `quarter/quarter.blend` 和 `beast/beast.blend`，承接 `reel/west.py` 的铺路石和角色落点。开回西庭物件，隐藏妨碍镜头的灯脚。镇坐标以米计，院内人物脚下 z=2.10、x=−17.82，初姿可见高 1.605。她是[逐帧平面原画](../grandmother/README.md)，不是立体推门人。`eyes.json` 记录两眼轴中点；F316 起将视标逐格移到该点，F331 后保持。前掌从 F318 后抬起，F346 落，F348 压肩，再回弹。
+- 与下节独立门镜共用 `gate.pose`，门的局部帧为 `min(29, 骨架帧−306)`。这里重新布光，穿门灯固定在 `(−18.36, 0.315, 3.78)`，朝 `(−12.8, 0.15, 2.19)`，1500 W、半径 0.115 m。Cycles CUDA 7 采样，CPU 降噪。F320 另锁姿势、相机、曝光，补闭门、全开两幅，和本来门帧 014 并排成[灯光对照](light.jpg)。这是未经朱墨勾线的 RGB 像素均值，不是照度或真实瞳面反射。
+- 四机位置、焦距见 `CAMS`。竖镜重排镜头偏移，背镜固定，反拍在 F316 前收定；不是裁横片。`--plates` 只出 Workbench 分色，反拍不勾被柱挡住的球。逐张断言边距、须边探针，再经 `reel/carmine.py` 作朱墨处理。编码到临时文件，查尺寸、帧数、帧序、时长、相邻格和回读误差后替换。
+
+### 从源重建
+
+按[上层环境](../README.md#原画与表演)准备 `$h`、`$tmp`、`$bl` 和 FFmpeg；`$bl` 要能用 CUDA 和 Workbench，`python` 指普通 Python。另开空目录，关闭占用目标视频的程序。静态 `stand.png` 已随库，不必重画。
+
+```powershell
+$root = Join-Path $tmp 'welcome'
+node "$h/grandmother/answer.cjs" "$root/resident"
+node "$h/grandmother/answer.cjs" --sheet "$root/resident"
+& $bl -X utf8 "$h/threshold/stance.py" $root
+& $bl -X utf8 "$h/threshold/home.py" $root           # 160 张场景 + 4 张光照对照
+& $bl -X utf8 "$h/threshold/home.py" $root --plates  # 160 张分色
+python -X utf8 "$h/threshold/sequence.py" $root
+node "$h/check.cjs"
+```
+
+仅抽拍时给 `home.py` 追加 `--shots yard-v answer-v --frames 320 331`，不要拿抽拍目录直接编码。`sequence.py` 从四条实际 MP4 重建 `reply.jpg`。仅当根目录另有 `first/` 或 `previous/` 的历史底片才重建[尾尖补拍](margins.jpg)或[外婆与须边](revision.jpg)，重建当前试镜不需要历史帧。`phone.webp` 是本地 Chrome 390×844 的三次暂停截图横排（望门 331、迎光 320、望门 346），不是微信实测。
+
+## 18 秒原声试剪 · 独立门镜（上一版）
+
 [横竖六时刻对看](contact.jpg) · [背景和原机位](../quarter/12-yard.png) · [摄影与表演](gate.py) · [读回与联系表](check.py)
 
 合片在 **30 fps 全片 F402–431** 从 `PINGAN_FRAMES` 指向的帧根目录（本机默认 `$env:TEMP/pingan21/v22`）取 `gate/000.png` 至 `029.png`（横 1920×1080），或同级 `gate-v/`（竖 1080×1920）。原生 RGB 整帧，无透明层、无声，不作伸裁或二次补光。F432 / 14.400 s 切外婆独立二维镜；门口无人，门闩在室内，外景靠响声交代。

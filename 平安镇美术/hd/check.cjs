@@ -126,6 +126,26 @@ async function check(browser, width) {
   await jump(359)
   await page.click('#next')
   assert.equal(await page.inputValue('#study .controls input'), '359')
+  const playThrough = async (v) => {
+    v.loop = false
+    for (const rate of [1, 0.5]) {
+      v.playbackRate = rate
+      const events = new AbortController()
+      const { signal } = events
+      let timer
+      try {
+        const done = new Promise((resolve, reject) => {
+          v.addEventListener('ended', resolve, { signal })
+          v.addEventListener('error', () => reject(Error(v.error.message)), { signal })
+          timer = setTimeout(() => reject(Error('preview did not end')), 9000)
+        })
+        await Promise.all([v.play(), done])
+      } finally {
+        events.abort()
+        clearTimeout(timer)
+      }
+    }
+  }
   const take = page.locator('#listen video')
   const checkFrame = async (fps, frame) => {
     await page.waitForFunction(
@@ -179,30 +199,96 @@ async function check(browser, width) {
   for (const fps of ['Ink', 30, 60]) {
     await page.click(`[data-take="${fps}"]`)
     await checkFrame(fps, 261)
-    await take.evaluate(async (v) => {
-      v.loop = false
-      for (const rate of [1, 0.5]) {
-        v.playbackRate = rate
-        const done = new Promise((resolve, reject) => {
-          v.onended = resolve
-          v.onerror = reject
-          setTimeout(() => reject(Error('bridge preview did not end')), 9000)
-        })
-        await v.play()
-        await done
-      }
-    })
+    await take.evaluate(playThrough)
     await page.locator('#listen input').evaluate((el) => {
       el.value = '261'
       el.dispatchEvent(new Event('input'))
     })
     await checkFrame(fps, 261)
   }
+  const trial = page.locator('#answer video')
+  const checkTrial = async (key, suffix, frame) => {
+    const file = `threshold/${key}${suffix}.mp4`
+    await page.waitForFunction(
+      ([file, frame]) => {
+        const v = document.querySelector('#answer video')
+        return (
+          v.src.endsWith(file) &&
+          !v.seeking &&
+          v.readyState >= 2 &&
+          Math.abs(v.currentTime - (frame - 306) / 30) < 0.008
+        )
+      },
+      [file, frame],
+    )
+    assert.equal(await page.textContent('#answer output'), `F${frame}`)
+    assert.equal(await page.getAttribute('#answer .switch a', 'href'), file)
+    assert.equal(await page.getAttribute(`[data-cut="${key}"]`, 'aria-pressed'), 'true')
+    assert.equal(await page.getAttribute(`[data-aspect="${suffix}"]`, 'aria-pressed'), 'true')
+    assert.deepEqual(
+      await trial.evaluate((v) => [v.videoWidth, v.videoHeight, v.duration, v.controls]),
+      suffix ? [1080, 1920, 1.8, false] : [1920, 1080, 1.8, false],
+    )
+    await fits()
+  }
+  const seek = async (f) =>
+    page.locator('#answer input').evaluate((el, n) => {
+      el.value = n
+      el.dispatchEvent(new Event('input'))
+    }, f)
+  const portrait = width < 600 ? '-v' : ''
+  await checkTrial('home', portrait, 306)
+  const height = width === 320 ? 568 : 844
+  await page.setViewportSize({ width, height })
+  await page.locator('#answer').evaluate((el) => el.scrollIntoView())
+  const controls = await page.locator('#answer .controls').boundingBox()
+  const image = await trial.boundingBox()
+  assert(image.y >= 0 && image.y + image.height <= controls.y && controls.y + controls.height <= height)
+  await seek(320)
+  await page.locator('#answer .controls button').nth(2).click()
+  await page.click('[data-cut="light"]')
+  await checkTrial('light', portrait, 320)
+  assert.equal(await trial.evaluate((v) => v.playbackRate), 0.5)
+  await trial.evaluate((v) => {
+    v.src = 'threshold/missing.mp4'
+  })
+  await page.waitForSelector('#answer [role=status]')
+  await page.click('[data-cut="light"]')
+  await checkTrial('light', portrait, 320)
+  assert(await page.locator('#answer [role=status]').isHidden())
+  await seek(359)
+  await page.locator('#answer .controls button').nth(1).click()
+  for (const suffix of [portrait ? '' : '-v', portrait]) {
+    await page.click(`[data-aspect="${suffix}"]`)
+    for (const cut of ['light', 'home']) {
+      await page.click(`[data-cut="${cut}"]`)
+      await checkTrial(cut, suffix, 359)
+      await seek(306)
+      await checkTrial(cut, suffix, 306)
+      await trial.evaluate(playThrough)
+      await seek(359)
+      await checkTrial(cut, suffix, 359)
+    }
+  }
+  if (width === 390) {
+    await page.click('#answer a[href="grandmother/answer.mp4"]')
+    await page.waitForURL('**/grandmother/answer.mp4')
+    const closeup = page.locator('video')
+    await closeup.evaluate((v) => {
+      v.muted = true
+      v.currentTime = 0
+    })
+    await closeup.evaluate(playThrough)
+    assert.deepEqual(
+      await closeup.evaluate((v) => [v.videoWidth, v.videoHeight, Math.round(v.duration * 30)]),
+      [1080, 1920, 26],
+    )
+  }
   assert.deepEqual(errors, [])
   await page.close()
   console.log(
     width,
-    'px：构图、原图、离线链接、机位、试剪换幅/静音/缺片重试、半速/步进与朱墨、三维 30/60 双速实播通过',
+    'px：构图、原图、离线链接、机位、试剪换幅/静音/缺片重试、半速/步进与朱墨、三维 30/60、西院横竖四片双速实播通过',
   )
 }
 // Run one player at a time. Screenshots or competing playback skew browser presentation counters.

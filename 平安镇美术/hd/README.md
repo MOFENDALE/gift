@@ -16,6 +16,8 @@ node "$h/family/sheet.cjs"
 node "$h/family/faces.cjs"
 node "$h/family/hands.cjs"
 node "$h/turn/turn.cjs"         # 女孩六向和 390 宽排样
+node "$h/mother/mother.cjs"     # 母亲六向和手机排样
+node "$h/grandmother/draw.cjs"  # 外婆六向及门内立姿
 node "$h/shishi/paint.cjs"
 node "$h/shops/shops.cjs"
 python "$h/lanterns.py" "$h/art"  # 末尾可另给 A B C V，V 同时导出两种手机画幅
@@ -81,6 +83,10 @@ node "$h/wechat/check.cjs" --native     # 依赖 WECHAT_DEVTOOLS_CLI；重建试
 `cut.py` 在输出目录后追加帧号（如 `334 339`）只出该画幅子目录中的 PNG，帧号从 0 算。正常构建由原生 RGB 帧流生成 BT.709 / H.264 母版，三维镜 F240–431 轻降噪，母版转随库试剪及静音半速，各次成功后再替换目标。若系统占用阻止替换，关播放器，重跑对应画幅并校验，不能仅看时长。
 
 `proof.py` 带 `$d` 时读当地 `平安镇·雪夜归狮.mp4`、两幅 `平安镇·雪夜归狮V2·横/竖.mp4` 及对应 `·半速静音.mp4`。重建 [跨版对照](reel/match.jpg)，核六片画序及 AAC 声点。再带 `$tmp` 时从合成原像素重建 [压缩对照](reel/detail.png)；如另存有 `$tmp/firstcut/{landscape,portrait}.mp4` 才重出 [两剪对照](reel/revision.jpg)。历史初剪只留本机，不是重建当前版的输入。
+
+## 西院试镜 · 灯下那一步
+
+[横竖切镜](index.html#answer) · [四条片和重建步骤](threshold/README.md) · [三代人物](index.html#people) · [母亲](mother/README.md) · [外婆与招手近景](grandmother/README.md)。承接下节的桥头回望，直接从两份模型与人物源稿重建；不需要旧片中间帧。望门版 F331 后切反打，迎光版全程反打。两版从骨架 306 起，不是全片时间码，也没写回 18 秒试剪。
 
 ## 桥西回望 · 可逆的候选镜头
 
