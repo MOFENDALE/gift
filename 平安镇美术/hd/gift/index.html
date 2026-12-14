@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1831" />
+    <title>万家灯火 · 平安镇的新春年礼</title>
+    <link rel="stylesheet" href="gift.css" />
+    <script defer src="print-art.js"></script>
+    <script defer src="gift.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="lamp" viewBox="0 0 24 30">
+        <path d="M12 0v4M8 4h8l6 9-6 9H8l-6-9zM12 4l6 9-6 9-6-9zM9 25h6m-3-3v8" />
+        <path fill="currentColor" d="M12 10l2 3-2 3-2-3z" />
+      </symbol>
+      <symbol id="pen" viewBox="0 0 24 24">
+        <path d="M14 5l5 5m-16 11 1-6L17 2l5 5-13 13-6 1Zm11 0h7" />
+      </symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8" /></symbol>
+      <symbol id="letter" viewBox="0 0 24 24">
+        <path d="M2 9v12h20V9L12 2ZM2 9l10 7 10-7M2 21l7-7m13 7-7-7" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l15-9z" /></symbol>
+      <symbol id="knot" viewBox="0 0 24 24">
+        <path d="M12 10C-4 14 2-5 12 10c10-15 16 4 0 0ZM12 10l-4 12-2-4H2l10-8 10 8h-4l-2 4z" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5" /></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
+    </svg>
+    <main>
+      <section id="gift" aria-label="新春年礼">
+        <header>
+          <div class="brand" id="brand">
+            <svg aria-hidden="true"><use href="#lamp" /></svg>平安镇<span>新春年礼</span>
+          </div>
+          <button id="backCover" hidden>
+            <svg aria-hidden="true"><use href="#back" /></svg>分享卡
+          </button>
+          <button id="edit">
+            <svg aria-hidden="true"><use href="#pen" /></svg>改称呼与祝福
+          </button>
+        </header>
+        <article>
+          <div class="art">
+            <img id="card" src="../art/card.png" alt="灯楼下，一对母女在石桥边遇见了红金醒狮" />
+            <button class="touch" id="openArt" aria-labelledby="open"></button>
+            <div id="stage" hidden>
+              <div class="snow"></div>
+              <div class="lion">
+                <img src="../shishi/512.png" alt="红金醒狮仰头等你" />
+                <svg id="ribbon" hidden viewBox="0 0 60 138" role="img" aria-label="狮身上的平安回结">
+                  <g stroke="#5d2132" stroke-width="2" stroke-linejoin="round">
+                    <path fill="#147578" d="m29 17 30 91-15-6-4 17-18-90z" />
+                    <path fill="#b41529" d="m20 16 23 1-5 118-14-16-17 12z" />
+                    <path stroke="#ffcb62" fill="none" d="M23 23 12 122l12-8 11 12 5-101" />
+                    <path fill="#f23729" d="M30 19C3-14-10 17 15 25l15-6C62 41 70-12 39 7z" />
+                    <path fill="#ffc752" d="m30 8 10 11-10 12-10-12z" />
+                  </g>
+                  <text
+                    transform="rotate(5 30 43)"
+                    x="30"
+                    y="62"
+                    text-anchor="middle"
+                    fill="#fff0ac"
+                    font-size="22"
+                    font-weight="bold"
+                  >
+                    平
+                    <tspan x="30" dy="26">安</tspan>
+                  </text>
+                </svg>
+                <button class="touch" id="tieArt" aria-labelledby="reply"></button>
+              </div>
+            </div>
+            <span class="bookmark">万家灯火</span>
+          </div>
+          <div class="paper">
+            <h1 tabindex="-1"><bdi data-field="to"></bdi>，<span>新年好</span></h1>
+            <div id="intro"><bdi data-field="from"></bdi> 托醒狮捎来一封新春贺信</div>
+            <div id="message" hidden>
+              <p data-field="wish"></p>
+              <div class="signature"><bdi data-field="from"></bdi> 敬贺</div>
+            </div>
+            <span class="seal" aria-hidden="true">平安<br />如意</span>
+          </div>
+        </article>
+        <button id="open" class="primary">
+          <svg aria-hidden="true"><use href="#letter" /></svg>拆开年礼
+        </button>
+        <footer id="concept">微信分享卡概念 · 仅本地预览</footer>
+        <div id="actions" hidden>
+          <div id="sent" role="status" hidden></div>
+          <button id="watch" class="primary">
+            <svg aria-hidden="true"><use href="#play" /></svg><span>看醒狮拜年</span>
+          </button>
+          <div class="tools">
+            <button id="reply">
+              <svg aria-hidden="true"><use href="#knot" /></svg><span>免费挂彩带</span>
+            </button>
+            <button id="save">
+              <svg aria-hidden="true"><use href="#down" /></svg>保存纪念
+            </button>
+          </div>
+          <div id="notice" role="status"></div>
+        </div>
+      </section>
+      <section id="theatre" aria-label="万家灯火演出" hidden>
+        <header>
+          <h2 tabindex="-1">万家灯火</h2>
+          <button id="skip">跳过演出</button>
+        </header>
+        <video
+          controls
+          playsinline
+          preload="none"
+          poster="../art/vertical.png"
+          src="../reel/portrait.mp4"
+          aria-label="平安镇 · 万家灯火"
+        ></video>
+        <div id="boards" hidden>
+          <div class="still"><img alt="" /><span id="number"></span></div>
+          <p id="caption" aria-live="polite"></p>
+          <div class="next-row">
+            <button id="prev">上一幅</button><button class="primary" id="next">下一幅</button>
+          </div>
+          <footer>影片暂不可用，现展示静态原画。</footer>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="formTitle">
+      <form>
+        <header>
+          <h2 id="formTitle"></h2>
+          <button type="button" id="cancel" aria-label="取消修改">
+            <svg aria-hidden="true"><use href="#cross" /></svg>
+          </button>
+        </header>
+        <fieldset id="writing">
+          <label>亲友称呼<input name="to" maxlength="12" required autocomplete="off" /></label>
+          <label>我的署名<input name="from" maxlength="12" required autocomplete="off" /></label>
+          <label
+            >个性祝福 <small>最多 40 字</small
+            ><textarea name="wish" maxlength="40" rows="3" required></textarea>
+          </label>
+        </fieldset>
+        <fieldset id="tying">
+          <label
+            >回礼署名<input name="by" maxlength="12" placeholder="留空显示“一位亲友”" autocomplete="off"
+          /></label>
+          <label
+            >写句回祝 <small>最多 24 字</small
+            ><textarea name="reply" maxlength="24" rows="2" placeholder="新春快乐！"></textarea>
+          </label>
+        </fieldset>
+        <p id="hint"></p>
+        <button id="confirm" class="primary"></button>
+        <button id="untie" type="button">取下彩带</button>
+      </form>
+    </dialog>
+  </body>
+</html>

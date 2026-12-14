@@ -34,6 +34,8 @@ async function check(browser, width) {
     for (const b of await page.locator('#' + id + ' button').all()) {
       await b.click()
       assert.equal(await b.getAttribute('aria-pressed'), 'true')
+      // A lazy image below the fold may never resolve decode() until it is actually scrolled into view.
+      if (id === 'views') await page.locator('#towns img').last().scrollIntoViewIfNeeded()
       const ok = await page.evaluate(async (id) => {
         const imgs = [...document.querySelectorAll(id === 'views' ? '#towns img' : '#season')]
         await Promise.all(imgs.map((i) => i.decode()))
