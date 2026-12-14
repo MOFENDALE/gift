@@ -63,7 +63,7 @@ def stair(p, points):
                     light(p, l, b - 40, 68, "#ff761e", 0.67)
 
 
-def highland(shot):
+def highland(shot, moving):
     flares = {
         "A": [
             (2920, 372, 199, (255, 138, 83)),
@@ -82,7 +82,7 @@ def highland(shot):
         ],
         "V": [(1510, 243, 201, (255, 142, 65)), (2245, 165, 93, (255, 132, 104))],
     }
-    p = sky(flares[shot])
+    p = sky([] if moving else flares[shot])
     d = ImageDraw.Draw(p)
     rng.seed(17)
     temple(p, 693, 493, 0.96)
@@ -171,9 +171,9 @@ def wheel(p, x, y, r):
         line(d, [(x, y), (x + r * q, y + r)], "#26172b", r * 0.09)
 
 
-def make_scene(shot):
+def make_scene(shot, moving=False):
     (tx, ty, ts), (bx, by, bs), (ox, oy, os) = SHOTS[shot]
-    p = highland(shot)
+    p = highland(shot, moving)
     d = ImageDraw.Draw(p)
     rng.seed(221)
     waterline = by - int(368 * bs)
@@ -255,7 +255,8 @@ def make_scene(shot):
     alpha = np.clip(np.minimum(m, x1 - x0 - m) / 127, 0, 1) * np.clip((by + 490 - yy) / 224, 0, 1)
     p.paste(q.crop((0, by, q.width, H)), (x0, by), Image.fromarray((alpha * 255).astype("uint8")))
     # Lit foreground boat stays above its own wake.
-    boat(p, ox, oy, os)
+    if not moving:
+        boat(p, ox, oy, os)
     return p
 
 
@@ -270,13 +271,14 @@ def garland(p, pts, lamps):
         light(p, x, y + 1.63 * r, 3.9 * r, "#ff5720", 0.61)
 
 
-def vista(p):
+def vista(p, moving=False):
     d = ImageDraw.Draw(p)
     roof(d, 86, 2177, 700, 382, 0, -12, 0.72)
     roof(d, 3475, 2212, 783, 396, 0, 68, 0.77)
     plum(p, 3890, -18, 0.66, -1)
-    lantern_bells(p)
-    kitten(p, 267, 1796, 1.09)
+    if not moving:
+        lantern_bells(p)
+        kitten(p, 267, 1796, 1.09)
     return p
 
 

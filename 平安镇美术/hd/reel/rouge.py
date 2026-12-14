@@ -267,6 +267,28 @@ def snowcourt(scene, portrait):
                 ob.data.keyframe_insert("energy", frame=f)
 
 
+def catch_plane(scene, out):
+    # Export the patch beside the planted pad through the animated camera, in image pixels.
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+
+    scene.frame_set(238)
+    rig = next(o for o in scene.objects if o.type == "ARMATURE")
+    toe = rig.matrix_world @ rig.pose.bones["paw.F.L"].head
+    toe.z = 0
+    row = []
+    for f in range(144, 306):
+        scene.frame_set(f)
+        line = []
+        for dx, dy in ((0.113, 0.153), (0.213, 0.153), (0.113, 0.253)):
+            x, y, z = world_to_camera_view(scene, scene.camera, toe + Vector((dx, dy, 0)))
+            assert z > 0
+            line += [x * scene.render.resolution_x, (1 - y) * scene.render.resolution_y]
+        row.append(",".join(f"{n:.3f}" for n in line))
+    (out / "catch.csv").write_text("\n".join(row) + "\n", encoding="ascii")
+    print("F238 planted edge", row[94])
+
+
 def render(out, frames, device, portrait=False):
     assert bpy.app.background
     bpy.ops.wm.open_mainfile(filepath=str(BASE / "beast/beast.blend"), load_ui=False, use_scripts=False)
@@ -292,6 +314,7 @@ def render(out, frames, device, portrait=False):
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
     out.mkdir(exist_ok=True, parents=True)
+    catch_plane(scene, out)
     for f in frames:
         assert 90 <= f <= 359
         scene.frame_set(f)
@@ -301,5 +324,9 @@ def render(out, frames, device, portrait=False):
 
 if __name__ == "__main__":
     frames = [int(v) for v in sys.argv[3:] if v != "--portrait"]
-    assert sys.argv[2] in ("CPU", "CUDA")
-    render(Path(sys.argv[1]), frames or range(144, 306), sys.argv[2], "--portrait" in sys.argv[3:])
+    assert sys.argv[2] in ("CPU", "CUDA", "MARKS")
+    if sys.argv[2] == "MARKS":
+        frames = []
+    elif not frames:
+        frames = range(144, 306)
+    render(Path(sys.argv[1]), frames, sys.argv[2], "--portrait" in sys.argv[3:])

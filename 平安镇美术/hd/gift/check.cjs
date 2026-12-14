@@ -219,6 +219,38 @@ async function play(browser) {
   await page.tap('#watch')
   await page.waitForFunction(() => document.querySelector('video').currentTime > 0.25)
   assert(await page.isVisible('video'))
+  if (hasFilm) {
+    assert.deepEqual(
+      await page.$eval('video', (v) => [v.videoWidth, v.videoHeight, v.duration]),
+      [1080, 1920, 18],
+    )
+    if (capture) {
+      const tiles = []
+      for (const f of [102, 209, 334, 425, 463, 522]) {
+        await page.$eval(
+          'video',
+          (v, f) => {
+            v.pause()
+            v.currentTime = (f + 0.15) / 30
+          },
+          f,
+        )
+        await page.waitForFunction(() => {
+          const v = document.querySelector('video')
+          return !v.seeking && v.readyState >= 2
+        })
+        tiles.push({
+          input: await page.screenshot(),
+          left: 394 * (tiles.length % 3),
+          top: 848 * Math.floor(tiles.length / 3),
+        })
+      }
+      await sharp({ create: { width: 1178, height: 1692, channels: 3, background: '#030b13' } })
+        .composite(tiles)
+        .webp({ quality: 90 })
+        .toFile(path.join(__dirname, '../reel/mobile.webp'))
+    }
+  }
   await page.tap('#skip')
   assert(await page.$eval('video', (el) => el.paused))
   await page.tap('#watch')

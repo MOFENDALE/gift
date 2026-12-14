@@ -285,6 +285,25 @@
       .player video {
         max-height: 78svh;
       }
+      #feature {
+        margin-bottom: 54px;
+      }
+      #feature video {
+        max-height: 68svh;
+        object-fit: contain;
+        margin: auto;
+      }
+      #feature video.tall {
+        width: min(100%, 38.25svh);
+        aspect-ratio: 9/16;
+      }
+      #feature .row {
+        gap: 5px 32px;
+        margin-bottom: 12px;
+      }
+      #feature h2 {
+        margin: 0;
+      }
       .controls {
         gap: 12px 20px;
         margin: 10px 0;
@@ -503,9 +522,52 @@
         </div>
       </section>
       <section class="chapter" id="film">
-        <div class="spread">
+        <div id="feature">
+          <small>壹　/　原声试剪　 ·　18 秒</small>
+          <div class="row">
+            <h2>雪夜归狮</h2>
+            <div class="switch" role="group" aria-label="同帧切换镜头">
+              <button data-shot="landscape">16:9 横镜</button><button data-shot="portrait">9:16 竖镜</button>
+              <a class="em" id="full" href="reel/landscape.mp4">单独播放 ↗</a>
+            </div>
+          </div>
+          <div class="player">
+            <video
+              playsinline
+              controls
+              preload="metadata"
+              aria-label="雪夜归狮，有音乐和环境声，无对白"
+            ></video>
+          </div>
+          <p role="status" hidden>这段影片没有载入。可换个画幅，或打开下方的关键帧。</p>
+          <div class="controls">
+            <button>上帧</button><button>下帧</button><button aria-pressed="false">半速</button
+            ><button id="quiet" aria-pressed="false">静音</button>
+            <input type="range" min="0" max="539" value="0" aria-label="试剪帧号" /><output>F000</output>
+          </div>
+          <div class="row">
+            <nav aria-label="定位镜头">
+              <button data-at="0">万家灯火</button><button data-at="161">娘，快看</button
+              ><button data-at="334">落掌</button><button data-at="407">开门</button
+              ><button data-at="463">招手</button><button data-at="522">应声</button>
+            </nav>
+            <nav>
+              <a class="em" href="reel/story.jpg">横竖关键帧</a
+              ><a class="em" href="reel/contact.jpg">接重与落雪</a
+              ><a class="em" href="reel/match.jpg">两版对照</a
+              ><a class="em" href="reel/revision.jpg">返修前后</a
+              ><a class="em" href="reel/detail.png">编码前后</a
+              ><a class="em" href="threshold/contact.jpg">门缝光</a
+              ><a class="em" href="reel/mobile.webp">手机视口</a>
+            </nav>
+          </div>
+          <p>
+            可以先静音看一遍。三维段用来检验接重和转身，片尾二维特写用来看神情。眼睛、牙列和绒毛还没有统一。
+          </p>
+        </div>
+        <div class="spread" id="study">
           <div class="copy">
-            <small>壹　 /　 动作试映</small>
+            <small>动作拆解　 /　 灰模九秒</small>
             <h2>扑空以后</h2>
             <p>爪子晚了一点。球滚远了，小狮子先低头找，听到门口的动静才回头。</p>
             <p>这段九秒灰模用来看受力和转向。对照下方的着色稿，注意近掌先落，肩膀随后压下。</p>
@@ -547,7 +609,7 @@
           </figure>
         </div>
         <div class="row strip">
-          <p>《过桥，回家》　·　18 秒原创配乐与环境声，非灰模同步声轨</p>
+          <p>《过桥，回家》　·　18 秒原创配乐与环境声，对应上方横竖试剪</p>
           <audio controls preload="none" src="music/home.mp3" aria-label="听原声试混"></audio>
         </div>
       </section>
@@ -666,7 +728,8 @@
             <p>填上对方的称呼，拆一封年信，给小狮子系条彩带。可以把这一次相遇存成纪念图。</p>
             <p>这是本机演示，不会发送消息。刷新后恢复样例。</p>
             <nav>
-              <a class="em" href="gift/index.html">亲手拆开年礼 ↗</a><a href="gift/320.webp">320 宽实测</a>
+              <a class="em" href="gift/index.html">亲手拆开年礼 ↗</a><a href="gift/320.webp">320 宽实测</a
+              ><a href="wechat/README.md">微信分镜试映说明</a>
             </nav>
           </div>
           <figure>
@@ -753,30 +816,70 @@
         a.innerHTML = `<span>${n}</span>${s}`
         one('#cameras').append(a)
       })
-      const movie = one('video'),
-        cursor = one('.controls input'),
-        first = 90,
-        last = 359
-      function mark(f) {
-        cursor.value = f
-        one('.controls output').textContent = 'F' + String(f).padStart(3, '0')
+      function transport(root) {
+        const movie = root.querySelector('video'),
+          cursor = root.querySelector('.controls input')
+        const [back, next, rate] = root.querySelectorAll('.controls button')
+        const first = Number(cursor.min),
+          last = Number(cursor.max)
+        function mark(f) {
+          cursor.value = f
+          root.querySelector('output').textContent = 'F' + String(f).padStart(3, '0')
+        }
+        function go(f) {
+          movie.pause()
+          f = Math.max(first, Math.min(last, f))
+          mark(f)
+          if (movie.readyState) movie.currentTime = (f - first + 0.05) / 30
+        }
+        movie.ontimeupdate = () => {
+          if (movie.readyState && !movie.seeking)
+            mark(Math.min(last, first + Math.floor(movie.currentTime * 30 + 1e-4)))
+        }
+        back.onclick = () => go(Number(cursor.value) - 1)
+        next.onclick = () => go(Number(cursor.value) + 1)
+        cursor.oninput = () => go(Number(cursor.value))
+        rate.onclick = () => {
+          movie.playbackRate = movie.playbackRate === 0.5 ? 1 : 0.5
+        }
+        movie.onratechange = () => rate.setAttribute('aria-pressed', movie.playbackRate === 0.5)
+        return go
       }
-      function go(f) {
-        movie.pause()
-        f = Math.max(first, Math.min(last, f))
-        movie.currentTime = (f - first + 0.05) / 30
-        mark(f)
+      transport(one('#study'))
+      const go = transport(one('#feature')),
+        reel = one('#feature video'),
+        quiet = one('#quiet')
+      const warning = one('#feature [role=status]'),
+        variants = document.querySelectorAll('[data-shot]')
+      quiet.onclick = () => {
+        reel.muted = !reel.muted
       }
-      movie.ontimeupdate = () => {
-        if (!movie.seeking) mark(Math.min(last, first + Math.floor(movie.currentTime * 30 + 1e-4)))
+      reel.onvolumechange = () => quiet.setAttribute('aria-pressed', reel.muted)
+      reel.onerror = () => {
+        warning.hidden = false
       }
-      one('#prev').onclick = () => go(Number(cursor.value) - 1)
-      one('#next').onclick = () => go(Number(cursor.value) + 1)
-      cursor.oninput = () => go(+cursor.value)
-      one('#rate').onclick = (e) => {
-        movie.playbackRate = movie.playbackRate === 1 ? 0.5 : 1
-        e.currentTarget.setAttribute('aria-pressed', movie.playbackRate === 0.5)
+      function switchShot(key) {
+        if (!reel.error && reel.getAttribute('src') === `reel/${key}.mp4`) return
+        const rate = reel.playbackRate
+        if (!reel.paused) go(Math.floor(reel.currentTime * 30))
+        warning.hidden = true
+        reel.classList.toggle('tall', key === 'portrait')
+        variants.forEach((b) => b.setAttribute('aria-pressed', b.dataset.shot === key))
+        reel.onloadedmetadata = () => {
+          reel.playbackRate = rate
+          go(Number(one('#feature input').value))
+        }
+        reel.src = one('#full').href = `reel/${key}.mp4`
       }
+      variants.forEach((b) => (b.onclick = () => switchShot(b.dataset.shot)))
+      document.querySelectorAll('[data-at]').forEach((b) => (b.onclick = () => go(Number(b.dataset.at))))
+      switchShot(matchMedia('(max-width:600px)').matches ? 'portrait' : 'landscape')
+      const media = document.querySelectorAll('audio,video')
+      for (const a of media)
+        a.onplay = () =>
+          media.forEach((b) => {
+            if (a !== b) b.pause()
+          })
     </script>
   </body>
 </html>

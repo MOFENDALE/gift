@@ -1,0 +1,52 @@
+<view class="wrap {{edit ? '' : 'gift'}}">
+  <form wx:if="{{edit}}" class="paper form" bindsubmit="save">
+    <view class="row">
+      <view class="title">{{edit === 'letter' ? '写一封新春贺信' : '给醒狮系个平安结'}}</view>
+      <button bindtap="cancel">取消</button>
+    </view>
+    <block wx:if="{{edit === 'letter'}}">
+      <label>亲友称呼<input name="to" value="{{to}}" maxlength="12" /></label>
+      <label>我的署名<input name="from" value="{{from}}" maxlength="12" /></label>
+      <label>新春祝福 · 最多 40 字<textarea name="wish" value="{{wish}}" maxlength="40" /></label>
+      <view class="hint" wx:if="{{knot}}">更换双方任一称呼，将取下旧彩带。</view>
+      <button class="primary" form-type="submit">保存修改</button>
+    </block>
+    <block wx:else>
+      <label>回礼署名<input name="by" value="{{knot.by || ''}}" maxlength="12" placeholder="留空则匿名" /></label>
+      <label>写句回祝 · 最多 24 字<textarea name="reply" value="{{knot.reply || ''}}" maxlength="24" placeholder="新春快乐！" /></label>
+      <button class="primary" form-type="submit">{{knot ? '更新回祝' : '挂上彩带'}}</button>
+      <button wx:if="{{knot}}" bindtap="remove">取下彩带</button>
+    </block>
+  </form>
+  <block wx:else>
+    <view class="row">
+      <button wx:if="{{open}}" bindtap="cover">回到封面</button>
+      <text wx:else class="brand">平安镇　新春年礼</text>
+      <button bindtap="write">改称呼与祝福</button>
+    </view>
+    <view class="letter">
+      <button wx:if="{{noArt}}" bindtap="retryArt">画面未载入，点此重试</button>
+      <view wx:else class="art {{open ? 'opened' : ''}}" bindtap="touchArt" aria-role="button" aria-label="{{open ? '查看或挂彩带' : '拆开年礼'}}">
+        <image class="picture" src="{{open ? '/runtime/letter.jpg' : '/runtime/card.jpg'}}" binderror="imageError" />
+        <image wx:if="{{open && knot}}" class="ribbon" src="/runtime/ribbon.png" binderror="imageError" />
+        <view class="bookmark">万家灯火</view>
+      </view>
+      <view class="paper">
+        <view class="title">{{to}}，新年好</view>
+        <view wx:if="{{!open}}" class="intro">{{from}} 托醒狮捎来一封新春贺信</view>
+        <block wx:else>
+          <view class="wish">{{wish}}</view>
+          <view class="sign">{{from}} 敬贺　<text>平安</text></view>
+        </block>
+      </view>
+    </view>
+    <button wx:if="{{!open}}" class="primary" bindtap="cover">拆开年礼</button>
+    <block wx:else>
+      <view class="reply" wx:if="{{knot}}" aria-live="polite">彩带已挂上 · {{knot.by || '一位亲友'}}：{{knot.reply || '新春快乐！'}}</view>
+      <view class="hint" wx:if="{{failed}}" aria-live="polite">演出未能载入，仍可读信、挂彩带。</view>
+      <button class="primary" bindtap="watch" disabled="{{busy}}">{{busy ? '正在载入…' : failed ? '重试载入演出' : '看演出 · 18 秒配乐分镜'}}</button>
+      <button class="tie" bindtap="tie">{{knot ? '查看彩带' : '免费挂彩带'}}</button>
+    </block>
+  </block>
+  <view class="hint">仅本次试映可见，不会发送给亲友。</view>
+</view>

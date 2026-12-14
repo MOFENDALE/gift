@@ -3,7 +3,7 @@
 from river import *
 
 
-def kitten(p, x, y, s):
+def kitten(p, x, y, s, lift=1):
     d = ImageDraw.Draw(p)
 
     def pt(a, b):
@@ -32,6 +32,7 @@ def kitten(p, x, y, s):
     for dx in (15, 44):
         e(dx, -10, 29, 15, "#ce6726")
         e(dx + 24, -5, 17, 10, "#fff1cc")
+    y += (1 - lift) * 30 * s
     for dx in (39, 87):
         tri([(dx - 13, -75), (dx - 18, -122), (dx + 22, -95)], "#472034")
         tri([(dx - 10, -72), (dx - 14, -115), (dx + 20, -93)], "#e48339")
@@ -41,8 +42,9 @@ def kitten(p, x, y, s):
     e(78, -51, 35, 22, "#fff0c4")
     e(105, -51, 12, 9, "#fff0c4")
     for a in (73, 101):
-        e(a, -69, 7, 10, "#182039")
-        e(a + 2, -74, 2, 3, "#fbffe7")
+        e(a, -69, 7, 1 + 9 * lift, "#182039")
+        if lift > 0.4:
+            e(a + 2, -69 - 5 * lift, 2, 3, "#fbffe7")
     for a in (54, 66, 79):
         l([(a, -101), (a + 4, -87)], "#af4224", 5)
     e(93, -57, 5, 3, "#9a4639")
@@ -98,11 +100,14 @@ def remnants(p, tx, ty, ts):
             light(p, a, b, ri(9, 29), "#ff7520", 0.47)
 
 
-def lantern_bells(p):
+def lantern_bells(p, wind=0, scale=1):
     # Small crests and reeded ribs on the near lanterns contrast with plain household lamps.
     d = ImageDraw.Draw(p)
     for x, y, r in [(84, 254, 104), (342, 172, 82), (572, 105, 56)]:
-        line(d, [(x, 0), (x, y - r)], "#301626", r * 0.081)
+        x, y, r = x * scale, y * scale, r * scale
+        anchor = x
+        x += wind * r
+        line(d, [(anchor, 0), (x, y - r)], "#301626", r * 0.081)
         lamp(d, x, y, r)
         for j in range(5):
             h = (0.48 - 0.22 * j) * r

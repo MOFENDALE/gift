@@ -1,0 +1,79 @@
+page {
+  background: radial-gradient(ellipse at 50% 35%, #22375c, #0c1730 72%);
+  color: #f7d8a3;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.wrap {
+  width: 90%;
+  max-width: 412px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 10px 0 20px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  word-break: break-all;
+}
+.row { display: flex; align-items: center; justify-content: space-between; }
+button {
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: normal;
+}
+button::after { border: 0; }
+button.button-hover { opacity: .72; }
+button.primary {
+  margin: 16px 0 4px;
+  color: #fff2d0;
+  border: 1px solid #eeac68;
+  border-radius: 9px;
+  background: linear-gradient(#d2442f, #a62220);
+  box-shadow: inset 0 0 0 3px #ae2f21, inset 0 0 0 4px #ffcb8280;
+  font: bold 18px/50px STSong, SimSun, serif;
+}
+button.primary, .tie { box-sizing: border-box; width: 100%; }
+.hint { text-align: center; color: #c5ccdf; font-size: 13px; padding-top: 8px; }
+.brand { font: bold 17px STSong, SimSun, serif; }
+.letter, .form { overflow: hidden; border: 1px solid #cf9d62; border-radius: 11px; }
+.art { position: relative; padding-top: 125%; background: #192742; }
+.opened { padding-top: 84.375%; }
+.picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.bookmark {
+  position: absolute; top: 0; right: 6%; width: 1em; padding: 12px 8px;
+  color: #ffe5af; font: bold 15px/1.35 STSong, SimSun, serif;
+  border: 1px solid #c18346; background: #a22a20;
+}
+.ribbon { position: absolute; left: 53.3%; top: 57%; width: 11.25%; height: 30.7%; transform-origin: 50% 10%; animation: knot .8s ease-out; }
+@keyframes knot { 0% { transform: rotate(-40deg); } 42% { transform: rotate(15deg); } 72% { transform: rotate(-6deg); } }
+.paper { display: block; padding: 18px 20px; background: radial-gradient(ellipse at 43% 15%, #fff9e7, #f7e7c7); color: #38221c; }
+.title { font: bold 23px/1.4 STSong, SimSun, serif; color: #792b22; }
+.intro { margin-top: 5px; font-size: 14px; }
+.wish { margin: 8px 0 14px; font-size: 16px; line-height: 1.8; }
+.sign { color: #792b22; text-align: right; }
+.sign text { border: 2px solid; padding: 3px; border-radius: 4px; color: #af3020; }
+.reply { padding-top: 12px; text-align: center; }
+.form .hint { color: #7c4f39; }
+label { display: block; margin-top: 12px; }
+input, textarea {
+  box-sizing: border-box; width: 100%; margin-top: 5px; padding: 9px; height: 44px;
+  color: #38221c; border: 1px solid #b49670; border-radius: 5px; background: #fffbf3;
+}
+textarea { height: 102px; }
+@media (max-height: 680px) {
+  .gift { padding-top: 2px; min-width: 240px; max-width: calc(80vh - 165px); }
+  .brand { font-size: 15px; }
+  .paper { padding: 10px 14px; }
+  .title { font-size: 20px; }
+  .wish { font-size: 15px; line-height: 1.6; margin: 6px 0 10px; }
+  button.primary { margin-top: 9px; line-height: 46px; }
+  .bookmark { font-size: 13px; padding: 8px 6px; }
+}

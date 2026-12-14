@@ -52,3 +52,31 @@ python "$h/plates.py" "$tmp/track"
 ```
 
 街区从 `../space/ferry.blend` 只读取材，不外链。`quarter/shots.py` 是相机和路线权威表。画面调整后先 `save` 再查通行、孔洞、视线与相机；`draft` 只用于预审。模型 `beast.blend` 为可编辑的蒙皮动作底稿，`rig.py`（目标、姿势与节拍）、`sculpt.py`（头身和四肢）、`build.py`（装配与机位）。`render.py` 的 90–359 是灰模时钟；上色分镜取 144–305。`rouge.py` 通过只读加载另建云纹 UV、灯与雪地，默认 20 采样、AgX，不回写灰模。命令末尾可给帧号列表只渲指定帧。监测脚底与预选非相邻件不是全身布料碰撞求解。切换 IK/FK 前需匹配姿势。
+
+## 18 秒横竖试剪
+
+[横片](reel/landscape.mp4) · [竖片](reel/portrait.mp4) · [逐帧试映](index.html#film) · [独立微信工程](wechat/README.md) · [分镜时钟与审片结果](../../醒狮拜年交接/动画品质验收记录.md)。两种原声试剪随库，网页半速读同一文件。高码率母版和 15 fps 半速静音副本只在本地交接目录，避免四份重复媒体入库。
+
+在上面四套角色序列和 `track`、`tall` 都完成后，**先结束渲染再校验，关闭占用目标影片的播放器**。同一 `$tmp` 下保留 `clean`、`track`、`tall`、`gate`、`gate-v`、`shops`、`pair`、`granny` 和 `shishi`，不得混用两版序列。`rouge.py` 随镜输出 `catch.csv`；仅旧帧没有投影表时才需两条 `MARKS` 命令。
+
+```powershell
+$env:PINGAN_FRAMES=$tmp
+& $bl -X utf8 "$h/threshold/gate.py"  # 需 CUDA；两组各 30 帧
+python "$h/threshold/check.py"
+& $bl -X utf8 "$h/reel/rouge.py" "$tmp/track" MARKS
+& $bl -X utf8 "$h/reel/rouge.py" "$tmp/tall" MARKS --portrait
+python "$h/reel/stage.py" "$tmp"       # 分开绘 A、V、C 无演员底片
+$d='醒狮拜年交接'
+python "$h/reel/cut.py" "$tmp" landscape "$d"
+python "$h/reel/cut.py" "$tmp" portrait "$d"
+python "$h/reel/proof.py"              # 只用库内试剪重建 story.jpg 和 contact.jpg
+python "$h/reel/proof.py" "$d" "$tmp"   # 另需本机旧片、横竖母版及半速副本；见下
+node "$h/check.cjs"                    # 离线切图、换幅、步进和缺片重试
+node "$h/check.cjs" --screen           # 依次原速及半速完整播放，不与其它播放任务并行
+node "$h/gift/check.cjs" --shots        # 拆礼、改信、回礼、下载、实片六格与丢片回退
+node "$h/wechat/check.cjs" --native     # 依赖 WECHAT_DEVTOOLS_CLI；重建试映资源，不登录
+```
+
+`cut.py` 在输出目录后追加帧号（如 `334 339`）只出该画幅子目录中的 PNG，帧号从 0 算。正常构建由原生 RGB 帧流生成 BT.709 / H.264 母版，三维镜 F240–431 轻降噪，母版转随库试剪及静音半速，各次成功后再替换目标。若系统占用阻止替换，关播放器，重跑对应画幅并校验，不能仅看时长。
+
+`proof.py` 带 `$d` 时读当地 `平安镇·雪夜归狮.mp4`、两幅 `平安镇·雪夜归狮V2·横/竖.mp4` 及对应 `·半速静音.mp4`。重建 [跨版对照](reel/match.jpg)，核六片画序及 AAC 声点。再带 `$tmp` 时从合成原像素重建 [压缩对照](reel/detail.png)；如另存有 `$tmp/firstcut/{landscape,portrait}.mp4` 才重出 [两剪对照](reel/revision.jpg)。历史初剪只留本机，不是重建当前版的输入。

@@ -1,0 +1,9 @@
+{
+  "description": "万家灯火 · 离线分镜与原片试映，不连接正式礼物",
+  "projectname": "万家灯火试映",
+  "appid": "",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "libVersion": "3.8.0",
+  "setting": {"es6": true, "postcss": true, "minified": false}
+}

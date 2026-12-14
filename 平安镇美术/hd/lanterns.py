@@ -73,8 +73,8 @@ def granite(im, left, right, seed):
         d = ImageDraw.Draw(im)
 
 
-def actor(im, name, x, y, height, shadow=1.0):
-    a = Image.open(ROOT / name).convert("RGBA")
+def actor(im, name, x, y, height, shadow=1.0, source=None):
+    a = source if source is not None else Image.open(ROOT / name).convert("RGBA")
     ratio = height / a.height
     assert ratio <= 1, (name, "do not enlarge source")
     a = a.resize((round(a.width * ratio), round(height)), Image.Resampling.LANCZOS)
@@ -95,6 +95,8 @@ def actor(im, name, x, y, height, shadow=1.0):
         if pair
         else [(0.425, 0.995), (0.8, 0.967), (0.61, 0.92)]
     ):
+        # A raised heel does not cast a solid strip; keep the other contact points narrow.
+        opacity = 76 if source is None else 23 if pair and px == 0.57 else 53
         for k in range(6):
             oval(
                 d,
@@ -102,7 +104,7 @@ def actor(im, name, x, y, height, shadow=1.0):
                 top + a.height * py,
                 a.width * (0.16 - k * 0.013),
                 height * (0.022 - k * 0.003),
-                (9, 10, 30, 76),
+                (9, 10, 30, opacity),
             )
     if not pair:
         for j in range(6):
@@ -112,7 +114,7 @@ def actor(im, name, x, y, height, shadow=1.0):
                 top + a.height * 0.989,
                 a.width * (0.09 - j * 0.011),
                 a.height * (0.021 - j * 0.003),
-                (9, 13, 27, 22),
+                (9, 13, 27, 22 if source is None else 11),
             )
     # Bounce from the tiles in the shadows. No colour shifts on the blank alpha rim.
     b = a.convert("RGB")

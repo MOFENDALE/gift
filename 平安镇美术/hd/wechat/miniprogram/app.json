@@ -1,0 +1,10 @@
+{
+  "pages": ["card/index"],
+  "subpackages": [{"root": "show", "pages": ["index"]}],
+  "window": {
+    "navigationBarTitleText": "平安镇 · 万家灯火",
+    "navigationBarBackgroundColor": "#0c1730",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0c1730"
+  }
+}

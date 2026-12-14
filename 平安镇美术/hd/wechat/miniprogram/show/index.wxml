@@ -1,0 +1,31 @@
+<view class="wrap">
+  <view class="row">
+    <text class="brand">{{count === 3 ? '万家灯火' : '雪夜归狮'}}</text>
+    <button bindtap="back">{{clip || phase === 'playing' ? '跳过演出' : '回看祝福'}}</button>
+  </view>
+  <canvas id="stage" type="2d" hidden="{{clip !== '' || phase === 'error'}}" style="margin:0 auto;width:90vw;height:160vw;max-width:36vh;max-height:64vh;" aria-label="平安镇竖屏配乐分镜" />
+  <block wx:if="{{clip}}">
+    <video id="film" src="{{clip}}" controls muted="{{muted}}" object-fit="contain" binderror="clipError" style="margin:0 auto;width:90vw;height:160vw;max-width:41vh;max-height:73vh;" />
+    <view class="hint">本机竖片 · 仅供试映，不上传</view>
+    <view class="row">
+      <button bindtap="closeClip">返回分镜</button>
+      <button bindtap="rate">{{half ? '恢复原速' : '半速'}}</button>
+      <button bindtap="sound">{{muted ? '打开声音' : '静音'}}</button>
+    </view>
+  </block>
+  <block wx:elif="{{phase === 'error'}}">
+    <image mode="aspectFit" src="/runtime/card.jpg" style="width:100%;height:52vh;" />
+    <view class="hint" aria-live="polite">分镜未载入，可重试或回看祝福。</view>
+    <button class="primary" bindtap="retry">重新载入</button>
+  </block>
+  <view wx:elif="{{phase === 'loading'}}" class="hint">正在准备灯火…</view>
+  <block wx:else>
+    <view class="hint">{{count === 3 ? '竖片未就绪 · 静态原画' : '竖片抽帧 · 非连续视频'}}　{{number}} / {{count}}</view>
+    <button class="primary" bindtap="toggle">{{phase === 'playing' ? '暂停' : phase === 'paused' ? '继续' : phase === 'ended' ? '再看一次' : '播放 · 18 秒'}}</button>
+    <view class="hint" wx:if="{{silent}}" aria-live="polite">配乐不可用，本次静音，重播时重试。</view>
+    <view class="row">
+      <button bindtap="selectClip">从相册选竖片试映</button>
+      <button wx:if="{{!silent}}" bindtap="sound">{{muted ? '打开声音' : '静音'}}</button>
+    </view>
+  </block>
+</view>
