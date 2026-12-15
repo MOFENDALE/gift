@@ -1,5 +1,5 @@
 """衣裳。身片与下摆分开落笔，绣线跟布走。"""
-from ink import head,bud
+from ink import bud
 
 
 def sprig(p,x,y):

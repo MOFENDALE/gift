@@ -77,7 +77,7 @@ def head(g,style='B',view=1,mood='微笑',tilt=0,gaze=0,swing=0,down=0):
     # 正、左前、侧、背；反向时只转结构坐标，发饰按远近重排。
     right=view<0;v=abs(view);a=style=='A';detail=style=='C'
     g=g.at(0,0,(-1 if right else 1)*(1.18 if a else 1.04 if detail else 1),1.16 if a else 1)
-    p,l,e=g.p,g.l,g.e
+    l,e=g.l,g.e
     hx=[5,22,29,0][v]
     for k,rx,ry in [('#',17,12),('J',15,11),('L',13,9),('M',9,7)]:e(k,hx,12,rx,ry)
     l('H',hx-13,10,hx-7,4,hx,3,hx+7,5,hx+9,9,w=2);l('W',hx-10,7,hx-5,4,hx+2,4)

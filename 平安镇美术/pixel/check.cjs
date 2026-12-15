@@ -17,7 +17,7 @@ const marks = { lion: 12, door: 91, pair: 61, turn: 81, face: 52, wave: 91, grip
     t.on('requestfailed', (r) => {
       if (r.failure()?.errorText !== 'net::ERR_ABORTED') errors.push(r.url())
     })
-    await t.goto(pathToFileURL(path.join(__dirname, 'index.html')).href)
+    await t.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '#player')
     for (const [k, count] of Object.entries(counts)) {
       if (k !== 'lion') await t.click(`#reels [data-key="${k}"]`)
       await t.waitForSelector(`#screen[data-ready="${k}"]`)

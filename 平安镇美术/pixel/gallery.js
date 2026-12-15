@@ -276,4 +276,12 @@ buttons(
   Object.entries(names).map(([k, v]) => [k, v[0]]),
   load,
 )
-load('lion')
+// 不在新版首屏同时解码两版旧片。直达历史锚点仍自动就绪。
+const archive = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) {
+    archive.disconnect()
+    if (!key) load('lion')
+  }
+})
+archive.observe($('player'))
+if (location.hash === '#player') load('lion')
