@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>挑一只小醒狮 · 平安镇原画室</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #f9ead4;
+        --gold: #ffd393;
+        --jade: #9ddacb;
+        --rule: #3c4956;
+        --mount: #344457;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #15212c;
+        color: var(--paper);
+        font:
+          15px/1.6 'Microsoft Yahei',
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        width: min(94%, 1440px);
+        margin: auto;
+      }
+      header,
+      footer,
+      .bar,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 18px 0;
+        color: #b1c0c8;
+        font-size: 13px;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+      }
+      header b {
+        display: inline-grid;
+        place-items: center;
+        color: #fff2cf;
+        background: #ad392c;
+        height: 38px;
+        width: 38px;
+        line-height: 1.05;
+        font:
+          700 15px/1 SimSun,
+          serif;
+        outline: 1px solid #f3b777;
+        outline-offset: -4px;
+      }
+      header a,
+      footer a {
+        margin-left: auto;
+      }
+      a {
+        color: var(--jade);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .intro {
+        margin: 30px 0 18px;
+        justify-content: space-between;
+      }
+      h1,
+      h2 {
+        font:
+          600 clamp(24px, 3.4vw, 46px) / 1.25 'STSong',
+          'SimSun',
+          serif;
+        margin: 0;
+        letter-spacing: 0.06em;
+      }
+      h2 {
+        font-size: 26px;
+      }
+      button,
+      select {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        background: none;
+        padding: 7px 14px;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid var(--jade);
+      }
+      button[aria-pressed='true'] {
+        color: #17232d;
+        background: var(--gold);
+        border-color: var(--gold);
+      }
+      #reveal {
+        border-color: #bc9667;
+        color: var(--gold);
+      }
+      #reveal[aria-pressed='true'] {
+        color: #162533;
+      }
+      #poses {
+        gap: 5px;
+      }
+      #poses button {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+      }
+      #poses button[aria-pressed='true'] {
+        border-color: var(--gold);
+        background: none;
+        color: var(--gold);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-top: 14px;
+        gap: 2px;
+      }
+      .pick {
+        position: relative;
+        padding: 0 0 12px;
+        border-radius: 0;
+        border: 2px solid transparent;
+        background: var(--mount);
+        min-width: 0;
+      }
+      .pick[aria-pressed='true'] {
+        background: var(--mount);
+        color: var(--paper);
+        border-color: var(--gold);
+      }
+      .pick[aria-pressed='true']::before {
+        content: '◆';
+        position: absolute;
+        top: 6px;
+        right: 12px;
+        color: var(--gold);
+      }
+      img {
+        display: block;
+        width: 100%;
+        image-rendering: pixelated;
+      }
+      .pick img {
+        width: 94%;
+        margin: 0 auto 12px;
+      }
+      .pick span {
+        font:
+          18px Georgia,
+          serif;
+        color: var(--gold);
+        letter-spacing: 2px;
+      }
+      .pick em {
+        font:
+          14px 'Microsoft Yahei',
+          sans-serif;
+      }
+      .pick em:not(:empty) {
+        margin-left: 10px;
+      }
+      .note {
+        color: #b0c2cd;
+        font-size: 14px;
+        margin: 12px 0 0;
+      }
+      .note a {
+        margin-left: auto;
+      }
+      section {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        margin-top: 24px;
+      }
+      .bar > h2 {
+        margin-right: auto;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tools button {
+        font-size: 14px;
+        padding: 6px 11px;
+      }
+      .scroll {
+        overflow: auto;
+        margin-top: 16px;
+        background: #101a23;
+      }
+      #sample {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        margin: auto;
+        min-height: 250px;
+        background: var(--mount);
+        gap: 0;
+      }
+      #sample img {
+        width: 100%;
+      }
+      #sample a {
+        display: block;
+        flex: none;
+      }
+      #sample a:first-child:last-child {
+        margin: auto;
+      }
+      #sample a + a {
+        border-left: 1px solid #1b2937;
+      }
+      #sample[data-phone] {
+        display: block;
+        min-height: 0;
+      }
+      #sample[data-phone] img {
+        max-width: 100%;
+      }
+      #scene {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        margin-top: 12px;
+      }
+      .frame {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16/9;
+      }
+      .frame img {
+        position: absolute;
+        width: 300%;
+        left: calc(-100% * var(--col));
+        top: calc((-76 - 495 * var(--row, 0)) * 100% / 450);
+      }
+      #sample .frame img {
+        width: 300%;
+        max-width: none;
+      }
+      .links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .links a {
+        padding: 6px 0;
+      }
+      #sheet {
+        margin: 18px auto 0;
+        display: block;
+        max-width: 1000px;
+      }
+      #sheet img {
+        image-rendering: auto;
+      }
+      #pages {
+        margin-top: 16px;
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+      }
+      @media (max-width: 840px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #scene {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          margin: 16px 0 12px;
+        }
+        button,
+        #poses button {
+          padding: 6px 9px;
+          font-size: 14px;
+        }
+        .pick img {
+          width: 91%;
+          margin: 0 auto 4px;
+        }
+        .pick {
+          padding-bottom: 5px;
+        }
+        .pick em {
+          font-size: 12px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        .bar {
+          gap: 8px;
+        }
+        .note {
+          font-size: 13px;
+        }
+        section {
+          margin-top: 18px;
+          padding: 18px 0;
+        }
+        .tools button {
+          font-size: 13px;
+          padding: 6px 9px;
+        }
+        h2 {
+          font-size: 21px;
+        }
+      }
+      @media (max-width: 480px) {
+        header {
+          font-size: 12px;
+          gap: 8px;
+        }
+        h1 {
+          font-size: 22px;
+          letter-spacing: 0;
+        }
+        #poses {
+          justify-content: space-between;
+          gap: 0;
+        }
+        #poses button {
+          padding: 7px 6px;
+        }
+        header b {
+          height: 30px;
+          width: 30px;
+          font-size: 12px;
+        }
+        .intro button {
+          font-size: 13px;
+        }
+        .note a {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>平安<br />镇印</b>回灯渡　／　原画室 · 2.5<a href="../../平安镇画册.html">返回画册 ↗</a>
+    </header>
+    <main>
+      <div class="bar intro">
+        <h1>想带哪只小狮回家？</h1>
+        <button id="reveal" aria-pressed="false">揭晓方案</button>
+      </div>
+      <nav id="poses" aria-label="同姿对照"></nav>
+      <div class="grid" id="line" role="group" aria-label="选择一只细看"></div>
+      <div class="bar note">
+        <span>先点一只，再换姿势。编号不变，选择只在本页保留。</span
+        ><a href="blind.png" target="_blank">打开盲选图 ↗</a>
+      </div>
+      <section>
+        <div class="bar">
+          <h2 id="detail">01　局部与原格</h2>
+          <a id="raw" target="_blank">透明原图 ↗</a>
+        </div>
+        <nav class="tools" id="sizes" aria-label="原格或模拟视口"></nav>
+        <div class="scroll"><div id="sample"></div></div>
+        <p class="note" id="explain"></p>
+      </section>
+      <section>
+        <div class="bar">
+          <h2 id="place">01　回灯渡</h2>
+          <a href="scenes.png" target="_blank">四组同景 ↗</a>
+        </div>
+        <div id="scene"></div>
+        <p class="note">街市站定　／　桥头探球　／　门前望人。三张固定取景，随上方编号切换。</p>
+      </section>
+      <section>
+        <h2>对照图册</h2>
+        <p class="note">除盲选和场景外，图板标有方案名。点图看大图。</p>
+        <nav class="tools" id="pages" aria-label="图板"></nav>
+        <a id="sheet" target="_blank"><img alt="" /></a>
+        <div class="links">
+          <a href="A/side.png">侧看</a><a href="A/squint.png">轻眯</a><a href="A/shut.png">轻合</a
+          ><a href="A/rest.png">低头放松</a><a href="C/light.png">简绣原格</a><a href="README.md">原画说明</a>
+        </div>
+      </section>
+    </main>
+    <footer>醒狮角色原画重新选型，等待负责人审美签收。<a href="../index.html">历史试映 ↗</a></footer>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        order = 'BOCA',
+        names = { O: '原版', A: '忠实精修', B: '软团', C: '雪里簪梅' },
+        poses = { stand: '站定', tilt: '歪头', ball: '探球', joy: '笑闭', up: '仰望' },
+        sizes = {
+          fit: '同屏',
+          n1: '原生',
+          n2: '2×',
+          n3: '3×',
+          p360: '360 px',
+          p390: '390 px',
+          p430: '430 px',
+        },
+        pages = {
+          blind: '盲选',
+          poses: '五姿',
+          eyes: '眼与睫',
+          mouth: '嘴与须',
+          scenes: '同景',
+          density: '密度',
+          history: '历史',
+          phone: '手机',
+          best: '原版与试选',
+        }
+      let pose = 'stand',
+        selected = 0,
+        picked = false,
+        scale = 'fit',
+        shown = false
+      function group(id, labels, fn) {
+        for (const [key, label] of Object.entries(labels)) {
+          const b = document.createElement('button')
+          b.textContent = label
+          b.dataset.key = key
+          b.onclick = () => {
+            activate(id, key)
+            fn(key)
+          }
+          $(id).append(b)
+        }
+        activate(id, Object.keys(labels)[0])
+      }
+      function activate(id, key) {
+        for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.key === key)
+      }
+      function source(i) {
+        return `${order[i]}/${pose}.png`
+      }
+      function frame(col) {
+        const el = document.createElement('div')
+        el.className = 'frame'
+        el.style.setProperty('--col', col)
+        el.innerHTML = `<img src="scenes.png" alt="${['原街', '试掌', '望门'][col]}">`
+        return el
+      }
+      for (let i = 0; i < 4; i++) {
+        const b = document.createElement('button')
+        b.className = 'pick'
+        b.innerHTML = `<img alt=""><span>0${i + 1}</span><em></em>`
+        b.onclick = () => {
+          picked = true
+          selected = i
+          render()
+        }
+        $('line').append(b)
+      }
+      $('scene').append(frame(0), frame(1), frame(2))
+      function render() {
+        const num = `0${selected + 1}`
+        for (const [i, b] of [...$('line').children].entries()) {
+          b.setAttribute('aria-pressed', picked && i === selected)
+          b.querySelector('img').src = source(i)
+          b.querySelector('em').textContent = shown ? `${order[i]} · ${names[order[i]]}` : ''
+        }
+        $('detail').textContent = num + '　' + poses[pose]
+        $('place').textContent = num + '　回灯渡'
+        $('raw').href = source(selected)
+        $('scene').style.setProperty('--row', selected)
+        const sample = $('sample'),
+          phone = scale.startsWith('p'),
+          size = Number(scale.slice(1)),
+          w = order[selected] === 'C' ? 384 : 192
+        sample.style.setProperty('--row', selected)
+        sample.toggleAttribute('data-phone', phone)
+        sample.replaceChildren()
+        sample.style.width = scale === 'fit' ? '100%' : (phone ? size : w * size) + 'px'
+        const link = document.createElement('a')
+        link.target = '_blank'
+        link.href = source(selected)
+        link.innerHTML = `<img alt="${num} ${poses[pose]}" src="${link.href}">`
+        link.style.width = scale === 'fit' ? 'min(100%,384px)' : '100%'
+        sample.append(link)
+        if (phone) sample.append(frame(1))
+        $('explain').textContent = phone
+          ? `${size} CSS px · 上图为满宽原画，下图为完整桥景。窄屏可横向拖看。`
+          : scale === 'fit'
+            ? '同屏以 384 方格为上限。原生和整数倍率只改变显示，不改变原画。'
+            : `原格 ${w} × ${w}，当前 ${size} 倍。超出画面时可拖看。`
+      }
+      group('poses', poses, (key) => {
+        pose = key
+        render()
+      })
+      group('sizes', sizes, (key) => {
+        scale = key
+        render()
+      })
+      function sheet(key) {
+        $('sheet').href = key + '.png'
+        $('sheet').firstChild.src = key + '.png'
+        $('sheet').firstChild.alt = pages[key]
+      }
+      group('pages', pages, sheet)
+      sheet('blind')
+      $('reveal').onclick = () => {
+        shown = !shown
+        $('reveal').textContent = shown ? '隐藏方案' : '揭晓方案'
+        $('reveal').setAttribute('aria-pressed', shown)
+        render()
+      }
+      render()
+    </script>
+  </body>
+</html>

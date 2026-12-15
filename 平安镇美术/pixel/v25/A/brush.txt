@@ -2,18 +2,19 @@
                   cbbabbba
              abccddddddcccbbbaa
          aabbcddfffdddddccccbbaaaa
-      aabbcddffffvvvvvvvffddccbbbaaa
-   abbcdfvvvvvppppppppppppvvvffddcbbaa
- abcfvvvvppppppppppppppppppppppvvvfddcba
- bcfvvvppppppppvvvvvvvppppppppppppvvffdcba
- cdhrxvvvvvvvxxrrrrrrrxxxxvvvvvvvvvvxxhdcba
- bedhrxxxxrrriijjjjjjjiiirrrrxxxxxxrrghdcba
-  bcghhgrrrriiijjjjjjjjiiiirrrrrrrggghdccb
-   abcdhhgggggrrriiiiiirrrrggggghhffdccbb
-    aaabcdddffhhgggggggggghhfffddccbbaa
-      aaeabbccccdddddddddddccccbbaaaaaba
-       eeaaaabbbaaabbbbbbbbbbaaeaeaaaab
-        aaeaaaeeeeeaaaaaaeeeeeaaaaabbc
+      aabbcddffdbbaabccfdddccbbbaaaa
+   abbcdfvpppvvfcccdddppppppfbdffddcbbaa
+ abcfvvvppppppppppppppppppppfcbbffdddcba
+ bdfvpppppppppppppppppppppppppfcppvvffdcba
+ cdgxvppppppppppppppppppppppppppppppvxrhcb
+ bcdhxvpppppppvvvvvvvvvpppppppppppvvxrgddba
+  bdhgxvpppxxrriirrrrrrxxvvvppvvvxxrrgfdcb
+   bdhgxvxxriiiiiiiiiiirrrrxxxxrrrgghfdcbb
+    bdhgrriiiijjjjiiiiiiiirrrrggghhfdccba
+     acdhggrriiiiiiiiiirrrrggghhfdccbaaa
+      aabcdfhhggggggggggghhfddcbbaabaaa
+       aaaabbccddffffffddcccbbbaaeaaab
+         aeeaaaabbbbccbbbbbaaaaaabbcc
            aeeaaeeaaaaabbbaaeeaabbcc
              baaaabaaaeeeaabbbcc
 :laugh
@@ -43,19 +44,19 @@
 :kiss
              aabccdddcbbba
          aabccffvvvvvffddcbaa
-      abbcdfvppppppppppvvffdcbb
-    abbcdvpppppppppppppppppffdcbb
-   bbdgxxvvppppppppppppppppppvvfddcb
-  bcdghrrxxvvppppppppppppppppppppvffdcba
-   cdghgggrxxvvvvppppppppppppppppppppvfdcbba
-   bdccbghhrrrxxxvvvvvppppppppppppppppppffdcba
-   abcccddfhggrrrxxxxvvvvvvpppppppppppppppvcba
-   aabbbbccdfhhgggrrrrxxxxvvvvvvvvvvvvvxxrrdc
-    aeaaaaabbcccdfhhggrrrrrxxxxxxxrrrggghhcb
-    aeeeaeeeaabbcccdffhhhgggggggghhhffdccbba
-     aaaaeeeaeaaabbbccddfffffffddccbbbbaaa
-      aeaeaaaaaeeeeaaaaabbbbbbbbbaaaeeaeaa
-       aaeeeaabeeaaeeeaaaaaaaaeeeeaeeaabc
+      abbcdfvbbddcppppvvffdcbb
+    abbcdvppppbbbcvppppppppffdcbb
+   bbdgvppppppvvvfpppppppppppvvfddcb
+  bcdghvpppppppppppppppppppppppppvffdcba
+   cdghxvppppppppppppppppppppppppppppvfdcbba
+   bdccghvppppppppppppppppppppppppppppppffdcba
+   abccdhxvppppppppppppppppppppppppppppvxgdcba
+   aabbbcghxvxxrrrrxxxxvvvvvvvvvvvvvxxrhgfdc
+    aeaaabdhgrriiiiiiiiirrrxxxxxrrrghhfdcba
+    aeeeaabddhgrrriiiiiiiiirrrggghfdccbcba
+     aaaaeeeabccddhhgggggggghffddccbbbaa
+      aeaeaaaaaabbccddffffddcccbbbaaaeeaa
+       aaeeeaabeeaaeeeaaabbbbaaaaaeaeaaabc
         aaaeaaeaabaaeeeaaaaeeeaaaabbbbca
           aaaababaaabeaaaeaaaabbbcccca
             abbbaaabbbaaaababbcbbcca
@@ -360,17 +361,17 @@ cbbbaaccbbcccddccbbbbbbccbb
          abcbbbbbaa
       aabcddddcccbbaa
     abcffmmmfffddccbbaaa
-   bcfmmmmmmmmvvffdccbbbabb
-  bffvxxxxvvvvvvvvfffdccbaabb
-  bdhhhrrrrrrrrrxxxvffffdccbbbaab
-  bcdgggghhhrrrrrrxxxvvvvffddccbbaaab
-  bbcddhhggggggghhrrrrrxxxvfffdccbbbaabb
-    aabccddddhhggggghhhrrrxxvvvffdcbbaabaa
-     baaaaabbbccdddffhhgggggghhhffdcbbaaaeab
-     aaeeaaeaaaabbcccddddfffffddcccbbaaaaaba
-      abaaaeeeeaaaaabbbbcbbbbbbabaaeeeaaba
-         aaaaeeaabbaaeeeeaeeaeeeaaaabaabc
-           abbbbbbaaaaaaabaaaeaaabbbbc
+   bcfmmmmmddcvvffdccbbbabb
+  bffvpppppbccvpppvfffdccbaabb
+  bdhvppppppppppppppppvfdccbbaab
+  bcdhvpppppppppppppppppppvffdcccbaab
+  bbcdxvppppppppppppppppppppppvvffdcbaabb
+    acghxvvvvvvvvvvvvpppppppppppppvfdbaabaa
+     bchgrxxrriiiirrxxxxvvvvvvxxrgdcbaaaeab
+     aabchgrriiiiiiiiiirrrrggghfdccbaaaaaba
+      abaabddffhgggrrrgghhhfddccbaaaeeeaaba
+         aaaabbbccddffffddccbaaeeaaaabc
+           abbbbbeaaaaaabaaaeaaeaabbbc
               bbbbaaaabbaaabbabbcac
 :smile
           vvxxxxxvvvvv
@@ -462,16 +463,6 @@ ugghh
  bbeaaaaabb
  aeeabbaac
   abbbcc
-:curve
-   xvv
-   rxvvv                          vf
-   grxxxxvv                   vvxxhg
-   dghrrrrrxxxvvvvvvvvvvvxxxxrrrrhgc
-    cdhggrrrriijjjjjjjiiirrrrggghdc
-     cddhhggggrrriiiiirrrrggghhddcb
-      abccdddffhhhggggghhhffddccbba
-       aabbbcccddddddddddcccbaaaab
-         aaaeaaabbbbbbbbaaaaaeeab
 :closefur
   abbbcccccddddddddcccccbbbbb
    aeeaabbbbbbbccccbbaaaaaaaabb

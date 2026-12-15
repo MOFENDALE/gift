@@ -56,7 +56,7 @@ def draw(key):
         paint("beard", 44, 122)
         paint("jaw", 48, 123)
         paint("shimmer", 63, 127)
-        paint("quiet", 46, 112) if key != "shut" else paint("throat", 46, 112)
+        paint("throat" if key == "shut" else "quiet", 46, 112)
         paint("tuft", 95, 62)
         paint("fluff", 37, 61)
         paint("lash", 93, 70)
@@ -85,7 +85,7 @@ def draw(key):
     elif pose == "ball":
         paint("beard", 42, 128)
         paint("jaw", 46, 128)
-        paint("quiet", 44, 119) if key != "rest" else paint("throat", 44, 119)
+        paint("throat" if key == "rest" else "quiet", 44, 119)
         paint("far", 41, 90)
         paint("iris", 92, 95)
         paint("nose", 64, 98)
@@ -138,10 +138,6 @@ def draw(key):
         paint("petal", 130, 132)
         paint("silk", 140, 140)
         paint("tip", 157, 103)
-    if pose == "stand" and key != "shut":
-        paint("curve", 47, 118)
-    if key == "ball":
-        paint("curve", 45, 125)
     if key == "rest":
         paint("closefur", 49, 125)
     if key == "shut":
