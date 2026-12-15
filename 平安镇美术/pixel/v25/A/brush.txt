@@ -1,0 +1,480 @@
+:quiet
+                  cbbabbba
+             abccddddddcccbbbaa
+         aabbcddfffdddddccccbbaaaa
+      aabbcddffffvvvvvvvffddccbbbaaa
+   abbcdfvvvvvppppppppppppvvvffddcbbaa
+ abcfvvvvppppppppppppppppppppppvvvfddcba
+ bcfvvvppppppppvvvvvvvppppppppppppvvffdcba
+ cdhrxvvvvvvvxxrrrrrrrxxxxvvvvvvvvvvxxhdcba
+ bedhrxxxxrrriijjjjjjjiiirrrrxxxxxxrrghdcba
+  bcghhgrrrriiijjjjjjjjiiiirrrrrrrggghdccb
+   abcdhhgggggrrriiiiiirrrrggggghhffdccbb
+    aaabcdddffhhgggggggggghhfffddccbbaa
+      aaeabbccccdddddddddddccccbbaaaaaba
+       eeaaaabbbaaabbbbbbbbbbaaeaeaaaab
+        aaeaaaeeeeeaaaaaaeeeeeaaaaabbc
+           aeeaaeeaaaaabbbaaeeaabbcc
+             baaaabaaaeeeaabbbcc
+:laugh
+               acdffccba
+          bbbccvvvppffddbbbba
+        acffddpppppppppffddcbbb
+      acfvddccppppppppppppffdcbb
+     dfpppbdccpppppppppppppppfdcbba
+   bghvppppppppppppppppppppppppvvcbb
+  cdhrvppppppppppppppppppppppppdddcbba
+  cghrvpppppppppppppppppppppppppdddcfcbba
+  bghrxvpppppppppppppppppppppppppppppfdcbba
+  bghrxvppppppppppppppppppppppppppppppppvcba
+  bghrxxvppppppppppppppppppppppppppppppppvcbb
+  abghrxvvpppppppppppppppppppppppppppppppvvvc
+  abdhrxxvpppvvvvvvvvvvvvpppppppppppppppppxxrc
+   bchgrxxvvvxxxxrrrrrxxxxvvvpppppppppppvvxrgc
+   abdhgrrxrrriiiiiiiiirrrxxxvvppppppppvxxrgc
+    bchhgrrriiiijjjjjiiiirrxxxxvvvvvvvxxrggdc
+     bcdhgrrriijjjjjjjjjiiirrrrrrxxxxrrgghdcb
+      abcdhgrriiiiijjjjjiiiiiiirrrrrrggghdcb
+       abcdhhgrrriiiiiiiiiiiirrggggghhddccb
+        aabccffhggrrrrriirrrrghfffddccbbca
+          aabbccffhhhggggghhhfdcccbaabbba
+            aaeaaabbbcccccccbbbaaaaeeea
+                 aaeeeeeeeeeeaeeaabb
+:kiss
+             aabccdddcbbba
+         aabccffvvvvvffddcbaa
+      abbcdfvppppppppppvvffdcbb
+    abbcdvpppppppppppppppppffdcbb
+   bbdgxxvvppppppppppppppppppvvfddcb
+  bcdghrrxxvvppppppppppppppppppppvffdcba
+   cdghgggrxxvvvvppppppppppppppppppppvfdcbba
+   bdccbghhrrrxxxvvvvvppppppppppppppppppffdcba
+   abcccddfhggrrrxxxxvvvvvvpppppppppppppppvcba
+   aabbbbccdfhhgggrrrrxxxxvvvvvvvvvvvvvxxrrdc
+    aeaaaaabbcccdfhhggrrrrrxxxxxxxrrrggghhcb
+    aeeeaeeeaabbcccdffhhhgggggggghhhffdccbba
+     aaaaeeeaeaaabbbccddfffffffddccbbbbaaa
+      aeaeaaaaaeeeeaaaaabbbbbbbbbaaaeeaeaa
+       aaeeeaabeeaaeeeaaaaaaaaeeeeaeeaabc
+        aaaeaaeaabaaeeeaaaaeeeaaaabbbbca
+          aaaababaaabeaaaeaaaabbbcccca
+            abbbaaabbbaaaababbcbbcca
+                 bbbbaaabbbcbabb
+                    bbbaabcba
+:iris
+    kkkk
+  kkkkkkkk
+ kkknnkkkkk
+ kknWWWkkkk
+ kkWWWWkkkkk
+kkknWWnkkkkk
+kkkkkkkkkkkk
+kkkkkkkkkkkm
+ kkkkkkkkkmn
+ kkkkkkkkmmn
+  mmkkkmmnon
+   mnnommn
+    nnnn
+:far
+   kkkk
+ kkkkkkkk
+ kknnkkkk
+ knWWWkkkk
+kmnWWWkkkk
+kkknnkkkkk
+kkkkkkkkkk
+kkkkkkkkkm
+ kkkkkkkmm
+ kkmmkkmmn
+  mnommmn
+   nmnnn
+:sun
+   mkkk
+ kkkkkkkk
+ knnkkkkn
+knWWkkkkn
+kWWWkkkkk
+kknnkkkkk
+kkkkkkkkk
+kkkmkkkkm
+ knomkkmn
+  mmnmmn
+:lash
+                     f
+                    fk
+               f   fkm  m
+              kk ffkm fkm
+              kkkkmmfkkm
+  c      mf  mkkkkkkkkm
+   bc  mfmmfmkkkkkkkma
+    amfkkkkkkkkkmmbbab
+   fmkkkkkkmmmmmcaaa
+  fkkmmdcdba   caa
+ fmfdcba       b
+ mcba
+:tuft
+      aa          ab
+   aaeeb     a   beeaa
+ abbeeaa  aae  aaaeeaa
+bbeaa  abeeaaaaaeea
+bea  aaeeeaaeaea     ab
+a  aaaeea  eee  a aab
+  baae   aae   aaaac
+  ab   baa    abbb
+:fluff
+          ba
+      b  abe  a
+     baaaeeaab
+ a  aeeeeeaac
+ baaaeeeeaab  c
+aabaaaaeaabab
+   bbbaaabbc
+     cbbbc
+:nose
+   hhgg
+  gGLLGg
+ hGLLLGg
+ hGLLGgu
+hGGGGggu
+ ggugurh
+  uurrh
+:mist
+      ab
+  a    bea     aba
+  baaa  bee aaaab
+   beeaabeeaa  ab
+  aaeeeeeeeaaaba
+  beeaeeeaaaabcb
+   baaaabbcccbb
+    cabbbbc
+:petal
+   L
+  GgG
+LGrhrGL
+ ghrhg
+  GgG
+   L
+:silk
+   t
+  tT
+  Tt
+ tT
+ tT
+ Tt
+ t
+:thread
+    g
+ ggGg
+ gGg
+  gu
+   gG
+    ggg
+:tip
+         b
+       aab
+      aeea
+    baeeab
+   beeeeaa
+ a aeeeaa
+  baeeab  b
+ baaeeaabb
+  baaaab
+   bcbc
+:pad
+      GGGG
+    GLLGG       u
+  GGLLG   u    u
+  GGG    uu    h
+        uh    uh
+      uhh    uh
+      hh    uh
+:almond
+     mkkkkkkmm
+   mkkkkkkkkkkm
+  mkkkkkkkkkkkkm
+ mkkkknmmmmkkkkm
+ mkkWWeWkkkkkkkkm
+ mknWWWWkkkkkkkkm
+ kkknWWmkkkkkkkkm
+ kkkkkkkkkkkkkkmm
+ kkkkkkkkkkkkkkmm
+ mkkkkkkkkkkkkmmn
+ mmmkkkkkkkkkmnnn
+  mnoomkkkkmnnnn
+  mnonommmmmnnnm
+   mnnnnnnnnnnm
+     mmmmnnmm
+:lid
+    cb        b
+     bac    ab
+       ccbaacbc      b
+      aaabccbb   bccb
+   aaaaabaaaaaabbccba
+ bbbaaaeaaaeeaabbaa
+adbaabaeeeeeaaaaabb
+  acbaabeeaaabbcdd
+   abadccccddaaba
+      bbbbcbba
+:amber
+    nkkkmm
+   mkkkkkkm
+  mkkkkkkkmm
+ mknWekkkkmm
+ mkWWWkkkkkm
+ kkWWnkkkkkm
+ kkkkkkkkkkm
+ mkkkkkkkkmm
+ mmmkkkkkmmm
+  mnokkkmmmn
+  nnommmnnn
+    nnnnnn
+:beard
+   aabcbbbccaaabbbbbbbbaaabbbbaaaabeaaababcccccbd
+   aabbbbbbbbaaaeeeeaaaaaaeeeeaaabbbaaeaaabbccbcd
+    baaeeeaaabbaaaeeeaaaeeeeaabaaabcbaaaabbcccccd
+    baabbbbaaaaaeeeeaaaeeaaabbbbbaaabbbabaabcddc
+     bbaaaaaeeaaaaaaabaaaaaabbaaeeeaaabaacccddc
+     cbaeeaaabbbbaaaaeaabbaaaaeeeaababbbcccddc
+      cbaaabbaaaaabeaaeeaaaaeeaabbbcbcbbccddc
+       cbabbaaaeeaaaaaeeeaaaaaabbccbbabccddc
+        cabaaaeaaabaaeeeaaabbbbcccaaaabccdc
+         ccbaaaabaaeeaabbcccabaaeeaaabcddc
+          bcbabaaeeaaaabbaaebaeaaaabccdd
+            ccbaaaaaabbbaaaeaaaabbbccdd
+              bccaabbbaaeeeaababbccc
+                bcbaaaaeeabbccbccc
+                  bbbabaababccc
+                      bbbb
+:farclose
+        bbaaac
+  baaaeaabbbba
+  bbaaeeaabab
+    bbbaaaaaac
+ m  cccccbbbac
+ fm  mfffddcc
+  mkmmkkkkkkmm
+ fmmkkkkmmdfd
+   mkkmmf
+  fkm
+  ff
+:tassel
+   c       b
+ aaeea    beeab      ab
+ abbeeaaaaaeaaaab    ea
+baaabbaaaabccaaaaaaaab
+  aabbcbcccdfdccbbbaa
+  fcdddfmmkkkmmmffddc
+  mkmmmmkkmmmmkkkkmm
+  kmffmm       mmmkm
+:soft
+  caeeeeaaabbccaabbbaaeaa
+  bbaaeaaaeeabbbaeeeaaaaabc
+   abbaaaeeeaaaaeeeaababbc
+    cbbbaaaeeeaabaabaabc
+         bbbbaaabca
+:gold
+      G  g
+   gggG  gu
+  gGgg    gg
+ gLLg     Gg
+  gggg   gg
+    ggggg
+     ug
+:glint
+  kkmm
+ kkkkmm
+ kkkkmm
+mkkkmmm
+ kkmnn
+:shut
+          aabbaaeaaaab
+     aaaaaaaaabaabbcbbbbbb
+  aaeeeaaeeabbbccccccccbbaaba
+baeeeaaaabbccddddffffddcccbbaaaaa
+baaabbccddffmmmmmmmmmmmffddccbbbaaaba
+bbcddffmmmmmmmffffffffmmmmmffdccbbbaaa
+cdffmmffhhrrrgggggggrrrhhhffmmffdcbbaabb
+dhhhhhgggggggGGGGGGGggggggrrrhhhffdccbbbab
+ bhhggggrrrrrrrrrrrrrrrrrrrrgggggrhhhccbaab
+  ccdddhhhhhhhrrrrrrrrrrhhhhhggggggddccbaab
+    abbcccdddhhhhhhhhhhhhhhhddddcccbbaaaaab
+     baeaaaaaabbbcccccccccccbbaaaeeaaaabbc
+:root
+            cccdd
+       bbbccccddff
+     bbbccddffmmf
+  bccddffmmmmm
+ cddfmmmmm
+ dfmmm
+ mm
+:join
+    aaeeeaaabbaab
+  abaaeeaaabbbbabbbaa
+  aabbbabbbbbbaaaabba
+   bbacccccccccbbbabba
+      bbaaaaaabbccc
+:eyefold
+     ccbaaaabbbccaaabbb
+  aeeaaeebbaaeeaaaaeeeaa
+ aaaaabbbbaaaaabbbbaaeaabb
+cbbbaaccbbcccddccbbbbbbccbb
+ bbbbbbbcddfffmmffdddcbbcccb
+   ccdfffmmmkkkkkkmmmmmmdcc  m
+  fmkkkkkkkkkkmmmmmkkkkkkkkkm
+ mmkkmffffdd       mmkkkkkkkmm
+ fm                 mmmkkkkm
+                         mmm
+:jaw
+                                         bccca
+                                        bbabc
+                                       bbaaca
+                                     bbaaeac
+                                   bcaaeaaab
+                               aaeebbbaaaaac
+                             aeaaaabaaaaabc
+                          aaeabbbaaaaabbbc
+                        aaeaaaabbbbbabbbc
+             aaaaeaaaabaeeaaabbbbbbbcccc
+       aeeeeaaaaaaaeeeaaaaabbbbbccccccd
+        abaeeaabbbbaaabbbbbccccccccdd
+         baaabbbbaaaabbccccccccccdd
+          abbaaaabbbbbcccccdddcdd
+            abccbbbbcccccddcc
+:turn
+     cbba
+   bbaabaaab          b
+  baaeeeaaaaabbbbaaeeeaa
+ baaaaabbaaaeeaaaabaaaaaab
+  aaabbbbbbaaabbbaabbbcddd
+  bbccbbbccccccccdddddfffc
+   ccddcccdffffmmkkkkkkkm
+   fffmmkkkkkkkkkkkkmmffm  m
+    mfmmkkkkkmffddcffmmkkkkm
+                       mfmk
+:fold
+  mmmmmmmmmmkkkkmm
+    fffmmmmmkmmmff
+     dddffffffdd
+      bbbccccc
+:listen
+         abcbbbbbaa
+      aabcddddcccbbaa
+    abcffmmmfffddccbbaaa
+   bcfmmmmmmmmvvffdccbbbabb
+  bffvxxxxvvvvvvvvfffdccbaabb
+  bdhhhrrrrrrrrrxxxvffffdccbbbaab
+  bcdgggghhhrrrrrrxxxvvvvffddccbbaaab
+  bbcddhhggggggghhrrrrrxxxvfffdccbbbaabb
+    aabccddddhhggggghhhrrrxxvvvffdcbbaabaa
+     baaaaabbbccdddffhhgggggghhhffdcbbaaaeab
+     aaeeaaeaaaabbcccddddfffffddcccbbaaaaaba
+      abaaaeeeeaaaaabbbbcbbbbbbabaaeeeaaba
+         aaaaeeaabbaaeeeeaeeaeeeaaaabaabc
+           abbbbbbaaaaaaabaaaeaaabbbbc
+              bbbbaaaabbaaabbabbcac
+:smile
+          vvxxxxxvvvvv
+        vxrrrrrrrrrrrrxxvvvv
+      vxrrrriiiiiiiiiirrrrxxxvvvv
+     vxrrrijjjjjjjjjjjjjiiiirrrrxxxxv
+     xrrriijjjjjjjjjjjjjjjiiirrrrxxv
+      rrriiiiijjjjjjjjjjjiiirrrrrrr
+        rrriiiiiiiiiiiiiiiirrrrxx
+           rrrrrrrriiiiiirrrxx
+:hock
+  nnffdddffddcdd
+  nffddcdccbbcdff
+   mffdcccccdfffm
+   nnmffddffffmnn
+   noonnnmmmmnono
+  onogooonnnnnogo
+  noggoonnoonnogo
+  noggoonooonnooo
+ nnnooonnnooonnon
+:shag
+    ccccddc
+    aabbbbcdddfc
+   baaaaaabbbbbcccd   b
+  aeeaeeaaaaabccbbccbbb
+  aaeaaaabbbcbccbbaaab
+   aaaabbccdcbbbaaaa
+    bbbccddcbbaaeabb
+    bbcddccbaaaabc
+     cc  baeeaab
+        baaabb
+        aab
+:cheek
+    cabbbbaa
+   aeeaaaabaabbb    aab
+  aaeaaaaaeaaabbaaeeea
+  eeaaaabaeaaaaaaeaab
+   aabbbbaaabaabaab
+       ccbbbaab
+:claw
+  ooggGGgggg
+  ggGGLGGggo   go
+ gGGLGGgggoou  gog
+ gGGGggggooou  ggo
+uoggggoooon   ogoo
+ ooogooonnn  nooo
+:heel
+    cbbbaaaabbaa
+  bbaeeeeeeeaaaab
+ baeeaeaaabbbbbbc
+ abaaabbccccccdc
+  bbbccdffdddf
+   cdfooggggoo
+   foggGLGGGgo
+   oggGGGGgggou
+  oogGgggougggo
+:rim
+     rxxrr
+  rhhggggghhrr
+ rhggGLGGgggh
+rhgggGGgghh
+ugguuhhhh
+ugghh
+ gg
+:throat
+            bbbbaaa
+      bbaabbccdddddccbbbbaaa
+   abbccdddffffvvvvffffdccbbbaa
+ aabccffvvppppppppppppppvffddccbbbaa
+ bcdhhrrrxxxxxxxxxxxxxxxxxxxhhffdccbbbaa
+ bcdgghhrrrrrrxxxxxxxxxxrrrrrhhffdccbbbaaa
+  abcdhhgggggrrrrrrrrrrrrgggghffdcccbbbaab
+   aabbccddhhggggggggggggghhddcccbbbaaaac
+    aaaabbbccddddhhhhhhddddcccbbbaaaeeabc
+       aeeaaabbbbbccccbbbaaabeaaaeaaabbc
+         baaaaeeeeeeeeeeeeeeeaaaaabbbcc
+:down
+      bbccbbaaaaaabbccbbb
+  abeeaaaabbbaabbccaabbaaab
+ aaaaeeeeaaaaaaaeeeaaaabbbcc
+  baaeeaaaeaaabbbaaeeeabaac
+  aabbaaabbaaaeaaabbcccbba
+    abbbbcccccbaaaaabbcc
+      cccbbbbbabbbbc
+:shimmer
+       beeaa
+     baeaaab
+   abeeaaab
+ bbeaaaaabb
+ aeeabbaac
+  abbbcc
+:curve
+   xvv
+   rxvvv                          vf
+   grxxxxvv                   vvxxhg
+   dghrrrrrxxxvvvvvvvvvvvxxxxrrrrhgc
+    cdhggrrrriijjjjjjjiiirrrrggghdc
+     cddhhggggrrriiiiirrrrggghhddcb
+      abccdddffhhhggggghhhffddccbba
+       aabbbcccddddddddddcccbaaaab
+         aaaeaaabbbbbbbbaaaaaeeab
+:closefur
+  abbbcccccddddddddcccccbbbbb
+   aeeaabbbbbbbccccbbaaaaaaaabb
+    aeeaaaeaaaaaabbbaaeeaaab
+      baaabbbaaeeaaaaaaaaaa
+         bbcccbbbbbabcc
