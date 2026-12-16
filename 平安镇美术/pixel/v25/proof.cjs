@@ -32,6 +32,7 @@ async function run() {
       }
       const check = () => p.evaluate(() => Promise.all([...document.images].map((im) => im.decode())))
       await check()
+      assert.equal(await p.locator('#raw').getAttribute('href'), 'O/stand.png')
       assert.equal(await p.locator('.pick').count(), 4)
       assert.equal(
         await p
