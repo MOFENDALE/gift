@@ -5,6 +5,7 @@ from .thread import (
     BACK,
     BETWEEN,
     DOWN,
+    EDGE,
     FRONT,
     HALF,
     KNOT,
@@ -70,8 +71,12 @@ ANGLES = {
 }
 
 
+# edge 只作转面中间稿，不进入七向静态板。
+POSES = {**ANGLES, "edge": (EDGE, 28, 41, 48, 0, 59, 54)}
+
+
 def head(view="three", mood="calm", size=35, blink=0, gaze=0, swing=0):
-    template, bun, stud, near, far, nose, lip = ANGLES[view]
+    template, bun, stud, near, far, nose, lip = POSES[view]
     im = Image.new("RGBA", (96, 96))
 
     def x(n):
@@ -99,7 +104,7 @@ def head(view="three", mood="calm", size=35, blink=0, gaze=0, swing=0):
     else:
         base(bun - 5, 32, PIN[35])
     down = view == "down"
-    swing = round(swing)
+    swing = round(swing) - int(view == "edge")  # 耳根先转，坠珠晚一格。
 
     def jewel(cx, cy, pattern):
         stamp(im, cx - max(map(len, pattern.split("/"))) // 2, cy, pattern)
@@ -196,7 +201,11 @@ def head(view="three", mood="calm", size=35, blink=0, gaze=0, swing=0):
     eye(near, False)
     if far:
         eye(far, True)
-    if view in ("between", "side"):
+    elif view == "edge":
+        # 远眦从鼻梁后只露一线，半眨与全闭继续收短。
+        slit = 2 if mood in ("closed", "laugh") else blink
+        stamp(im, x(60), y(54), ("a/I/i", "./a/i", "./a")[slit])
+    if view in ("between", "edge", "side"):
         stamp(im, x(nose), y(58), "L/.h/.d" if size > 23 else "L")
     else:
         stamp(im, x(nose), y(57 + down * 2), NOSE[size])

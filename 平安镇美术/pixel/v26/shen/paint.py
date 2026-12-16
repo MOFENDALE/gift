@@ -45,9 +45,9 @@ CUES = [
     (74, (546, 617, -5, 0, -2, -4)),
     (79, (546, 616, -7, 2, -3, -6)),
     (85, (546, 616, -6, 1, -2, -6)),
-    (89, (546, 616, -9, 3, -3, -9)),
-    (93, (546, 616, -14, 6, -4, -13)),
-    (95, (546, 616, -17, 8, -5, -16)),
+    (86, (546, 616, -9, 3, -3, -9)),
+    (89, (546, 616, -14, 6, -4, -13)),
+    (91, (546, 616, -17, 8, -5, -16)),
 ]
 
 # 后撤时远近脚轮换接重，纵向值为当格提鞋高度。
@@ -106,7 +106,7 @@ def shifts(im, source, rows):
 
 
 def expression(f):
-    if f in (10, 11, 60, 61, 90):
+    if f in (10, 11, 60, 61, 87):
         return 'blink', 'smile' if f >= 60 else 'rest'
     if f < 5:
         return 'rest', 'rest'
@@ -114,7 +114,7 @@ def expression(f):
         return 'low', 'rest'
     if f < 55:
         return 'look', 'part' if f >= 48 else 'rest'
-    if f < 65 or 74 <= f <= 81 or f >= 93:
+    if f < 65 or 74 <= f <= 81 or f >= 88:
         return 'smile', 'smile'
     return 'low', 'call' if f < 74 else 'smile'
 

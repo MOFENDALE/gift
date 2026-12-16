@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>回灯渡 · 一家人｜平安镇人物画册</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #ffdca0;
+      --ink: #181d2b;
+      --line: #414459;
+      --muted: #c3bfcd;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: #fff1dc;
+      font:
+        16px/1.55 'Microsoft Yahei',
+        sans-serif;
+    }
+    a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    main,
+    header,
+    footer {
+      width: min(1140px, 94%);
+      margin: auto;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    header {
+      padding: 19px 0;
+      justify-content: space-between;
+    }
+    nav {
+      gap: 18px;
+    }
+    header,
+    small,
+    footer {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    b {
+      color: var(--gold);
+    }
+    img,
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    img {
+      image-rendering: pixelated;
+    }
+    h1,
+    h2,
+    h3 {
+      font:
+        normal clamp(27px, 4vw, 42px) 'STKaiti',
+        'KaiTi',
+        serif;
+      letter-spacing: 0.1em;
+      margin: 6px 0 12px;
+    }
+    h2 {
+      font-size: 30px;
+    }
+    h3 {
+      font-size: 22px;
+    }
+    section {
+      border-top: 1px solid var(--line);
+      margin: 38px 0 0;
+      padding: 28px 0 4px;
+    }
+    p {
+      margin: 7px 0 14px;
+      color: var(--muted);
+    }
+    .hero {
+      position: relative;
+      background: #263152;
+    }
+    .hero a {
+      display: block;
+    }
+    .hero img {
+      max-height: 72vh;
+      object-fit: contain;
+    }
+    .row {
+      margin: 12px 0;
+    }
+    .row > a {
+      margin-left: auto;
+    }
+    button {
+      background: #262e43;
+      border: 1px solid #525972;
+      color: inherit;
+      padding: 0.45em 0.92em;
+      border-radius: 4px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover,
+    button[aria-pressed='true'] {
+      color: #162238;
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 9px 0 15px;
+    }
+    .three,
+    .two {
+      display: grid;
+      gap: 15px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #blind {
+      max-width: 840px;
+      margin: auto;
+    }
+    #answer {
+      color: var(--gold);
+    }
+    .actor {
+      background: #585367;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .actor img {
+      width: 100%;
+    }
+    .raw {
+      font-size: 14px;
+      display: block;
+      text-align: center;
+      padding-bottom: 8px;
+      color: white;
+    }
+    .detail {
+      overflow: auto;
+      max-height: 74vh;
+      background: #353045;
+    }
+    .detail img {
+      margin: auto;
+    }
+    video {
+      aspect-ratio: 16/9;
+      background: #242434;
+    }
+    input {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+    output {
+      font: 16px monospace;
+    }
+    footer {
+      padding: 40px 0 70px;
+    }
+    .shots img {
+      image-rendering: auto;
+    }
+    #window {
+      overflow-x: auto;
+    }
+    .phone {
+      margin: auto;
+    }
+    .phone img {
+      image-rendering: auto;
+    }
+    article {
+      margin: 26px 0;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+    @media (max-width: 700px) {
+      body {
+        font-size: 14px;
+      }
+      nav {
+        gap: 12px;
+      }
+      .two,
+      .three {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+      .actor {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      header {
+        padding: 13px 0;
+        gap: 6px;
+      }
+      section {
+        margin-top: 22px;
+        padding-top: 18px;
+      }
+      .row {
+        gap: 7px;
+      }
+      button {
+        padding: 0.46em 0.68em;
+      }
+      .hero {
+        width: 100vw;
+        margin-left: -3vw;
+      }
+      .hero img {
+        max-height: none;
+      }
+      h2 {
+        font-size: 24px;
+      }
+      #mobile {
+        width: 100vw;
+        margin-left: -3vw;
+        padding-inline: 3vw;
+      }
+      #window {
+        margin: 0 -3vw;
+      }
+    }
+  </style>
+  <header>
+    <a href="../../平安镇画册.html">平安镇　／　回灯渡</a>
+    <nav>
+      <a href="#play">试演</a><a href="#choose">比例</a><a href="#actors">原画</a><a href="#details">细看</a
+      ><a href="#town">合景</a><a href="#mobile">手机</a>
+    </nav>
+  </header>
+  <main>
+    <h1>桥上，一家人</h1>
+    <div class="hero">
+      <a href="world.png"><img src="world.png" alt="平安桥上，晚娘看着挥手的阿禾，沈阿婆俯身迎接小狮子" /></a>
+    </div>
+    <div class="row">
+      <b>人物试稿　2.6</b><small>林晚娘 · 阿禾 · 沈阿婆</small
+      ><a href="../v25/index.html">醒狮已定稿　02 / O · V2.1 原版 ↗</a>
+    </div>
+    <section id="play">
+      <h2>一声招呼</h2>
+      <div class="row" id="clips"></div>
+      <video id="film" muted playsinline preload="auto" aria-label="无声动作试演"></video>
+      <input id="time" type="range" min="0" step="1" value="0" aria-label="逐帧时间轴" />
+      <div class="row">
+        <button id="go">播放</button><button id="again">重播</button><button id="prev">上一帧</button
+        ><button id="next">下一帧</button><button id="half" aria-pressed="false">半速</button
+        ><button id="loop" aria-pressed="false">循环</button><output id="frame"></output
+        ><a id="save">打开 MP4 ↗</a>
+      </div>
+      <div class="row" id="marks"></div>
+      <small
+        >无声 · 每秒 24 格。点击画面播放或暂停；停下后可用左右方向键。狮子用原版定姿，观察人物的回应。</small
+      >
+    </section>
+    <section id="choose">
+      <h2>哪一位是林晚娘？</h2>
+      <p>同样的青袄与发髻，同样的站姿和身高。先记下一个号码，再看比例。</p>
+      <a href="ratios.png"><img id="blind" src="ratios.png" alt="林晚娘三组同高盲选" /></a>
+      <div class="row">
+        <button id="reveal" aria-expanded="false" aria-controls="answer">看比例</button
+        ><span hidden id="answer"
+          >01　C · 约 6.9 头　　02　B · 约 6.5 头　　03　A · 约 5.5 头。B 先试演，人物尚待选定。</span
+        >
+      </div>
+    </section>
+    <section id="actors">
+      <h2>三代人的冬装</h2>
+      <p>点八姿板打开大图，点下方小像打开独立透明 PNG。</p>
+    </section>
+    <section id="details">
+      <h2>逐粒看原画</h2>
+      <div class="row" id="sheets"></div>
+      <div class="row" id="zoom"></div>
+      <div class="detail">
+        <a id="raw"><img id="plate" alt="" /></a>
+      </div>
+      <p>点图打开原件。放大时可在框内横向、纵向移动；同高对照经过排版缩放，不是素材原格。</p>
+    </section>
+    <section id="town">
+      <h2>回灯渡 · 同一场雪</h2>
+      <div class="two shots" id="scenes"></div>
+    </section>
+    <section id="mobile">
+      <h2>手机横幅</h2>
+      <p>按 CSS 像素原宽显示。屏幕比样张窄时，可横向滑动。 <a href="phone.png">三屏对照 ↗</a></p>
+      <div class="row" id="sizes"></div>
+      <div id="window">
+        <div class="phone">
+          <img src="world.png" alt="合影手机预览" /><img src="bridge.png" alt="牵手手机预览" /><img
+            src="door.png"
+            alt="门前手机预览"
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="../index.html">历次试映</a>　·　<a href="../v25/index.html">原狮五姿</a>　·　<a href="README.md"
+      >原稿与重建</a
+    >　·　<a href="../../../醒狮拜年交接/DNF人物原画观察.md">研究记录</a>
+  </footer>
+  <script src="album.js"></script>
+</html>

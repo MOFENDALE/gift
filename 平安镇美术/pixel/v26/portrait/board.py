@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import ANGLES, MOUTH, TOP, head
+from . import ANGLES, MOUTH, POSES, TOP, head
 
 OUT = Path(__file__).parent
 INK, JADE, GOLD, ROSE = "#271f30", "#15504e", "#ffda89", "#953f39"
@@ -106,7 +106,7 @@ def check():
     profile = head("between").getchannel("A")
     assert profile.getpixel((63, 58)) and not profile.getpixel((61, 64))
     for size, top in TOP.items():
-        for view in ANGLES:
+        for view in POSES:
             a = head(view, size=size).getchannel("A")
             assert a.getbbox()[1] == top and not any(a.histogram()[1:-1])
             assert a.crop((46, 69, 62, 70)).getbbox(), (view, size)

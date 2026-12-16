@@ -89,6 +89,30 @@ YUUUVVUYZZZY
 XZZUUUYUUZY
 .XZZUUXYYZX
 ...YXXYYYX"""
+CURL = """
+....YZZY
+...YUVVUZX
+..XUVVUZZX
+.XUVVVUYY
+XZUVVVUUY
+YUVVVVUZZX
+YUVVVVYUUY
+YUUVVUYZZY
+XZZUUYUUZX
+.YXZUXYYX
+...YXXX"""
+BEND = """
+......YZZY
+.....YUVVZX
+...XYVVUZYX
+..XUVVVUY
+.YUVVVVUY
+XZUVVVUZZZX
+YUVVVVYUVUY
+YUUUVUYZZZY
+XZZUUYUUZY
+.XZZUXYYZX
+...YXXYYX"""
 HALF = """
 ........YZY
 .......YVUY
@@ -102,6 +126,32 @@ YUUUVUYZZZY
 XZZUUYUUZY
 .XZZUXYYZX
 ...YXXYYX"""
+EXTEND = """
+..........YZY
+........YUVUY
+......YUVUZY
+....XUVVUY
+..XYUVVVUY
+.YUVVVVVUY
+XUVVVVVZZZY
+YUVVVVYUVUY
+YUUUVUYZZZY
+XZZUUYUUZY
+.XZZUXYYZX
+...YXXYYX"""
+STRAIGHT = """
+............YZX
+.........YUVVUY
+.......YUVVUZY
+....XUUVVUYX
+..XYUVVVVUY
+.YUVVVVVVUY
+XUVVVVVVZZZY
+YUVVVVVYUVUY
+YUUUVVUYZZZY
+XZZUUUYUUZY
+.XZZUUXYYZX
+...YXXYYYX"""
 WAVE = """
 .....XY
 ...XYUUXYX
@@ -120,24 +170,26 @@ XUVUVVVVUUY
 ....XZZYX"""
 
 
-def reaching(stage):
+def reaching(stage, early=False):
     im = paper()
     # 食指短弯、露腹、半伸、拉直，伸到时才压下其余三指。
-    wx, wy, fingers = [
-        (39, 150, FIST),
-        (42, 145, FIST),
-        (44, 140, FIST),
-        (47, 135, HALF),
-        (50, 132, HALF),
-        (52, 130, POINT),
-        (54, 129, POINT),
-        (55, 128, POINT),
-        (54, 129, POINT),
+    wx, wy, ey, top, fingers = [
+        (39, 150, 153, 4, FIST),
+        (42, 145, 151, 4, FIST),
+        (44, 140, 148, 4, FIST),
+        (45, 138, 146, 5, CURL),
+        (47, 136, 144, 6, BEND),
+        (50, 134, 143, 8, HALF),
+        (51, 132, 142, 8, EXTEND),
+        (52, 130, 140, 8, STRAIGHT),
+        (54, 129, 138, 8, POINT),
+        (55, 128, 138, 8, POINT),
     ][stage]
     # 每一列是袖长的一格，依上下光面织进肩和臂。
     arm = paper()
     elbow = (wx + 16) // 2
-    ey = [153, 151, 148, 144, 142, 140, 139, 138, 138][stage]
+    if stage == 8 and early:
+        ey = 139
     bands(
         arm,
         f"""mrctvtcram
@@ -191,7 +243,7 @@ def reaching(stage):
             wy - 10 + j,
             row,
         )
-    stamp(im, wx, wy - (8 if stage >= 3 else 4), fingers)
+    stamp(im, wx, wy - top, fingers)
     return im
 
 

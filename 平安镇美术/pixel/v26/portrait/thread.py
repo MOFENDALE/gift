@@ -261,6 +261,49 @@ kbbbbaahdkadhhhhhhllllllllllhx
 ..kk
 """
 
+# 近侧 → 全侧：眉弓转进轮廓，耳廓已露，金坠尚在耳后。
+EDGE = """
+............kkkkkkkkkk
+.........kkkpuuuuupppukk
+.......kkuusswwuuuppppuukk
+......kuswwuuppppbbbbpuwwupk
+....kkuswuupppbbbbbppuuppuupk
+...ksusuupppbbbbbbpuupbbbppupk
+..kusuuppbbbbbbbpuuppbbbbpppbk
+..ksuppbbbbbbpuuuppbbpppkbbpbpk
+.ksuppbbbbbpuuuppbbppppkakbbppk
+kuppbbbbpuuupbbpppppakadhakbbpk
+kuppppuuuppbbpppppkaadhhhdakbpk
+kpppuuuppbbppppkkaaddhhhhhhdkpk
+kppsuuppbbppppkaddhhhhlllhhddkk
+kpsuppbbbpbbkadhhhlllllllhhhdk
+kpuupbbpbpkadhhhhhllllllllhhda
+kupbbpppbpkadhhhhhlllllllllhha
+kppppbbpbpkadhhhhhlllllllllhha
+kppbbbppbakadhhhhhlllllllllhha
+kppbbbpkaadkadhhhhlllllllllhhd
+kbbbbbahhddkadhhhhlllllllllhhd
+kbbbbbaaadakadhhhhlllllllllhhx
+.kbbbadxdhakadhhhhllllllllllha
+.kbbbbaadhkkaddhhhlllllllllllha
+.kbbbpbaahkkaddhhhlllllllllllhLa
+..kbbpkbaakkdddhhhhlllllllllhha
+..kbbkkpkkpkadddhhhhllllllhddxa
+...kbbkpkkpkadddhhhhhlllllhha
+...kbpkpkbbkadddhhhhhlllllhda
+....kpbpkbbkadddhhhhhhhhhhhda
+....kbbpkbkkaadddhhhhhhhhhhda
+....kkbpkbk.baadddhhhhhhhhhda
+...kpbkkbk.....aaaddhhhhhhhda
+...kbk.kbk........aaddhhhhda
+..kpbk..kbk.........aaddhda
+..kbk....kk...........aaaa
+.kbk.....k
+.kbk
+.kpk
+..kk
+"""
+
 SIDE = """
 .............kkkkkkkkk
 ..........kkkppuuuuuupkk

@@ -4,9 +4,8 @@ from hashlib import sha256
 from pathlib import Path
 from sys import argv
 
-from PIL import Image, ImageDraw
-
 from paint import CUES, FAR, NEAR, actor, tween
+from PIL import Image, ImageDraw
 from room import gate
 
 
@@ -39,6 +38,7 @@ def render(folder):
     folder.mkdir(parents=True, exist_ok=True)
     hashes = set()
     total = sha256()
+    hold = None
     for f in range(96):
         im = compose(f)
         assert im.getbbox() == (432, 0, 960, 540), f
@@ -49,7 +49,12 @@ def render(folder):
             raw = test.tobytes()
             assert test.mode == 'RGBA' and test.size == (960, 540) and raw == im.tobytes(), f
             total.update(raw)
-            hashes.add(sha256(raw).digest())
+            digest = sha256(raw).digest()
+            if f == 91:
+                hold = digest
+            if f > 91:
+                assert digest == hold, ('final hold', f)
+            hashes.add(digest)
     print(len(hashes), 'distinct / 96', total.hexdigest())
 
 

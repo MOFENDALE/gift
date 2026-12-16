@@ -638,6 +638,55 @@ xtpLLLpppsx
 
 # 原板锁定上方 23 格；以下为合片时补绘，不进入原板排布。
 ACTING = {
+    (24, 'curl'): (35, 36, """
+.sstttssx
+.sttppttx
+.stpppptx
+.stppLpts
+.sppLLLts
+.tLLLLLptx
+.tLLHLLLpx
+spLHHLLLptx
+spLLLLLpptx
+spLLLpLLptsx
+spLLppLLppss
+spLpLpLLppttx
+spLpLLpLLptpsx
+spLpLLpLHpspLx
+spttpLpLLpsppx
+spttptptLptss
+xptpLttppLxx
+.stpLspLpLx
+.xtsptLLspLx
+..xsptpLspLx
+....sptLpxps
+.....xtppxx
+......stLpx
+.......stpx
+........xx
+"""),
+    (24, 'slope'): (35, 36, """
+.sstttssx
+.stpptttx
+.stpLpLptx
+..tpLLLLpsx
+..spLLHHLpts
+..spLLHLLLptx
+..stpLLLpLpps
+..stppLLLpLptx
+.sppsppLppLptx
+.sLptsppLLpLptx
+.stpxstpLLptLps
+..ss.xtpLLpspLpx
+.......tpLptsLps
+.......stLptstps
+........spLptsts
+.........spLttsx
+..........tpLpx
+...........tps
+............ss
+.............x
+"""),
     (24, 'invite'): (34, 34, """
 ................ss
 ..............spLpx

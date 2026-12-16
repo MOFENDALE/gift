@@ -44,7 +44,7 @@ def linboard():
     from lin.pose import poses
 
     a = paper(
-        1600,
+        1920,
         1740,
         "林晚娘   /   青枝报春",
         "原稿 240 × 256　·　脚线固定，弯腰不补高。按 3× 查看腕根、翻袖和前后襟。",
@@ -53,12 +53,15 @@ def linboard():
     for i, (k, p) in enumerate(shots.items()):
         assert p.getbbox()[3] == 240
         p.save(root / "lin" / f"{k}.png")
-        x = 190 + i % 4 * 400
+        left, _, right, _ = p.getbbox()
+        center = 240 + i % 4 * 480
+        x = center + (240 - left - right) * 3 // 2
+        assert x + 3 * (right - 120) < center + 240, k
         y = 143 + i // 4 * 798
         put(a, p, x, y, 3)
         text(
             a,
-            x - 62,
+            center - 62,
             y + 733,
             ["自然站立", "右斜", "侧身", "背向", "低看阿禾", "转身招呼", "递手", "俯身迎狮"][i],
             27,

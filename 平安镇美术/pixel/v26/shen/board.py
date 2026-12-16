@@ -1,8 +1,7 @@
 """八姿取演员原格，放大只用整倍最近邻。"""
 
-from PIL import Image, ImageDraw, ImageFont
-
 from paint import HERE, POSES, actor
+from PIL import Image, ImageDraw, ImageFont
 
 
 def build():
@@ -25,13 +24,13 @@ def build():
         sheet.paste(crop, (x, y), crop)
         label(x + 20, y + 43, f'{i + 1:02d}', 28, '#fed69a')
         label(x + 20, y + 754, name, 32)
-        label(x + 320, y + 754, f'F {f:03d}', 24, '#c99974')
+        label(x + 306, y + 754, 'F 091–095' if f == 95 else f'F {f:03d}', 24, '#c99974')
     for j, (f, name) in enumerate(
-        ((0, '站'), (16, '搭'), (19, '扣'), (51, '松'), (65, '侧'), (71, '展'), (79, '招'), (95, '迎'))
+        ((16, '搭'), (19, '扣'), (62, '并'), (63, '根'), (71, '展'), (79, '招'), (89, '翻'), (91, '迎'))
     ):
         x, y = 151 + 229 * j, 1816
         im = actor(f)
-        a, b = [(79, 146), (52, 99), (51, 100), (53, 100), (59, 77), (65, 70), (70, 74), (42, 105)][j]
+        a, b = [(52, 99), (51, 100), (62, 100), (61, 93), (65, 70), (70, 74), (46, 101), (42, 105)][j]
         patch = im.crop((a - 18, b - 18, a + 18, b + 18)).resize((180, 180), 0)
         draw.rectangle((x, y, x + 179, y + 179), '#504958')
         sheet.paste(patch, (x, y), patch)

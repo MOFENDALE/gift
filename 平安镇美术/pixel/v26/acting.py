@@ -41,12 +41,13 @@ def idle(f):
         hem=hem,
         swing=ear,
         blink=blink(f, 24, 72),
+        lock=change(f, [(0, 0), (25, -1), (31, 1), (37, 0), (57, 1), (64, -1), (68, 0)]),
         gaze=-1 if 21 <= f < 32 else int(54 <= f <= 60),
         near=(
             (-20 + shift, 61 + drop),
             (-24 + shift, 96 + drop),
             (-25 + handx, 136 + drop),
-            "rest" if 31 <= f < 62 else "relax",
+            change(f, [(0, "relax"), (30, "curl"), (33, "rest"), (60, "curl"), (63, "relax")]),
         ),
     )
 
@@ -76,7 +77,8 @@ ARC = [
 ]
 PALMS = [
     (0, "far"),
-    (26, "lift"),
+    (24, "slope"),
+    (28, "lift"),
     (34, "across"),
     (38, "lift2"),
     (41, "wave0"),
@@ -97,7 +99,8 @@ PALMS = [
     (74, "lift2"),
     (77, "across"),
     (81, "lift"),
-    (87, "far"),
+    (85, "slope"),
+    (89, "far"),
 ]
 
 
@@ -105,7 +108,16 @@ def wave(f):
     sx, sy, ex, ey, wx, wy = track(f, ARC)
     face = change(
         f,
-        [(0, "side"), (10, "between"), (14, "three"), (19, "half"), (25, "front"), (68, "half"), (85, "three")],
+        [
+            (0, "side"),
+            (9, "edge"),
+            (11, "between"),
+            (14, "three"),
+            (19, "half"),
+            (25, "front"),
+            (68, "half"),
+            (85, "three"),
+        ],
     )
     shift, lean, drop, ear, hem = track(
         f,
@@ -164,7 +176,7 @@ def walk(f):
         if f <= 12
         else step(f, 24, 36, 234, 298)
         if f <= 36
-        else step(f, 48, 56, 298, 305)
+        else track(f, [(48, 298, 0, 0), (50, 299, 2, -6), (52, 301, 4, -3), (54, 304, 2, 4), (56, 305, 0, 0)])
     )
     right = step(f, 12, 24, 201, 267) if f <= 24 else step(f, 36, 48, 267, 331)
     feet = [(p - x, y - h, t) for (p, h, t), y in [(right, 235), (left, 239)]]
@@ -209,7 +221,16 @@ def pair(f):
         )
     )
     face = change(
-        f, [(0, "between"), (51, "three"), (69, "down"), (94, "three"), (99, "between"), (103, "side")]
+        f,
+        [
+            (0, "between"),
+            (51, "three"),
+            (69, "down"),
+            (94, "three"),
+            (99, "between"),
+            (101, "edge"),
+            (103, "side"),
+        ],
     )
     mood = change(f, [(0, "calm"), (60, "curious"), (73, "warm"), (97, "smile")])
     wrist = wx - 18 - x, wy - 16 - y + 240
@@ -247,11 +268,11 @@ def together(f, k):
     return group, x, kid
 
 
-def bridge(f, k):
+def bridge(f, k, with_layer=False):
     a = floor(f)
     g, x, kid = together(f, k)
     shadow(a, x, 392, 52)
     shadow(a, kid, 392, 35)
     a.paste(g, (0, 0), g)
     lion(a, "tilt", 637)
-    return a
+    return (a, g) if with_layer else a

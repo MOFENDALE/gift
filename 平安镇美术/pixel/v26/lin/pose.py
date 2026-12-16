@@ -234,6 +234,7 @@ def render(
     swing=0,
     nod=0,
     turn=0,
+    lock=0,
 ):
     b = Paper()
     back = chest == "back"
@@ -268,6 +269,13 @@ def render(
         near = ((-3 + dx, 61 + drop), (-11 + shift, 96 + drop), (-10 + shift, 136 + drop), "relax")
     sleeve(b, near, True)
     h = head(view, mood, blink=blink, gaze=gaze, swing=swing)
+    if lock and view in ("three", "half"):
+        # 鬓梢迟于头转，小幅换向；不移动眉、颏和耳根。
+        for y in range(67, 76):
+            dx = lock if y < 72 else 2 * lock
+            hair = h.crop((30, y, 39, y + 1))
+            h.paste((0, 0, 0, 0), (30, y, 39, y + 1))
+            h.alpha_composite(hair, (30 + dx, y))
     if nod:
         h = h.rotate(-nod, center=(48, 66))
     b.paste(h, dx - 48, -23 + drop + int(view == "down") * 3)

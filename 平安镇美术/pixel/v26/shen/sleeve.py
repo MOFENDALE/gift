@@ -3,18 +3,24 @@
 from itertools import pairwise
 
 from hands import (
+    BASE,
     BECKON,
     BRIDGE,
     CATCH,
     DROP,
     EDGE,
+    HALF_OPEN,
     HOLD,
     INVITE,
     INWARD,
+    JOIN,
     LIFT,
     OPAL,
     OPEN,
+    PEEL,
     REACH,
+    RIDGE,
+    SCOOP,
     SLANT,
     SOFT,
     TOUCH,
@@ -506,10 +512,9 @@ ARM = [
     (74, SHOW),
     (79, CURL),
     (84, SHOW),
-    (86, SHOW),
-    (89, HELLO),
-    (92, RISE),
-    (95, UP),
+    (86, HELLO),
+    (88, RISE),
+    (91, UP),
 ]
 
 # 每式以袖口中点记偏移。
@@ -524,7 +529,10 @@ PALM = [
     (53, -12, -7, REACH),
     (55, -13, -4, DROP),
     (58, -11, -6, LIFT),
-    (62, -11, -12, OPAL),
+    (61, -13, -8, PEEL),
+    (62, -13, -10, JOIN),
+    (63, -13, -11, BASE),
+    (64, -10, -15, RIDGE),
     (65, -9, -18, EDGE),
     (68, -9, -19, TURN),
     (71, -8, -21, OPEN),
@@ -534,10 +542,13 @@ PALM = [
     (82, -8, -18, BECKON),
     (83, -8, -19, SOFT),
     (84, -8, -21, OPEN),
-    (87, -8, -19, SOFT),
-    (89, -9, -19, TURN),
-    (91, -9, -18, EDGE),
-    (93, -11, -13, OPAL),
+    (85, -8, -19, SOFT),
+    (86, -9, -19, TURN),
+    (87, -10, -16, RIDGE),
+    (88, -12, -13, OPAL),
+    (89, -15, -12, SCOOP),
+    (90, -17, -11, HALF_OPEN),
+    (91, -18, -10, INVITE),
 ]
 
 
@@ -552,7 +563,9 @@ def arm(p, f, edge):
             for j in (0, 2):
                 marks[4 * i + j] += round(shift * k * weight)
     if f >= 60:
-        tuck, reach = tween([(60, (0, 0)), (68, (6, 0)), (86, (6, 0)), (91, (2, 5)), (95, (-6, 12))], f)
+        tuck, reach = tween(
+            [(60, (0, 0)), (68, (6, 0)), (84, (6, 0)), (87, (3, 4)), (90, (-5, 11)), (91, (-6, 12))], f
+        )
         for i in range(8):
             for j in (0, 2):
                 marks[4 * i + j] += round((tuck * max(0, i - 4) - reach * min(3, 7 - i)) / 3)
@@ -585,9 +598,5 @@ def arm(p, f, edge):
         dx, dy, hand = -15, -5, BRIDGE
     elif f in (58, 59):
         dx, dy, hand = -13, -5, BRIDGE
-    elif f in (62, 93):
-        dx, dy, hand = -13, -12, OPAL
-    elif f >= 94:
-        dx, dy, hand = -18, -10, INVITE
     p.dots((x + u) // 2 + dx, (y + v) // 2 + dy, hand)
     weave(p, marks)

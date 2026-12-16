@@ -99,7 +99,9 @@ def child(frame=None):
             )
         )
     if f >= 84:
-        im.alpha_composite(reaching(min(8, (f - 84) * 2 // 3)), (sway, dy))
+        # F087–093 每格换一次指节，F095 前送一格后回到原定姿。
+        stage = (0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 9)[f - 84] if f < 96 else 8
+        im.alpha_composite(reaching(stage, early=f in (93, 94)), (sway, dy))
     elif f >= 78:
         im.alpha_composite(rising(f - 78), (sway, dy))
     else:

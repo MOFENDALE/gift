@@ -1,5 +1,6 @@
 """V2.6 原理板。仅用人工记录和原创图形，不读参考图。"""
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 paper, ink, tea, red, gold, gray = '#fcf4df','#203838','#146a63','#af392c','#e8ad4a','#526963'
@@ -69,11 +70,12 @@ detail(1434,[
 title(1585,'03','步子先过，发梢后回','01   分层走步   /   F24–31   ·   每格 150 ms')
 tops = (100,102,100,96,97,99,100,99)
 labels=('打开','下压','交腿','提膝','换边','回摆','再交','再提')
+prev = None
 for i,(top,label) in enumerate(zip(tops,labels)):
     x=190+218*i
     y=1736+(top-96)*17
     d.line((x,1723,x,1867),'#ccc6ad',2)
-    if i: d.line((x-218,prev,x,y),tea,6)
+    if prev is not None: d.line((x-218,prev,x,y),tea,6)
     d.rectangle((x-10,y-10,x+10,y+10),red)
     text(x,y-48,str(top),29,red,True,'mt')
     text(x,1880,f'F{24+i}   {label}',29,ink,True,'mt')

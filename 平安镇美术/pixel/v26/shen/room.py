@@ -2,9 +2,8 @@
 
 from functools import lru_cache
 
-from PIL import Image, ImageChops, ImageDraw
-
 from ink import Paper
+from PIL import Image, ImageChops, ImageDraw
 
 WOOD = ['#271929', '#351c29', '#43222d', '#512831', '#643135', '#773837', '#91443a', '#af5840']
 
