@@ -155,7 +155,7 @@ def head(view="three", mood="calm", size=35, blink=0, gaze=0, swing=0):
             offset -= 1
         if thin:
             stamp(im, x(59), y(50) - raised, "aa/x" if size > 23 else "a")
-        lower = down or gaze == 2
+        lower = down or gaze == 2 or (mood == "warm" and gaze == 0)
         if size == 35 and mood in ("warm", "smile", "focus") and not small:
             offset -= 1
         if gaze in (-1, 1):
@@ -175,6 +175,12 @@ def head(view="three", mood="calm", size=35, blink=0, gaze=0, swing=0):
                             key = "I"
                         elif lower:
                             key = "F" if iy == ix == 1 and size > 23 else "I"
+                if thin:
+                    # 远眦让一粒给颧侧肤色，瞳光改赭，不在外轮廓上留白。
+                    if i == width - 1:
+                        continue
+                    if key in ("W", "F", "L"):
+                        key = "d"
                 dot(i, top + j, key)
         if second and not reverse and not thin and not down and size > 23:
             dot(width - 3, y(59), "n")

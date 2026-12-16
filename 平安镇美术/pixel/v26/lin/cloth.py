@@ -1,6 +1,5 @@
 """冬青袄。格纸横向落色；数字为每列颜色从哪一粒开始，末位为右开边。"""
 
-
 from PIL import Image, ImageDraw
 
 COLORS = """#21182e 022203c 12c304c 2344962 3466380 4688899 5a0b7b8
@@ -28,9 +27,7 @@ class Paper:
                     self.dot(c, x + i, y + j)
 
     def stitch(self, c, *path):
-        self.d.line(
-            [(self.x + x, y) for x, y in zip(path[::2], path[1::2])], fill=ink[c]
-        )
+        self.d.line([(self.x + x, y) for x, y in zip(path[::2], path[1::2])], fill=ink[c])
 
     def weave(self, strip):
         # Artist-authored cross sections, tween only the intervening runs on the native grid.
@@ -44,10 +41,7 @@ class Paper:
                     prev = marks
                     last = y - 1
                 for j in range(last + 1, y + 1):
-                    xs = [
-                        round(a + (b - a) * (j - last) / (y - last)) + self.x
-                        for a, b in zip(prev, marks)
-                    ]
+                    xs = [round(a + (b - a) * (j - last) / (y - last)) + self.x for a, b in zip(prev, marks)]
                     for c, x, r in zip(key, xs, xs[1:]):
                         if c != "." and x < r:
                             self.d.line((x, j, r - 1, j), fill=ink[c])
@@ -69,9 +63,7 @@ def spray(b, x, y, bright=True):
             y + j - 2,
             f"..{c}{d}./{c}{d}{c}{d}./.{c}{a}{c}{c}/{c}{d}{c}.{d}/..{c}..",
         )
-    b.patch(
-        x - 8, y + 3, "ee.../.cge./..ccg/...cc" if bright else "44.../.343./..334/...33"
-    )
+    b.patch(x - 8, y + 3, "ee.../.cge./..ccg/...cc" if bright else "44.../.343./..334/...33")
     b.dot(d, x + 9, y - 3)
     b.dot(c, x + 2, y - 6)
 
@@ -186,9 +178,7 @@ def lower(b, view):
             11,
             152 + i // 3,
         )
-        b.stitch(
-            "D" if c == "d" else c, 13, 163 + i, 15, 166 + i, 22, 166 + i, 28, 164 + i
-        )
+        b.stitch("D" if c == "d" else c, 13, 163 + i, 15, 166 + i, 22, 166 + i, 28, 164 + i)
     b.stitch("g", -27, 166, -19, 168)
     b.stitch("c", 8, 163, 12, 139, 13, 112)
     b.stitch("B", -24, 160, -20, 139, -20, 126, -17, 113)
@@ -206,9 +196,11 @@ def lower(b, view):
     b.stitch("D", 11, 125, 8, 138, 9, 144)
     b.stitch("G", 0, 117, 0, 119, -6, 125)
     b.stitch("A", -29, 168, -24, 152)
-    b.stitch("e", -31, 166, -26, 151)
-    spray(b, -5, 154)
-    spray(b, -3, 142)
+    b.stitch("c", -31, 166, -28, 157)
+    if view != "side":
+        spray(b, -5, 154)
+    if view != "side":
+        spray(b, -3, 142)
     b.patch(-3, 153, "..c./.g.c/..e.")
     if view != "back":
         b.stitch("B", 16, 123, 22, 146, 25, 157)
@@ -254,9 +246,9 @@ def coat(b, view):
             7,
             104 + k,
             15,
-            102 + k,
-            18,
             101 + k,
+            18,
+            100 + k,
         )
     b.patch(-7, 106, "agg...../ctseaa../.brrege./.carsteg/..bcrah./.gtesr../.ar.Ck..")
     b.stitch("a", -5, 113, -10, 124, -9, 131)
@@ -268,6 +260,10 @@ def coat(b, view):
     )
     if view == "back":
         spray(b, 2, 72)
+        return
+    if view == "front":
+        for i, j in [(5, 74), (7, 85), (6, 95)]:
+            b.patch(i - 4, j - 2, "....c.ec./.ceagbegc/gwggceeeg/.caaba.aa/....e")
         return
     for j, c in enumerate("ABceBC"):
         b.stitch(c, 1 + j, 64, 8 + j, 69, 11 + j, 74, 12 + j, 84, 10 + j, 102)

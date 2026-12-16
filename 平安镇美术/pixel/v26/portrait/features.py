@@ -151,9 +151,9 @@ MOUTH = {
     "closed": SOFT,
 }
 
-# 反应格：柔眼把内角压低一粒；惊喜露出下睑；专注时眉头向鼻侧落。
+# 反应格：柔眼抬起下睑外梢；惊喜露出下睑；专注时眉头向鼻侧落。
 EXPRESS = {
-    "warm": ("..xxxa/abkkkkax/.akWWWWka/..dWWWWL/...hxxd", "..xx/.akkkax/xWWWWk/.LWWWh/..hxd"),
+    "warm": ("..xxxa/abkkkkax/.akWWWWax/..xWWWWL/...hdhd", "..xx/.akkkax/xWWWWa/.LWWWx/..hdd"),
     "smile": ("...xxa/.bkkkkka/akWWWWWkx/..hWWWWL/..nhxxh", "..axx/.akkkkb/xWWWWW/.LWWWW/..hxx"),
     "surprise": (
         "...xxa/.bkkkkka/akWWWWWka/.dWWWWWWL/..hWWWWd/....hxx",

@@ -1,7 +1,8 @@
 from functools import lru_cache
 
-from palm import hand
 from PIL import Image
+
+from palm import hand
 from portrait import head
 
 from .cloth import Paper, coat, lower, neck
@@ -28,9 +29,7 @@ def stand(style="B", height=240, view="three", mood="calm"):
 
     def piece(a, x, y, w, h):
         b.paste(
-            a.resize((round(w * s), round(h * s)), 0)
-            if a.size != (round(w * s), round(h * s))
-            else a,
+            a.resize((round(w * s), round(h * s)), 0) if a.size != (round(w * s), round(h * s)) else a,
             round(x * s),
             round(y * s),
         )
@@ -47,11 +46,9 @@ def stand(style="B", height=240, view="three", mood="calm"):
     size = {160: 16, 240: 24, 320: 32}[height]
 
     def sleeve(near):
-        x = (-24 if near else 31) * wide
-        y = 136 + shift * 0.65 - (0 if near else 1)
-        b.paste(
-            hand("relax" if near else "far", size), round(x * s) - 40, round(y * s) - 40
-        )
+        x = (-25 if near else 31) * wide
+        y = 136 + shift * 0.65 - (0 if near else 4)
+        b.paste(hand("relax" if near else "far", size), round(x * s) - 40, round(y * s) - 40)
         a = arm(near)
         if not near:
             g = Image.new("RGBA", (42, 85))
@@ -71,6 +68,24 @@ def stand(style="B", height=240, view="three", mood="calm"):
         191 * sy,
     )
     sleeve(True)
+    # 细档补斜襟反光、叠梅、鞋头针脚；小档整合袖口与扣袢。
+    if height == 320:
+        b.patch(10, 96, "...g./.eee../gwggc/.acba/..a")
+        b.stitch("G", -14, 109, -8, 116, 0, 119)
+        b.stitch("G", -36, 96, -37, 101, -39, 104)
+        b.stitch("D", -37, 143, -39, 154, -39, 157)
+        b.patch(-11, 193, "..gg../.ecce./ggecgg/.gce./..ge.")
+        b.stitch("c", -14, 214, -7, 203, -6, 195)
+        b.patch(-12, 307, ".g./ege/gge/..c")
+        b.stitch("4", -28, 251, -30, 259, -30, 264)
+        b.stitch("2", 6, 265, 10, 275, 15, 281)
+        b.stitch("G", -13, 162, -16, 170, -17, 179)
+    if height == 160:
+        for j in (49, 56, 63):
+            b.patch(5, j, "egcg/.ab.")
+        b.stitch("c", -24, 88, -19, 89, -12, 89)
+        b.patch(-5, 103, "..g/egc/.ec")
+        b.patch(-9, 154, ".eg/cae")
     n = {160: 23, 320: 47}.get(height, n)
     b.paste(head(view, mood, size=n), -48, -{41: 14, 35: 23, 33: 25, 23: 39, 47: 7}[n])
     return b.im

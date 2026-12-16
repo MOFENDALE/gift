@@ -108,6 +108,6 @@ def arm(near):
     a = b.im.crop((82, 54, 113, 139))
     if not near:
         a = a.transpose(0)
-        pal = {ink[k]: ink[t] for k, t in zip("HGFEDCBge", "FEDCBAAec")}
+        pal = {ink[k]: ink[t] for k, t in zip("HGFEDCBgec", "FEDCBAAcbb")}
         a.putdata([pal.get(p, p) for p in a.get_flattened_data()])
     return a

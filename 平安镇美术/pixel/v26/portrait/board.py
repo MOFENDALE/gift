@@ -103,6 +103,8 @@ def expressions():
 
 
 def check():
+    profile = head("between").getchannel("A")
+    assert profile.getpixel((63, 58)) and not profile.getpixel((61, 64))
     for size, top in TOP.items():
         for view in ANGLES:
             a = head(view, size=size).getchannel("A")
