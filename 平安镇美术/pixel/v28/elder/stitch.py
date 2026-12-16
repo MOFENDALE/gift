@@ -3,11 +3,10 @@
 from math import hypot
 
 import numpy as np
-from PIL import Image
-
 from cloth import INK, REST, TRIM, Paper
 from motion28 import key
 from palm28 import palm
+from PIL import Image
 
 # 棉袄在肩峰、上臂、肘、下臂的明暗条带及肘下窝褶。
 RED = [

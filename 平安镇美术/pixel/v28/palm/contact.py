@@ -4,7 +4,7 @@ from PIL import Image
 
 INK = {k: bytes.fromhex(c) + b'\xff' for k, c in zip(
     'xstpLHabcdef',
-    '633940 a75c52 da896d f2af86 ffd1a3 ffe1b3 743943 b95750 e8836b ffa87c ffd3a0 ffe8be'.split()
+    ['633940', 'a75c52', 'da896d', 'f2af86', 'ffd1a3', 'ffe1b3', '743943', 'b95750', 'e8836b', 'ffa87c', 'ffd3a0', 'ffe8be']
 )}
 INK = {k: tuple(v) for k, v in INK.items()}
 

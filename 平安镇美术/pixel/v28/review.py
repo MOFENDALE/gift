@@ -1,13 +1,16 @@
 """演员原格重绘、鞋印、共握与分片成本。外接框只裁空白，不改角色锚。"""
 
-import json, sys
+import itertools
+import json
+import sys
 from math import dist
 from pathlib import Path
-from PIL import ImageChops
-from stage import root, load, table, ball, sprite
+
+from fine import refine
 from mom.action import frame, walk
 from mom.rig import bridge, cycle
-from fine import refine
+from PIL import ImageChops
+from stage import ball, load, root, sprite, table
 
 sys.path.insert(0, str(root.parent / "v27"))
 import pages
@@ -75,16 +78,19 @@ def audit(work):
             ).histogram()[255]
             if hit:
                 contacts.append([f, hit])
-    assert max(h for f, h in contacts) <= 8 and {30, 84} <= set(f for f, h in contacts)
+    assert max(h for f, h in contacts) <= 8 and {30, 84} <= {f for f, h in contacts}
     bounds = lambda a: [[round(min(v), 2), round(max(v), 2)] for v in zip(*a)]
     steps = [
-        max((round(dist(p, q), 2), f) for f, (p, q) in enumerate(zip(path, path[1:]), 1))
+        max((round(dist(p, q), 2), f) for f, (p, q) in enumerate(itertools.pairwise(path), 1))
         for path in zip(*positions)
     ]
     assert max(m for m, f in steps) < 10 and all(26 < lo <= hi < 40 for lo, hi in bounds(lengths))
-    return dict(
-        jointPixels=bounds(overlaps), armProjection=bounds(lengths), maxStep=steps, ballContact=contacts
-    )
+    return {
+        "jointPixels": bounds(overlaps),
+        "armProjection": bounds(lengths),
+        "maxStep": steps,
+        "ballContact": contacts,
+    }
 
 
 def pack(work):

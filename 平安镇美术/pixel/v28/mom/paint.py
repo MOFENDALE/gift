@@ -1,7 +1,9 @@
 """把襟、肩线、袄摆和中裥分别穿回胸、肩、胯、膝。保留手画织纹，不转整件衣服。"""
 
+import sys
 from functools import lru_cache
 from math import atan2, degrees, hypot
+from pathlib import Path
 
 import numpy as np
 from lin.dress import arm, shoe
@@ -12,8 +14,6 @@ from v27.mom.face import MARKS
 
 from . import Paper, dress, face, ink
 from .rig import point
-import sys
-from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "v27/wave"))
 from v27.wave.step import boot

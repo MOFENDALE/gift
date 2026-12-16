@@ -1,14 +1,17 @@
 """同一表演，经一次采样上桥。细节片原格 2× / 1× 并排，画幅不追外接框。"""
 
+import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from fine import refine
 from PIL import Image, ImageDraw
+
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from reference.board import text
-from stage import ball, encode, load, night, root, spot, table
+from stage import ball, encode, ff, load, night, root, spot, table
 
 poses = [("stand", "站定"), ("tilt", "歪头"), ("ball", "探球"), ("up", "抬头"), ("joy", "笑眼")]
 labels = ["A    原格 192", "B    保形 384", "C    加针 384"]
@@ -99,7 +102,8 @@ def panel(work, t):
         dx = round(2 * float(row["ballX"]))
         dy = round(2 * float(row["ballY"]))
         q = ball(round(dx * 0.16) % 28).resize((58, 58), 0)
-        if 680 <= f <= 895:
+        # 吊球在镜外时，吊绳也不能从三栏左上角单独露头。
+        if 680 <= f <= 895 and origin + dx + 29 > 0:
             ImageDraw.Draw(b).line((origin + dx, 412 + dy, 5, 44), "#ed945c", 2)
         b.paste(q, (origin + dx - 29, 412 + dy - 29), q)
         text(b, 403, 12, f"F{f:03}", 20)
@@ -107,8 +111,56 @@ def panel(work, t):
     return a
 
 
+def audit(work):
+    """取实片与无损画布同格对读，排除切镜；不以运动量代替闪烁判断。"""
+    cmd = [
+        ff,
+        "-v",
+        "error",
+        "-xerror",
+        "-i",
+        str(root / "film/precision.mp4"),
+        "-vf",
+        "scale=1536:448:flags=neighbor",
+        "-pix_fmt",
+        "rgb24",
+        "-f",
+        "rawvideo",
+        "-",
+    ]
+    changes, errors = [], []
+    last = None
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
+        for t, (take, _) in enumerate(shots):
+            src = np.asarray(panel(work, t), dtype=np.int16)
+            raw = proc.stdout.read(src.size)
+            decoded = np.frombuffer(raw, dtype=np.uint8).reshape(src.shape)
+            # 每栏去掉标号、分镜名与分隔线。固定镜位下用同一块窗口。
+            bands = src[43:411].reshape(368, 3, 512, 3)[:, :, :510]
+            error = np.abs(decoded[43:411].reshape(368, 3, 512, 3)[:, :, :510] - bands)
+            errors.append(error.mean(axis=(0, 2, 3)))
+            if last is not None and shots[t - 1][0] == take:
+                still = (bands[:, 0] == last[:, 0]).all(axis=2)
+                altered = np.max(np.abs(bands[:, 1:] - last[:, 1:]), axis=3) >= 32
+                changes.append((t, *np.count_nonzero(altered & still[:, None], axis=(0, 2))))
+            last = bands
+        assert not proc.stdout.read() and not proc.wait()
+    assert len(changes) == len(shots) - len(takes)
+    print("RGB MAE", np.mean(errors, axis=0).round(3))
+    for grade, values in zip("BC", np.array(changes).T[1:]):
+        print(
+            grade,
+            "static A / delta >=32: median, P95, peak, peak frame",
+            np.percentile(values, [50, 95, 100]).round(1),
+            changes[values.argmax()][0],
+        )
+
+
 if __name__ == "__main__":
     work = Path(sys.argv[1]).resolve()
     assert not work.is_relative_to(root.parents[2])
+    if "--audit" in sys.argv:
+        audit(work)
+        sys.exit(0)
     stills()
     encode(work, "precision", len(shots), lambda f: panel(work, f))

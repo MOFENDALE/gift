@@ -3,9 +3,8 @@
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
-
 from palm import grip
+from PIL import Image, ImageDraw, ImageFont
 
 from .acting import pose
 from .paint import draw

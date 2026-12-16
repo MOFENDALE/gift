@@ -1,8 +1,7 @@
 """上衣前的荷重习作：同一组世界关节画远近肢、胸廓、支撑与门棱。"""
 
-from PIL import Image, ImageDraw, ImageFont
-
 from motion28 import HERE, pose
+from PIL import Image, ImageDraw, ImageFont
 
 
 def label(d, x, y, s, size=29, c='#f9dfbd', face='msyh.ttc'):

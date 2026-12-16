@@ -2,6 +2,7 @@
 
 from math import hypot
 
+from palm.contact import grip
 from PIL import Image
 from v26.he.ink import INK, bands, paper, stamp
 from v26.he.sleeves import BEND, CURL, EXTEND, FIST, HALF, POINT, STRAIGHT
@@ -11,8 +12,6 @@ from v27.kid.gait import SHOES
 from v27.kid.head import face
 from v27.kid.sleeves import BENT, SIDE, TURN, UNFOLD, WAVE
 from v27.kid.sleeves import HALF as OPEN
-
-from palm.contact import grip
 
 from .timing import track
 

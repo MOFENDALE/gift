@@ -6,11 +6,10 @@ from math import dist
 from pathlib import Path
 from sys import argv
 
-from PIL import Image, ImageDraw
-
 from cloth import stage
 from dress import actor
 from motion28 import HERE
+from PIL import Image, ImageDraw
 
 
 def audit(a, r, last):

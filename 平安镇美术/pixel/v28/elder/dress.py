@@ -1,11 +1,10 @@
 """世界关节转 240 × 256，胸、胯、围裙分别记纵深与松量。"""
 
 import numpy as np
-from PIL import Image
-
 from cloth import Paper, apron, chest, far_leg, hem, near_leg, rocking, shifts, thread
 from countenance import portrait
 from motion28 import key, pose
+from PIL import Image
 from stitch import arm
 
 # 重心刹住后坠下的绣边比腰结晚到。先摆开、回摆、再下垂。

@@ -1,10 +1,14 @@
 """同景、表情原粒和事件同步。旧片只在比较镜内重排，新片始终一格对一格。"""
 
+import subprocess
+import sys
 from pathlib import Path
-import subprocess, sys
+
 import numpy as np
 from PIL import Image
-from stage import root, load, table, encode, ff, encounter, crowd
+from stage import crowd, encode, encounter, ff, load, root, table
+
+sys.path.append(str(root.parent))
 from reference.board import text
 
 # 以发现、停步、牵高、指向、遇目、躲藏、再探、还礼重排对照，不给原片补帧。

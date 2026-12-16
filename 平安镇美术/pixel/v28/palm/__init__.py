@@ -4,7 +4,7 @@ from PIL import Image
 from .contact import INK, child_wrist, grip, stamp
 from .dots import POSES
 
-__all__ = ['hand', 'grip', 'child_wrist', 'INK']
+__all__ = ['INK', 'child_wrist', 'grip', 'hand']
 
 
 def hand(key='relax'):

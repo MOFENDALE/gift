@@ -4,11 +4,10 @@ from functools import lru_cache
 from pathlib import Path
 from sys import argv
 
-from PIL import Image
-
 from body import anatomy, label, sheet
 from dress import actor
 from motion28 import HERE
+from PIL import Image
 
 ACT = [
     (0, '门外有响'),
