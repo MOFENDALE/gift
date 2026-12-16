@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>第一次摸醒狮 · 平安镇 V2.9</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --gold: #f6d197;
+        --ink: #101723;
+        --mint: #9cdaca;
+        margin: auto;
+        padding: 0 3vw 64px;
+        max-width: 1200px;
+        color: #fff0db;
+        background: var(--ink);
+        font:
+          16px/1.6 'Microsoft YaHei',
+          sans-serif;
+      }
+      header,
+      .row,
+      nav,
+      .time {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+        padding: 18px 0 12px;
+      }
+      h1,
+      h2 {
+        font-family: STKaiti, KaiTi, serif;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 38px);
+      }
+      h2 {
+        font-size: 27px;
+        margin-top: 38px;
+      }
+      small,
+      p,
+      footer {
+        color: #bdc9d5;
+        font-size: 14px;
+      }
+      a {
+        color: var(--gold);
+        text-underline-offset: 4px;
+      }
+      header a,
+      .grid a {
+        text-decoration: none;
+      }
+      button,
+      select,
+      .link {
+        font: inherit;
+        font-size: 14px;
+        padding: 7px 12px;
+        border: 1px solid #37455b;
+        background: #1b283a;
+        color: inherit;
+        border-radius: 6px;
+        cursor: pointer;
+        min-height: 38px;
+      }
+      button:hover,
+      select:hover,
+      .grid a:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      button[aria-pressed='true'],
+      #play {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #251812;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--mint);
+      }
+      nav {
+        margin: 0 0 13px;
+      }
+      #theater {
+        background: #0b111c;
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      #theater:fullscreen {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-radius: 0;
+      }
+      #window {
+        overflow: auto;
+        max-height: 66vh;
+        scrollbar-width: thin;
+      }
+      #theater:fullscreen #window {
+        max-height: calc(100vh - 150px);
+      }
+      video {
+        display: block;
+        background: #090e16;
+        cursor: pointer;
+        width: 100%;
+        height: auto;
+        max-height: 66vh;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      #theater:fullscreen video {
+        max-height: calc(100vh - 150px);
+      }
+      #window.zoom video {
+        max-height: none;
+        width: var(--size);
+        max-width: none;
+      }
+      .time {
+        padding: 8px 12px;
+        flex-wrap: nowrap;
+        font:
+          14px Consolas,
+          monospace;
+      }
+      .time input {
+        accent-color: var(--mint);
+        min-width: 30px;
+        flex: 1;
+      }
+      .row {
+        padding: 0 12px 12px;
+      }
+      .row a {
+        font-size: 14px;
+        margin-left: auto;
+      }
+      .row label {
+        font-size: 14px;
+      }
+      #marks {
+        margin: 12px 0 0;
+      }
+      #marks button {
+        border: 0;
+        background: none;
+        color: var(--mint);
+        padding: 4px;
+      }
+      #marks button:hover {
+        text-decoration: underline;
+      }
+      #notes {
+        margin: 6px 0;
+      }
+      #more {
+        padding-top: 13px;
+        border-top: 1px solid #354257;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+        gap: 14px;
+        margin: 14px 0 22px;
+      }
+      .grid a {
+        border: 1px solid #354257;
+        border-radius: 8px;
+        background: #162134;
+        overflow: hidden;
+      }
+      .grid img {
+        display: block;
+        width: 100%;
+        height: 200px;
+        object-fit: contain;
+        background: #111c2d;
+      }
+      .grid span {
+        display: block;
+        padding: 10px 14px;
+      }
+      footer {
+        border-top: 1px solid #354257;
+        margin-top: 28px;
+        padding-top: 15px;
+      }
+      strong {
+        color: var(--mint);
+        font-weight: 500;
+      }
+      #error {
+        color: #ffad9a;
+      }
+      #error:empty {
+        display: none;
+      }
+      @media (max-width: 600px) {
+        #films { display: grid;grid-template-columns: repeat(6,1fr); }
+        #films button { grid-column:span 2; }
+        #films button:nth-child(n+4) { grid-column:span 3; }
+        header {
+          padding-top: 10px;
+          gap: 2px;
+        }
+        header small {
+          font-size: 12px;
+        }
+        .row,
+        nav {
+          gap: 5px;
+        }
+        .row {
+          padding: 0 6px 8px;
+        }
+        button,
+        select {
+          padding: 6px 9px;
+        }
+        #window video {
+          min-height: 0;
+        }
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .grid img {
+          height: 142px;
+        }
+        .grid span {
+          padding: 8px;
+          font-size: 14px;
+        }
+        .time {
+          font-size: 12px;
+          padding: 6px;
+        }
+        .row a {
+          margin-left: 0;
+        }
+        #marks {
+          gap: 3px 10px;
+        }
+        #marks button {
+          min-height: 32px;
+        }
+        #theater:fullscreen #window,
+        #theater:fullscreen video {
+          max-height: calc(100dvh - 160px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>第一次摸醒狮</h1>
+      <small>平安镇　·　回灯渡　 /　V2.9　 <a href="../../平安镇画册.html">总画册 ↗</a></small>
+    </header>
+    <main>
+      <nav id="films" aria-label="第一次摸醒狮"></nav>
+      <section id="theater" aria-label="无声试映">
+        <div id="window">
+          <video
+            id="movie"
+            muted
+            playsinline
+            preload="auto"
+            poster="cover.png"
+            aria-label="第一次摸醒狮"
+          ></video>
+        </div>
+        <div class="time">
+          <output id="pos">F000</output
+          ><input id="seek" type="range" aria-label="帧位置" min="0" value="0" step="1" /><output
+            id="clock"
+          ></output>
+        </div>
+        <div class="row">
+          <button id="play">播放</button><button id="both">两镜连看 · 17 秒</button><button id="restart">重播</button><button id="back">上一帧</button
+          ><button id="forward">下一帧</button
+          ><select id="rate" aria-label="播放速度">
+            <option value="1">原速</option>
+            <option value="0.5">半速</option>
+            <option value="0.25">¼ 速</option></select
+          ><label><input type="checkbox" id="repeat" />循环</label
+          ><select id="zoom" aria-label="画面缩放">
+            <option value="0">适合窗口</option>
+            <option value="1">原始像素</option>
+            <option value="2">放大 2×</option>
+            <option value="3">放大 3×</option></select
+          ><button id="swap" hidden>切换原狮</button><button id="full">全屏</button><a id="source">单开影片 ↗</a>
+        </div>
+        <p id="error" role="alert"></p>
+      </section>
+      <nav id="marks" aria-label="跳到关键动作"></nav>
+      <p id="notes"></p>
+      <h2>动作与旧片</h2>
+      <nav id="more" aria-label="动作研究"></nav>
+      <p>
+        点片名切换，点动作停在那一帧。电脑用空格播放、方向键逐帧。放大后可滚动查看局部。<a
+          href="../v28/index.html"
+          >回看 V2.8 全部试演</a
+        >
+      </p>
+      <h2>人物原画与接触</h2>
+      <p>点开原图，先看身体如何接住重量，再看袖口和指尖。</p>
+      <div class="grid" id="people"></div>
+      <h2>同一只醒狮</h2>
+      <p><strong>正片用 B 版。</strong>暂停后点「切到 A 原狮」，就能在同一帧比较冠绒、金线和青结。眼帘、瞳和笑口保留 A 原貌。</p>
+      <div class="grid" id="lions"></div>
+      <p>透明原稿　<a href="../v25/O/stand.png">A · 原格</a>　<a href="fine/stand.png">B · 细格</a>　<a href="../v28/fine/C/stand.png">上版 C · 仅比较</a>　<a href="palm/atlas.png">手势图集</a></p>
+      <footer>
+        <a href="README.md">制作说明</a>　<a href="../../../醒狮拜年交接/V2.9人物动作与亲密接触观察.md">动作研究</a>　<a href="../../../醒狮拜年交接/动画品质验收记录.md">独审与返修</a>　<a href="review.json">角色检查</a>　<a href="proof.json">桌面播放实测</a>　<a href="sampling.json">编码测量</a>。手机预览为浏览器模拟，非真机。人物和高清候选待审。
+      </footer>
+    </main>
+    <script src="player.js"></script>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+{
+  "chrome": "159.0.8154.58",
+  "viewports": [
+    [
+      360,
+      2,
+      860
+    ],
+    [
+      390,
+      3,
+      289
+    ],
+    [
+      430,
+      3,
+      240
+    ],
+    [
+      1360,
+      1,
+      266
+    ]
+  ],
+  "timing": {
+    "touch": {
+      "speed": 1,
+      "loadMs": 96,
+      "elapsedMs": 10021,
+      "rafMedianP95Ms": [
+        9.9,
+        10.3
+      ],
+      "total": 300,
+      "dropped": 7
+    },
+    "bridge": {
+      "speed": 1,
+      "loadMs": 98,
+      "elapsedMs": 7015,
+      "rafMedianP95Ms": [
+        9.9,
+        10.4
+      ],
+      "total": 210,
+      "dropped": 2
+    },
+    "gate": {
+      "speed": 1,
+      "loadMs": 82,
+      "elapsedMs": 7012,
+      "rafMedianP95Ms": [
+        9.9,
+        10.3
+      ],
+      "total": 210,
+      "dropped": 4
+    },
+    "wave": {
+      "speed": 1,
+      "loadMs": 51,
+      "elapsedMs": 5017,
+      "rafMedianP95Ms": [
+        9.9,
+        10.3
+      ],
+      "total": 150,
+      "dropped": 0
+    },
+    "turn": {
+      "speed": 1,
+      "loadMs": 47,
+      "elapsedMs": 8016,
+      "rafMedianP95Ms": [
+        9.9,
+        10.3
+      ],
+      "total": 240,
+      "dropped": 7
+    },
+    "duet": {
+      "speed": 1,
+      "loadMs": 84,
+      "elapsedMs": 17018,
+      "rafMedianP95Ms": [
+        9.9,
+        10.3
+      ],
+      "total": 510,
+      "dropped": 8
+    },
+    "hands": {
+      "speed": 1,
+      "loadMs": 66,
+      "elapsedMs": 3911,
+      "rafMedianP95Ms": [
+        9.8,
+        10.4
+      ],
+      "total": 117,
+      "dropped": 3
+    },
+    "touchHalf": {
+      "speed": 0.5,
+      "loadMs": 93,
+      "elapsedMs": 20021,
+      "rafMedianP95Ms": [
+        9.8,
+        10.3
+      ],
+      "total": 300,
+      "dropped": 9
+    }
+  },
+  "pages": {
+    "A": {
+      "loadMs": 45,
+      "rgbaBytes": 7997520,
+      "widest": 790
+    },
+    "B": {
+      "loadMs": 54,
+      "rgbaBytes": 16643820,
+      "widest": 1580
+    }
+  }
+}

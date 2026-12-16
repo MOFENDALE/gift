@@ -54,6 +54,9 @@ def audit(work):
             foot[name] = soles
         m = intersect(kid, alpha)
         h = intersect(hand.getchannel("A"), alpha)
+        assert (
+            m == h and not ImageChops.subtract(hand.getchannel("A"), kid).getbbox()
+        ), f
         if m:
             hit.append([f, m, h])
         if h:
@@ -88,7 +91,7 @@ def audit(work):
         prop[-6:],
         flush=True,
     )
-    assert not first and not off
+    assert not first and not off and min(mask) > 0
     assert [x[0] for x in hit] == list(range(399, 462)) and all(
         m == h > 0 for _, m, h in hit
     )
