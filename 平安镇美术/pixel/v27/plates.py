@@ -1,13 +1,15 @@
 """同一脚线、同一镜头。缩放始终读全 192 格；不用包围盒校准动作。"""
 
-import sys, csv
+import csv
+import sys
 from pathlib import Path
+
 from PIL import Image
 
 root = Path(__file__).resolve().parent
 sys.path.insert(1, str(root.parent))
-from reference.board import old, text, frames
-from v26.stage import floor, person, shadow, original
+from reference.board import frames, old, text
+from v26.stage import floor, original, person, shadow
 
 
 def sprite(im, percent=130):

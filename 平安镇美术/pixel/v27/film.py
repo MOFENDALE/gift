@@ -1,12 +1,18 @@
 """原格表演与环境分开合成。用每条腿的足谱，不用人物外接框推接触。"""
 
-import csv, sys, os, subprocess, shutil
+import csv
+import os
+import shutil
+import subprocess
+import sys
 from functools import lru_cache
 from math import sin
 from pathlib import Path
+
 from PIL import Image, ImageDraw
-from plates import root, sprite
 from v24.river import river, tint
+
+from plates import root, sprite
 
 clips = {
     "wave": 150,
@@ -47,7 +53,7 @@ def backdrop():
 
 def night(f, loop=False):
     # 船在栏后。流苏晚于灯身，来自上一拍的灯尾。
-    phase = round(f*1026/1079) if loop else f
+    phase = round(f * 1026 / 1079) if loop else f
     b = river(phase)
     a = backdrop().copy()
     a.paste(b.crop((0, 0, 960, 151)))
