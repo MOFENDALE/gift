@@ -240,7 +240,11 @@ def render(work, key, f):
         a.paste(p, (0, 0), p)
         return a
     if key == "gate":
-        return prev.compose(work, key, f)
+        a = prev.compose(work, key, f)
+        tint(a, 519, 221, 27, 23, (-25, -13, -6))
+        door = load(work / "elder", f)
+        a.paste(door, (0, 0), door)
+        return a
     if key == "hands":
         return scene(work, 365 + f).crop((872, 454, 1392, 806))
     if key == "duet":

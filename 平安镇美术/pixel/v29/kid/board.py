@@ -5,9 +5,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
-
 from mom.board import GOLD, GREEN, INK, PEARL, RED, W, label, line, place
+from PIL import Image, ImageDraw
 
 from .acting import cheeks, pose
 from .timing import RELEASE

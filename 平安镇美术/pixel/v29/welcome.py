@@ -144,13 +144,28 @@ def draw(f):
     p = Paper()
     trousers(p, r, "far", far_leg)
     trousers(p, r, "near", near_leg)
-    if 109 <= f <= 146:
+    if 102 <= f <= 153:
         lift, reach = key(
-            f, [(109, 0, 0), (115, -1, -1), (128, 2, 2), (139, 1, -1), (146, 0, 0)]
+            f,
+            [
+                (102, 0, 0),
+                (109, 7, 4),
+                (115, 7, 4),
+                (127, 10, 9),
+                (132, 10, 8),
+                (140, 6, 3),
+                (146, 4, 2),
+                (153, 0, 0),
+            ],
         )
-        s = (r["shoulderX"], r["shoulderY"])
-        w = (r["wristX"] + reach, r["wristY"] + lift)
+        r["shoulderY"] += round(lift * 0.32)
+        r["wristX"] += reach
+        r["wristY"] += lift
+        s = r["shoulderX"], r["shoulderY"]
+        w = r["wristX"], r["wristY"]
         e = solve(s, w)
+        r["elbowX"], r["elbowY"] = e
+    if 109 <= f <= 146:
 
         def local(q):
             return q[0] - r["hip"] + 120, q[1] - 152
@@ -166,6 +181,12 @@ def draw(f):
             )
         tube(p, local(s), local(e), False, True)
         tube(p, local(e), local(w), False, False)
+        u, v = local(e)
+        p.dots(
+            u + 2,
+            v - 4,
+            "ddeedcba/dddddcba/ddcccba/cccbbba/bbbbacc/aaabcddc/.abcddc/..bccc/..bcc/...b",
+        )
     else:
         arm(p, t, r, False)
     fabric(p, r)
