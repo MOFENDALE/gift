@@ -5,7 +5,7 @@ from functools import lru_cache
 from palm import INK, hand
 from PIL import Image
 
-# 拇指在画右，手背侧与指腹侧用不同亮带。原生格，不绕腕旋转。
+# 本人左手，掌心向镜时拇指在画左，手背侧与指腹侧用不同亮带。原生格，不绕腕旋转。
 INKED = {
     "lower": (
         35,
@@ -56,6 +56,65 @@ stppLLLLLLLLLppss
 ..........xstpLpsLpsspx
 ............xspptxps.x
 ..............xtsxx
+""",
+    ),
+    "trail": (
+        36,
+        35,
+        """
+...sssss
+.stpLLLLpsss
+spLLHLLLLLpps
+spLLHHLLLLLpLpps
+spLLLLpLLLpLLLppss
+stpLLLLLLpppLLLppLps
+.stpLLLpppppLptpLLLpps
+..xtpLppppLpppLptpLLLppss
+...xtpppppLLLppLLptpLLLpx
+....xtppptppLpppLLLpttppx
+.....xstpptsppLptpLLpptx
+.......xtpLpsptpLpspLLpx
+........xptx.sptpsx.xss
+.........xx...xtx
+""",
+    ),
+    "skim": (
+        36,
+        35,
+        """
+.........sss
+......sspLLLppss
+....spLLHLLLppLLppsss
+.stpLLLHLLpppLLLppLLLppss
+stpLLLHHLLpLLLptpLLLppLLLpx
+spLLLLLLpLLLLppppptstpLLLpx
+spLLLLpppppLppLLLppLLLppps
+spppppppptppppptppLLLppss
+stptpppLpppLLLptttppssxx
+xtttppptpppLLLpppstsx
+.xsstpppsptpptptssx
+.....xtptpsstssx
+......xssx
+""",
+    ),
+    "shallow": (
+        36,
+        34,
+        """
+.....................sssx
+..............sssssppLLLpx
+.........ssspLLLLpLLLpppsx
+......sspLHHLLppLLppstpLps
+....spLLLHLLLpLLpppLLLptpx
+..spLLLLLLppLpppLLLppppss
+stpLLLLpppLLpppptppLLLps
+spLLLLpppLLppLLLppptssx
+spLLpppppptpLLLpppssx
+stpppptpppppptssxx
+stpppttpppptssx
+xsttpppstssx
+.xstptsxx
+...xxx
 """,
     ),
     "rise": (
@@ -112,6 +171,37 @@ xstppttx
 ..xssx
 """,
     ),
+    "steep": (
+        36,
+        20,
+        """
+.................ss
+................sLpx
+..............spLLpx
+.............spLptpx
+............spLptLpx
+...........spLptpLps
+..........spLptpLptx
+.........spLLptpLptx
+.........pLLptpLptx
+........pLLptpLptx
+.......spLptpLptx
+......spLLptLpts
+......pLHpLLppts
+.....spLHLLLpts
+....spLLLppptx
+...spLLLLpptx
+...tpLLLpptx
+..spLLpppptx
+.spLLpppptx
+.tpLLppptx
+stpLLppptx
+stpLppptx
+stpppptx
+xstppttx
+.xstttsx
+""",
+    ),
     "edge": (
         36,
         18,
@@ -147,111 +237,111 @@ xstpppttx
     ),
     # 拇根先沿食指侧闪出一线，掌缘仍薄。
     "thumb": (
-        36,
+        34,
         17,
         """
-..........ss
-.........sLpx
-........spLpx
-.......spLptx
-.......pLLpss
-......spLptLx
-......pLptppx
-.....spLptppx
-.....pLptpLps
-....spLptpLpx
-....pLLpLpppx
-...spLppppptx
-...tLptpppptss
-..spLptttpLpppx
-..pLLpppppLpLpx
-..pLLpptpLLLps
-.spLLpptpLLps
-.tpLLpptpLps
-.spLLppptpx
-.pLLpppptx
-spLLpppttx
-spLLppptx
-stLLppptx
-stpLppptx
-stpLppptx
-xstpppttx
-.xsttttsx
+...........ss
+..........xpLs
+.........xpLps
+.........xtpLps
+........xspLLps
+........xLtpLps
+.......xpptpLps
+.......xpptpLps
+......spLptpLps
+......xpLptpLps
+.....xpppLpLLps
+.....xtpppppLps
+...sstpppptpLt
+..xpppLptttpLt
+..xpLpLppppLLs
+..spLLLptpLLps
+...spLLptpLLps
+...spLptppLLpt
+...xptpppLLps
+...xtppppLLps
+...xttpppLLps
+...xtpppLLps
+...xtpppLLts
+...xtpppLpts
+...xtpppLpts
+...xttppptsx
+...xsttttsx
 """,
     ),
     "splay": (
-        35,
+        32,
         16,
         """
-.........ss
-........sLLx
-......sspLpx
-.....sLLpLpsx
-.....pLtpLptpx
-....spLtpLptpx
-....pLptLptppx
-...spLptLptppx
-...tLptpLptppx
-..spLptpLptppx
-..pLptpLppppps
-..ppptppLpppsx.ss
-..pLpppppppts.sLpx
-..pppttttppptspLpx
-.spptppppppppLLps
-.spLpppppptpLLps
-.spLpppptpLLLps
-.spLpppppLLLps
-..pLLpppLLLps
-..spLLppLLpx
-...tLLpLLpx
-...pLLLpppx
-...pLLLpppx
-..spLLLpppx
-..tpLLppptx
-..tpLLppptx
-..stLpppttx
-..xstppttsx
-..xsstttsx
+...........ss
+..........xLLs
+..........xpLpss
+.........xspLpLLs
+........xptpLptLs
+........xptpLptLps
+.......xpptpLtpLps
+.......xpptpLtpLps
+.......xpptpLptpLt
+.......xpptpLptpLs
+......spppppLptpLs
+...ss.xspppLpptpp
+..xpLs.stppppppLs
+..xpLpstpppttttps
+...spLLppppppptps
+...spLLptpppppLps
+....spLLLptpppLps
+....spLLLppppLps
+.....spLLLppLLps
+.....xpLLppLLps
+.....xpLLpLLts
+.....xpppLLLps
+....xpppLLLps
+....xpppLLLps
+....xtpppLLpt
+....xtpppLLpt
+....xttpppLts
+....xsttpptsx
+....xstttssx
 """,
     ),
     "fork": (
-        34,
+        30,
         16,
         """
-.......ss
-......sLpx
-....sspLpss
-...sLLpLpsLx
-...sLtpLpsLpx
-...pLtpLpsLpx
-..spLtpLpsLpx
-.sppLtpLptLpx
-.sLpLtpLptLpx
-.sLpLtpLptLpx
-.sLppptpppLpx
-.spLppLpppLpx..ss
-.spLppppppLps.sLpx
-.sppppttttppsspLpx
-.xpptppLppppppLps
-..spLpppppptpLLpx
-..spLppppptpLLps
-..xpLpppppLLLps
-...tLppppLLLpx
-...xpLpppLLps
-....spLpLLptx
-....spLLLLptx
-....xpLLLppx
-....xpLLLppx
-...stpLLLpps
-...stpLLppps
-...stpLppptx
-...xstpppttx
-...xssttttsx
+............ss
+...........xpLs
+..........sspLpss
+.........xLspLpLLs
+........xpLspLptLs
+........xpLspLptLp
+.......xpLspLptLps
+.......xpLtpLptLps
+.......xpLtpLptLps
+.......xpLtpLptLps
+.......xpLppptppLs
+...ss..xpLpppLppLs
+..xpLs.spLppppppLs
+..xpLpssppttttppps
+...spLppppppLpptpx
+...xpLLptppppppLps
+....spLLptpppppLps
+.....spLLLpppppLpx
+......xpLLLppppLt
+......spLLpppLpx
+......xtpLLpLps
+......xtpLLLLps
+......xppLLLpx
+......xppLLLpx
+......sppLLLpts
+......spppLLpts
+......xtpppLpts
+......xttppptsx
+......xsttttssx
 """,
     ),
 }
 
-# 同一角色原稿：反读字列，保留腕心，避免按图宽翻镜后错一粒。
+# 同一角色正掌原稿即左手，不反读字列。
 FRONT = {
     "open": "wave4",
     "pair": "wave5",
@@ -264,9 +354,7 @@ FRONT = {
 @lru_cache(None)
 def palm(key):
     if key in FRONT:
-        out = Image.new("RGBA", (80, 80))
-        out.paste(hand(FRONT[key]).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (1, 0))
-        return out
+        return hand(FRONT[key])
     if key not in INKED:
         return hand(key)
     x, y, rows = INKED[key]

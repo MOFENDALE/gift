@@ -3,10 +3,9 @@
 from pathlib import Path
 from sys import argv
 
-from PIL import Image, ImageDraw, ImageFont
-
 from acting import actor
 from paint27 import HERE
+from PIL import Image, ImageDraw, ImageFont
 
 KEYS = [
     (0, '应门'),

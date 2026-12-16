@@ -61,6 +61,9 @@ def verify(folder):
         silhouette(alpha.crop(alpha.getbbox()), f)
         feet = [row[5:9], row[9:13]]
         assert any(not foot[2] for foot in feet), f
+        if 290 <= f <= 300:
+            # 右青鞋底 y387，童近鞋先落到裙摆后面，远鞋滞后再跟。
+            assert feet[1][1] <= 367 and (feet[0][0] >= 385 or feet[0][1] <= 370), f
         if before:
             assert any(a == b and a[2] == 0 for a, b in zip(feet, before)), f
         before = feet

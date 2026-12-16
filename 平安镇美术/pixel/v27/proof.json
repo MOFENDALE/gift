@@ -1,0 +1,150 @@
+{
+  "chrome": "159.0.8154.58",
+  "viewports": [
+    [
+      360,
+      2,
+      601
+    ],
+    [
+      390,
+      3,
+      249
+    ],
+    [
+      430,
+      3,
+      242
+    ],
+    [
+      1360,
+      1,
+      214
+    ]
+  ],
+  "timing": {
+    "old_film": {
+      "loadMs": 9,
+      "elapsedMs": 4033,
+      "intervalMs": [
+        8.3,
+        8.5,
+        16.6
+      ],
+      "over25": 0,
+      "callbacks": 478,
+      "decoded": 96,
+      "dropped": 0
+    },
+    "wave24_film": {
+      "loadMs": 19,
+      "elapsedMs": 5080,
+      "intervalMs": [
+        8.3,
+        8.5,
+        25
+      ],
+      "over25": 0,
+      "callbacks": 600,
+      "decoded": 120,
+      "dropped": 0
+    },
+    "wave_film": {
+      "loadMs": 14,
+      "elapsedMs": 5050,
+      "intervalMs": [
+        8.3,
+        8.5,
+        24.9
+      ],
+      "over25": 0,
+      "callbacks": 597,
+      "decoded": 150,
+      "dropped": 0
+    },
+    "gate_film": {
+      "loadMs": 24,
+      "elapsedMs": 7050,
+      "intervalMs": [
+        8.3,
+        8.5,
+        33.4
+      ],
+      "over25": 1,
+      "callbacks": 833,
+      "decoded": 210,
+      "dropped": 0
+    },
+    "walk_film": {
+      "loadMs": 13,
+      "elapsedMs": 6575,
+      "intervalMs": [
+        8.3,
+        8.5,
+        33.5
+      ],
+      "over25": 1,
+      "callbacks": 779,
+      "decoded": 195,
+      "dropped": 0
+    },
+    "bridge_film": {
+      "loadMs": 16,
+      "elapsedMs": 16089,
+      "intervalMs": [
+        8.3,
+        8.5,
+        49.8
+      ],
+      "over25": 2,
+      "callbacks": 1909,
+      "decoded": 480,
+      "dropped": 0
+    },
+    "garden_film": {
+      "loadMs": 32,
+      "elapsedMs": 36082,
+      "intervalMs": [
+        8.3,
+        8.5,
+        58.2
+      ],
+      "over25": 1,
+      "callbacks": 4295,
+      "decoded": 1080,
+      "dropped": 0
+    },
+    "bridge_alpha": {
+      "loadMs": 145,
+      "elapsedMs": 16004,
+      "intervalMs": [
+        8.3,
+        8.5,
+        91.9
+      ],
+      "over25": 16,
+      "callbacks": 1845,
+      "peak": 25789800,
+      "late": 0,
+      "last": 479,
+      "shown": 479,
+      "cachePages": 3
+    },
+    "garden_alpha": {
+      "loadMs": 65,
+      "elapsedMs": 36001,
+      "intervalMs": [
+        8.3,
+        8.5,
+        50
+      ],
+      "over25": 25,
+      "callbacks": 4197,
+      "peak": 15000000,
+      "late": 0,
+      "last": 1079,
+      "shown": 1080,
+      "cachePages": 1
+    }
+  }
+}

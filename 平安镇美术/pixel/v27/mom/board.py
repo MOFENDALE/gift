@@ -131,7 +131,7 @@ def pair(work, f):
 
 def keys(work):
     im = base(
-        3260,
+        3970,
         "林晚娘   /   回望阿禾",
         "桥镜  16 秒   ·   30 帧 / 秒   ·   采用母女两层和合握原格，不叠加地影。",
     )
@@ -193,6 +193,17 @@ def keys(work):
     for j, f in enumerate([257, 258, 259, 260, 261, 262, 263, 265]):
         a, _ = pair(work, f)
         put(im, a.crop((367, 266, 427, 312)), 191 + j * 260, 3006, 4, f"F{f:03}")
+    title(
+        im,
+        3278,
+        "04",
+        "反摆、过脚与护手",
+        "左四格看肩、髋、足；右四格看两手的先后    /    × 2",
+    )
+    for j, f in enumerate((3, 8, 17, 22, 295, 302, 317, 341)):
+        a, r = pair(work, f)
+        x = r[1] + (14 if j in (4, 5) else -8 if j == 7 else 0)
+        put(im, a.crop((x - 64, 146, x + 64, 398)), 192 + j * 260, 3379, 2, f"F{f:03}")
     im.save(HERE / "keys.png")
 
 

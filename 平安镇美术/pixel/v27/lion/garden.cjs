@@ -77,12 +77,12 @@ function garden(
       paw(0, t + 26, 25, base - 72, 21, 17)
       paw(0, t + 59, 22, base - 44, 11, -9)
       prop(t + 13, base - 105, -14)
-      prop(t + 40, base - 92, -14)
+      prop(t + 44, base - 94, -14)
       prop(t + 50, base - 98, -14)
       prop(t + 85, base - 147, -14)
     },
     追球(t) {
-      // F180…324 直读原图。球滚远，从圩岸下方折返；全程不挪角色锚轴。
+      // F180…324 沿用原谱，两处换形改用同稿分层。球滚远，从圩岸下方折返；全程不挪角色锚轴。
       originalPlay(t)
       base = -65
       prop(t - 8, -132, -11)
@@ -91,7 +91,7 @@ function garden(
       prop(t + 51, -139, -13)
       prop(t + 63, -174, -11)
       prop(t + 105, -243, 3)
-      prop(t + 173, -266, 6)
+      prop(t + 173, -326, 6) // 滚到画外，回抛者不入镜。
       point(t + 152, ...up)
       point(t + 164, -2, -1, 4, 0, 0, 0, 0, -0.13, 0.05, 0.12, 0, 0.4)
       blink(t + 154)
@@ -169,6 +169,7 @@ function garden(
       break
     }
     if (t - now > 7) breath(now, t - now, 0.2)
+    if (t > now) point(t, ...ready)
     events.push([t, key + '·' + target])
     acts[key](t)
     now = t + spans[key]
@@ -180,7 +181,18 @@ function garden(
   if (n === 960 && base === -80 && events.at(-1)[1] === '恢复') {
     events.push([960, '让球归位'])
     point(960, ...ready)
-    prop(960, -266, 6)
+    // 球滚出画后，画外人把绣球悬起逗它，垂下引它靠近，再一提才起跳。收回后从地面滚入。
+    prop(632, -340, 6)
+    prop(680, -340, -152)
+    prop(711, -242, -142)
+    prop(736, -209, -105)
+    prop(767, -223, -128)
+    prop(798, -206, -96)
+    prop(826, -209, -124)
+    prop(836, -230, -149)
+    prop(866, -333, -158)
+    prop(895, -340, -158)
+    prop(952, -326, 6)
     prop(979, -219, -5)
     prop(1009, -176, -12)
     prop(1048, -143, -14)

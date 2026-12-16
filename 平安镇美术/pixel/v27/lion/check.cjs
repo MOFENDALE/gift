@@ -44,7 +44,9 @@ async function check(work) {
     if (key === 'garden') {
       assert(api.draw(frames, 0).equals(api.draw(frames, n - 1)))
       assert.deepEqual(frames[0][3], frames.at(-1)[3])
-      assert.equal(borrowed, 145)
+      assert.equal(borrowed, 104)
+      for (const t of [700, 803]) assert.equal(frames[t][1][3], 0)
+      assert(frames[270][3][0] >= frames[269][3][0] && frames[271][3][0] < frames[270][3][0])
     }
     console.log(key, n, '原图', borrowed, '腾空', air, '边距', work ? margin : '未读盘', events)
   }

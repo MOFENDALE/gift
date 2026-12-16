@@ -7,11 +7,10 @@ from math import dist
 from pathlib import Path
 from sys import argv
 
-from PIL import Image, ImageDraw
-
 from acting import actor
 from floor27 import stage
 from paint27 import HERE, stand
+from PIL import Image, ImageDraw
 
 
 def compose(f):

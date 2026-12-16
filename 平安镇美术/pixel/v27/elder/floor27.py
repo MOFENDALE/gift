@@ -2,9 +2,8 @@
 
 from functools import lru_cache
 
-from PIL import ImageDraw
-
 from paint27 import gate
+from PIL import ImageDraw
 
 
 @lru_cache(None)

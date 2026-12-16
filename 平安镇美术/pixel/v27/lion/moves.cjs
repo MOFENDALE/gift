@@ -103,7 +103,10 @@ function play(api) {
       p[8] = Math.min(0.48, Math.max(-0.57, p[8]))
       const feet = legs.map((g) => sample(g, f)),
         ball = balls.length ? sample(balls, f) : []
-      frames.push(old ? [old.id, old.p, old.feet, ball] : [null, p, feet, ball])
+      // 试探只露侧趾；追球后继续看画左。沿用原时间表与头、腿图层，不切正脸和掌垫替换格。
+      if (old && ((old.id >= 207 && old.id <= 214) || (old.id >= 255 && old.id <= 287))) {
+        frames.push([null, old.p, old.feet, ball])
+      } else frames.push(old ? [old.id, old.p, old.feet, ball] : [null, p, feet, ball])
       labels.push(events.findLast((x) => x[0] <= f)[1])
     }
     return { frames, labels, events }

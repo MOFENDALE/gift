@@ -10,9 +10,10 @@ from math import sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-from v24.river import river, tint
 
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
 from plates import root, sprite
+from v24.river import river, tint
 
 clips = {
     "wave": 150,
@@ -53,7 +54,7 @@ def backdrop():
 
 def night(f, loop=False):
     # 船在栏后。流苏晚于灯身，来自上一拍的灯尾。
-    phase = round(f * 1026 / 1079) if loop else f
+    phase = round(f * 912 / 1079) if loop else f
     b = river(phase)
     a = backdrop().copy()
     a.paste(b.crop((0, 0, 960, 151)))
@@ -120,13 +121,15 @@ def scene(work, key, f):
             root / "wave" / ("exposure24.csv" if key == "wave24" else "exposure30.csv")
         )[f]
         for side in ("near_", "far_"):
+            boot = r[side + "boot"]
+            offset = {"east": 4, "left": -3, "r_left": 3, "rock": 5, "toe": 8}.get(
+                boot, 0
+            )
             spot(
                 a,
-                int(r[side + "footX"]) - 11
-                if r[side + "footX"]
-                else int(r[side + "ankleX"]),
-                255,
-                20,
+                int(r[side + "ankleX"]) + offset,
+                int(r[side + "footY"]) + 1 if r[side + "footY"] else 255,
+                17,
                 0 if int(r[side + "plant"]) else 13,
             )
         p = load(work / key, f)
@@ -171,7 +174,14 @@ def scene(work, key, f):
             dx = round(float(r["ballX"]) * s)
             dy = round(float(r["ballY"]) * s)
             q = ball(round(dx * 0.25) % 28)
-            spot(a, x + dx, y + dy + 17, 17)
+            if key == "garden" and 680 <= f <= 895:
+                # 线从画外牵上来，球离开地面时不画贴影。
+                draw = ImageDraw.Draw(a)
+                draw.line((x + dx, y + dy, 180, 65), "#85283b", 3)
+                draw.line((x + dx, y + dy, 180, 65), "#ec945c")
+                spot(a, x + dx, y, 14, 25)
+            else:
+                spot(a, x + dx, y + dy + 17, 17)
             a.paste(q, (x + dx - 19, y + dy - 19), q)
     return a.crop(boxes[key]) if key in boxes else a
 

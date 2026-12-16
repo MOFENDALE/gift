@@ -77,18 +77,17 @@ XUVUVVVVVVUY
 ....XZZYX"""
 SIDE = """
 ...XY
-..XUVY
-..XUVY
-..YUVUY
-..YUVUY
-..YUVUY
-..XUVUY
-.XYUVUUY
-XUZUVVUY
-YUUUVVUY
-.XUUVUZY
-..YUUZY
-..XZZYX"""
+..XVVYXY
+..YVUVVVY
+..YVUVVVY
+..YUVVVUY
+..YUVVVUY
+..XVVVVUY
+XYXVVVVUY
+YUZVVVVUY
+.YUUVVUUY
+..XUVVUY
+...YZZY"""
 HALF = """
 .....XY
 ..XYXUUY
@@ -117,12 +116,39 @@ YUVVVVVVUY
 ...XUZZY"""
 
 
+# 斜腕先松拇根，第二拍食、中指才展开；掌根压在绒边后。
+UNFOLD = """
+.XXYX
+XUVVUYXY
+YVVYUVVUY
+YUUVZVVVUY
+.YZUVVVUUY
+.XYUVVVUZY
+..XZUVVUUUY
+...XUUUUZY
+....XZZZY
+.....XYX"""
+TURN = """
+.XYX
+.YVVYXY
+.YVUVVVY
+.XUUVVVUY
+..YUVVVUY
+..YUVVVUYXY
+..XVVVVVUUY
+...YVVVVUUY
+...XUVVVUY
+....YUUUZY
+.....YZZY
+......XX"""
+
+
 def wave(f):
     # 袖上口、肘窝、掌根不共用一个角度。
     wx, wy = track(
         f,
         [
-            (363, -49, 145),
+            (364, -46, 145),
             (366, -46, 131),
             (370, -37, 119),
             (372, -35, 118),
@@ -134,7 +160,7 @@ def wave(f):
             (396, -44, 124),
             (400, -40, 122),
             (404, -43, 128),
-            (409, -49, 145),
+            (408, -46, 145),
         ],
     )
     ex, ey = track(
@@ -173,31 +199,39 @@ def wave(f):
     stamp(im, ex - 6, ey - 7, "...gg/..gyfy/..ygy/..g..g/...gfy/...gy/..gg")
     dots = (
         SIDE
-        if f < 366 or f >= 407
+        if f < 367 or f >= 406
         else HALF
         if f < 368 or f >= 405
         else BENT
         if f in (377, 378, 379, 393, 394, 395)
         else WAVE
     )
-    rows = dots.strip().splitlines()
-    tilt = max(-3, round((wx - ex) / 3))
-    for i, row in enumerate(rows):
+    slant = {364: 2, 365: 1, 407: 1, 408: 2}.get(f, 0)
+    if slant:
         stamp(
             im,
-            wx - 6 + round(tilt * (len(rows) - i) / len(rows)),
-            wy - len(rows) + i + 2,
-            row[::-1],
+            wx - (9 if slant == 2 else 8),
+            wy - (7 if slant == 2 else 10),
+            UNFOLD if slant == 2 else TURN,
         )
+    else:
+        rows = dots.strip().splitlines()
+        tilt = max(-3, round((wx - ex) / 3))
+        for i, row in enumerate(rows):
+            stamp(
+                im,
+                wx - 6 + round(tilt * (len(rows) - i) / len(rows)),
+                wy - len(rows) + i + 2,
+                row[::-1],
+            )
+    if slant:
+        # 斜袖绒口在上方，收掉直袖在它下方露出的旧轮廓。
+        im.paste((0, 0, 0, 0), (wx + 110, wy + 4, wx + 114, wy + 9))
     for i, row in enumerate(reversed(BORDER.strip().splitlines())):
         for j, c in enumerate(row):
             if c != ".":
-                stamp(
-                    im,
-                    wx - 10 + j + round((ex - wx) * i / (ey - wy + 6)),
-                    wy + i - 1,
-                    c,
-                )
+                u = j - 10 + round((ex - wx) * i / (ey - wy + 6))
+                stamp(im, wx + u, wy + i - 1 - round(slant * u / 4), c)
     return im
 
 
@@ -228,12 +262,11 @@ def near_arm(f, dx, dy, sx, sy, sway):
         if f >= RELEASE:
             stamp(arm, ax - 6, dy - sy - 7, FIST)
         return arm, dx - ax, sy + 6
-    if f in (363, 364, 408, 409):
-        d = 2 if f in (364, 408) else 0
-        arm = elbow(-45, 144 - d * 3)
-        stamp(arm, -50, 138 - 3 * d, FIST)
+    if f in (363, 409):
+        arm = elbow(-45, 144)
+        stamp(arm, -50, 138, FIST)
         return arm, sx, sy + 6
-    if 365 <= f <= 407:
+    if 364 <= f <= 408:
         return wave(f), sx, sy
     if 354 <= f < 363 or 409 < f <= 418:
         (n,) = track(f, [(354, 0), (362, 6), (410, 6), (418, 0)])

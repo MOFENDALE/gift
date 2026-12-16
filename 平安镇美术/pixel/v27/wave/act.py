@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import mom
 from drape import FOLD, PLEAT, pleat, raised
-from fingers import palm
+from fingers import INK, palm
 from score import grid, score
 from step import leg
 
@@ -90,6 +90,21 @@ def check(a, r, prev):
     assert not prev or common
 
 
+def tip_y(a, row):
+    # 仅在两段过平时手在画右、袖在左。取腕外最远肤色粒，不能只验腕速。
+    t = row["frame"] * 30 / row["fps"]
+    if not (70 <= t <= 80 or 116 <= t <= 128):
+        return None
+    x, y = row["far_wristX"], row["far_wristY"]
+    pixels = a.load()
+    return max(
+        (dx * dx + dy * dy, y + dy)
+        for dx in range(7, 26)
+        for dy in range(-25, 26)
+        if pixels[x + dx, y + dy] in INK.values()
+    )[1]
+
+
 def export(work, fps, read=False):
     out = work / ("wave" if fps == 30 else "wave24")
     assert not out.is_relative_to(HERE.parents[3])
@@ -97,11 +112,16 @@ def export(work, fps, read=False):
     rows = []
     ids = {}
     prev = None
+    last_tip = None
     sha = hashlib.sha256()
     for f in range(fps * 5):
         try:
             a, row = frame(f, fps)
             check(a, row, prev)
+            tip = tip_y(a, row)
+            if tip is not None and last_tip is not None:
+                assert abs(tip - last_tip) <= (11 if fps == 30 else 13), (last_tip, tip)
+            last_tip = tip
         except AssertionError as exc:
             raise AssertionError((fps, f, exc)) from exc
         file = out / f"{f:03}.png"

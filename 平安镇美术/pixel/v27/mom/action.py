@@ -11,9 +11,10 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import itertools
 
+import numpy as np
 from kid.timing import RELEASE, anchors, track
 
-from mom import Paper, boot, hand, render
+from mom import Paper, boot, hand, ink, render
 
 # (首个接地帧，踝横轴，支撑底缘，下一次腾脚起点)。初始前后脚同撑。
 FAR = [(28 * i, 182 + 38 * i, 387, 28 * i + 16) for i in range(4)] + [
@@ -190,12 +191,50 @@ TOE = """
 """
 
 
+# 走路取三分之四鞋尖，后脚暗、近脚亮。鞋底在踝轴下跨一粒；坡度由原足谱给出。
+WALK_SHOE = """
+.#011OOAAO00#
+.#0#OBCDDCB#
+.#0#ACEEFFDC#
+.#OACDEFFGFDB#
+.#OACDEFFECFCA#
+.#OAABEeccgeFD#
+.#OABcbeggbbeFCA#
+.#AacgDEgcegGFFCA#
+.#AecgaBGFHFFGeebA#
+.#ecAGBCCFEEcacDEO#
+.#ABBBAABCEEFFEDDC#
+.#CCBBBBAAABBCCCBO#
+.#qvyyvqaaaAABBAOO#
+.#OOAA#vxyyzyyyxvq#
+....#############
+"""
+
+
+@lru_cache(None)
+def walking_shoe(far, tilt):
+    leg = Paper()
+    boot(leg, 0, 239, far)
+    leg.im.paste((0, 0, 0, 0), (90, 225, 150, 240))
+    leg.patch(-7, 225, WALK_SHOE.strip().replace("\n", "/"))
+    if far:
+        shadow = {ink[a]: ink[b] for a, b in zip("HGFEegcyx", "EDCBbcavu")}
+        toe = leg.im.crop((110, 225, 135, 240))
+        toe.putdata([shadow.get(c, c) for c in toe.get_flattened_data()])
+        leg.im.paste(toe, (110, 225))
+    return leg.im.crop((90, 175, 150, 247)).rotate(tilt, center=(30, 56))
+
+
 def walk(b, f, feet):
     for i, (x, y, t) in enumerate(feet):
         direction = (
             2 if not i else pick(f, [(0, 2), (296, 1), (297, 0), (299, -1), (301, -2)])
         )
-        if abs(direction) == 2:
+        # 末次摆步腾空时才换回停步鞋面，不挪支点。
+        if f < (92 if i else 106):
+            shoe = walking_shoe(not i, t)
+            b.paste(shoe, x - 30, y + 1 - shoe.getbbox()[3])
+        elif abs(direction) == 2:
             boot(b, x, y, not i, t, direction < 0)
         else:
             a = Paper()
@@ -211,6 +250,31 @@ def walk(b, f, feet):
             b.paste(shoe, x - 30, y + 1 - shoe.getbbox()[3])
         if not t:
             b.stitch("#", x - 2, y, x + 2, y)
+
+
+@lru_cache(None)
+def wrist(key, angle):
+    return hand(key).resize((86, 76), 0).rotate(angle, center=(43, 38))
+
+
+def walking_body(pose, f):
+    # 裙与靴分层：过脚时由膝尖顶开中裥，起伏衰减到绣袄下缘。
+    under = Paper()
+    pose["feet"](under)
+    dress = render(**(pose | {"feet": False}))
+    phase, crest = track(
+        f % 14,
+        [(0, -17, 1), (3, -13, 3), (6, -5, 6), (9, 6, 7), (12, 13, 3), (14, 17, 1)],
+    )
+    fade = min(1, (112 - f) / 10)
+    y, x = np.mgrid[180:235, 60:180]
+    u = (x - 120 - phase) / 36
+    lift = fade * (5 + crest * np.maximum(0, 1 - u * u)) * np.clip((y - 180) / 30, 0, 1)
+    j = np.rint(y + lift).astype(int)
+    cloth = np.asarray(dress)[j, x]
+    dress.paste(Image.fromarray(cloth), (60, 180))
+    under.im.alpha_composite(dress)
+    return under.im
 
 
 def acting(f):
@@ -244,17 +308,23 @@ def acting(f):
         hip, drop, turn, hem, nod, swing = track(
             p,
             [
-                (0, -1, 2, 1, 1, 0, -1),
-                (3, 0, 3, 2, -1, 1, 0),
-                (8, 2, 0, 1, -4, 0, 2),
-                (14, 1, 2, -1, -1, 0, 1),
-                (17, 0, 3, -2, 1, 1, 0),
-                (22, -2, 0, -1, 4, 0, -2),
-                (28, -1, 2, 1, 1, 0, -1),
+                (0, -2, 3, 3, 1, 0, -1),
+                (3, -4, 5, 3, -2, 1, 0),
+                (8, 0, 0, 0, -6, 0, 2),
+                (14, 2, 3, -3, -1, 0, 1),
+                (17, 4, 5, -3, 2, 1, 0),
+                (22, 0, 0, 0, 6, 0, -2),
+                (28, -2, 3, 3, 1, 0, -1),
             ],
         )
-        lean = 2
-        stride = round((near[0] - far[0]) * 0.58)
+        lean = 2 + round(turn * 0.6)
+        stride = round((near[0] - far[0]) * 0.68)
+        if f >= 102:
+            hip, drop, lean, turn, hem, stride = track(
+                f, [(102, hip, drop, lean, turn, hem, stride), (112, -1, 2, 2, 1, 1, 0)]
+            )
+            if f == 112:  # 收步这一格保留原足距挑摆，再接静褶。
+                stride = round((near[0] - far[0]) * 0.58)
     else:
         hip, drop, lean, turn, hem, nod, swing = track(
             f,
@@ -365,13 +435,13 @@ def acting(f):
         a, b = track(
             p,
             [
-                (0, 9, -3),
-                (3, 12, -5),
-                (8, 5, -1),
-                (14, -8, -2),
-                (17, -11, -3),
-                (23, 0, 0),
-                (28, 9, -3),
+                (0, 22, -8),
+                (3, 26, -11),
+                (8, 9, -3),
+                (14, -19, -4),
+                (17, -23, -7),
+                (23, -1, 0),
+                (28, 22, -8),
             ],
         )
     else:
@@ -403,11 +473,51 @@ def acting(f):
                 (479, 0, 0),
             ],
         )
+    free = "relax"
+    reach = 0
+    bend = 0
+    if f < 112:
+        if f > 105:
+            a, b = track(f, [(105, a, b), (112, 9, -3)])
+        angle, reach, bend = track(
+            p,
+            [
+                (0, 9, 5, -1),
+                (4, 21, 6, -2),
+                (9, 7, 1, 1),
+                (14, -17, -4, 2),
+                (18, -25, -6, 0),
+                (24, -6, 0, 0),
+                (28, 9, 5, -1),
+            ],
+        )
+        fade = min(1, (112 - f) / 6)
+        reach = round(reach * fade)
+        bend = round(bend * fade)
+        free = wrist("relax", round(angle * fade))
+    elif 285 <= f <= 350:
+        # 掌先收在腹前，听见身后动静再向画左下让，孩子露眼时不以袖挡脸。
+        a, b, reach, bend, angle = track(
+            f,
+            [
+                (285, a, b, 0, 0, 0),
+                (294, 1, -5, 0, -1, 6),
+                (305, 11, -9, -1, -3, 15),
+                (317, 17, -14, -1, -5, 23),
+                (326, 15, -13, 0, -5, 19),
+                (335, 8, -9, 1, -3, 6),
+                (341, 1, -7, 0, -1, -7),
+                (346, -7, -13, -1, -1, -13),
+                (350, a, b, 0, 0, 0),
+            ],
+        )
+        free = wrist("relax", angle)
+    rise = min(0, round(b * 0.26)) if f < 112 or 285 <= f <= 350 else 0
     neararm = (
-        (-shoulder + lean, 72 + drop - turn),
-        (-shoulder - 7 + round(a * 0.43), 107 + drop),
+        (-shoulder + lean + reach, 72 + drop - turn),
+        (-shoulder - 7 + round(a * 0.43) + bend, 107 + drop + rise),
         (-shoulder - 7 + a, 142 + drop + b),
-        "relax",
+        free,
     )
     if f < RELEASE:
         tx, ty = wx - 18 - x, wy - 16 - y + 240
@@ -434,6 +544,20 @@ def acting(f):
             ],
         )
         key = pick(f, [(263, "offer"), (269, "slope"), (273, "curl"), (278, "far")])
+    if 285 <= f <= 316:
+        # 先护画右，再在孩子绕身时收手；不重新牵握。
+        tx, ty, angle = track(
+            f,
+            [
+                (285, tx, ty, 0),
+                (291, 42, 139, 4),
+                (297, 49, 130, -9),
+                (302, 51, 123, -21),
+                (309, 39, 132, -12),
+                (316, tx, ty, 0),
+            ],
+        )
+        key = wrist("far", angle)
     ex = round((tx + shoulder + lean) / 2) - 9
     ey = round((ty + 73 + drop) / 2) + 6
     fararm = ((shoulder + lean, 73 + drop + turn), (ex, ey), (tx, ty), key)
@@ -497,7 +621,7 @@ def grasp(state):
 
 def frame(f):
     x, y, far, near, wx, wy, pose = acting(f)
-    a = render(**pose)
+    a = walking_body(pose, f) if f < 112 else render(**pose)
     # 旋转后簪尾、袖角偶有孤点；保留整块肘窝与发际留白。
     alpha = a.getchannel("A")
     ImageDraw.floodfill(alpha, (120, 100), 127)
