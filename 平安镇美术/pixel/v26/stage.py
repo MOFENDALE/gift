@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parent
-sys.path.insert(0, str(root.parent))
+sys.path.insert(1, str(root.parent))
 from v24.river import river, tint
 
 
@@ -47,7 +47,7 @@ def lion(a, key, x, y=392, right=False):
 def first():
     a = floor()
     person(a, Image.open(root / "lin/bend.png"), 392)
-    lion(a, "up", 580)
+    lion(a, "up", 558)
     a.save(root / "visit.png")
 
 

@@ -635,3 +635,39 @@ xtpLLLpppsx
 ....xs
 """),
 }
+
+# 原板锁定上方 23 格；以下为合片时补绘，不进入原板排布。
+ACTING = {
+    (24, 'invite'): (34, 34, """
+................ss
+..............spLpx
+...ssx......spLLptx
+..stpptss..spLLtsx........ss
+.spLLLpppspLLLsx........spLpx
+spLLHHLLpLLLptx......stpLLtx
+spLLLLLLLHLptpsssssspLLLptssx
+stpLLLLpLLLpppLLLLLLLpptppLpx
+xstpLLpppLLLpppppppptpLLLptx
+..xstpppppttpppLLLLLLLppssx
+....xtpLLpppptttpppttpppx
+.....xtpLLLpppppLLLLpttsx
+.......stpLLLLLpppptssxx
+........xstppppptsssx
+..........xxsssssxx
+"""),
+    (24, 'across'): (36, 35, """
+.........ssss
+......sspLLLpps
+....stpLHLLLppLpss
+stpppLLHLLLptpLLLpps
+spLLLLLLLpLpppLLLpppLppss
+pLLLHHLLpLLLLLpttppLLLLLLpx
+pLLLLLLLpppLLLppLLLpptsstpx
+ppLLLLpppptppppptpLLLppLpx
+ptpppppppLLLppLLLptstpLLpx
+sttttpptptppptpLLLpstxptx
+xsssstppppptpptstpLpx.xx
+.....xsttppptppsxspx
+........xssxstx..xx
+"""),
+}

@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 from lin import stand
 
 root = Path(__file__).resolve().parent
-sys.path.insert(0, str(root.parent))
+sys.path.insert(1, str(root.parent))
 from reference.board import text
 
 

@@ -3,8 +3,9 @@
 from functools import lru_cache
 from math import hypot
 
-from palm import hand
 from PIL import Image, ImageDraw
+
+from palm import hand
 from portrait import head
 
 from .cloth import Paper, coat, lower, neck, spray
@@ -80,6 +81,56 @@ def bodice(view):
         b.stitch("G", -8, 77, -1, 80, 2, 80)
         b.stitch("D", 20, 71, 15, 77, 14, 87, 9, 91)
         b.stitch("A", 16, 90, 20, 83, 22, 74)
+    if view in ("side", "back"):
+        # 转过身时亮裥改边，后心褶藏起前摆花；侧身处前片被包到身后。
+        b.d.rectangle((66, 174, 173, 224), fill=0)
+        if view == "side":
+            b.weave("""#01B2321B1012310#
+174 -32 -30 -26 -24 -20 -19 -15 -12 -8 -7 -4 0 8 12 13 20 25 27
+189 -35 -34 -30 -28 -22 -20 -17 -14 -8 -6 -3 1 10 14 17 21 26 28
+205 -41 -40 -37 -32 -26 -24 -23 -19 -9 -6 -5 2 15 20 24 27 29 31
+214 -43 -42 -40 -35 -28 -27 -24 -21 -8 -6 -4 5 16 22 25 29 31 32""")
+            b.stitch("4", 12, 188, 17, 204, 19, 207)
+            b.stitch("2", 2, 181, 6, 194, 12, 203)
+            spray(b, 14, 196, False)
+            spray(b, -19, 198, False)
+            hem = [
+                (-43, 214),
+                (-31, 218),
+                (-26, 217),
+                (-19, 219),
+                (-5, 221),
+                (3, 218),
+                (16, 220),
+                (25, 218),
+                (31, 214),
+            ]
+        else:
+            b.weave("""#0012321B101231B12310#
+174 -33 -32 -27 -25 -21 -18 -17 -13 -10 -7 -5 -3 0 3 5 8 11 15 17 19 22 27 29
+195 -38 -37 -32 -30 -26 -22 -20 -16 -13 -7 -5 -3 0 3 6 9 14 19 22 24 27 32 34
+215 -42 -41 -37 -34 -30 -26 -25 -20 -16 -8 -5 -3 0 3 6 10 16 22 25 28 31 36 38""")
+            b.stitch("4", -18, 182, -20, 194, -25, 209)
+            b.stitch("3", 16, 180, 22, 203)
+            b.stitch("1", -2, 172, -2, 201, 1, 211)
+            b.stitch("2", 11, 184, 13, 198, 18, 208)
+            spray(b, -24, 196, False)
+            spray(b, 21, 196, False)
+            hem = [
+                (-42, 215),
+                (-32, 218),
+                (-23, 216),
+                (-18, 219),
+                (-6, 218),
+                (0, 221),
+                (10, 220),
+                (14, 218),
+                (21, 219),
+                (32, 217),
+                (37, 215),
+            ]
+        for i, c in enumerate("0acgeABO#"):
+            b.stitch(c, *[v for x, y in hem for v in (x, y + i - 8)])
     return b.im
 
 
@@ -130,11 +181,14 @@ def pieces(near):
 def sleeve(b, points, near):
     sh, el, wr, key = points
     if key:
-        b.paste(
-            hand(key).transpose(0) if (key == "relax" and not near) or (key == "far" and near) else hand(key),
-            wr[0] - 40,
-            wr[1] - 40,
-        )
+        palm = hand(key)
+        if key.startswith("wave") and not near:
+            # 人物左手掌面向观众，拇指应在画右；绕腕和指列的中轴翻，保留抬腕方向。
+            turn = (0.39, 0.28, 0.18, 0.07, 0, 0, 0, 0, 0)[int(key[-1])]
+            palm = palm.transform(palm.size, Image.Transform.AFFINE, (-1, -2 * turn, 81 + 81 * turn, 0, 1, 0))
+        if (key == "relax" and not near) or (key == "far" and near):
+            palm = palm.transpose(0)
+        b.paste(palm, wr[0] - 40, wr[1] - 40)
     cap, fold = pieces(near)
     segment(b, cap, sh, el, 7, 40)
     segment(b, fold, el, wr, 8, 50)
@@ -179,11 +233,12 @@ def render(
     gaze=0,
     swing=0,
     nod=0,
+    turn=0,
 ):
     b = Paper()
     back = chest == "back"
     side = chest == "side"
-    front = chest == "front"
+    front = chest == "front" and not far
     if not feet:
         feet = [(12, 235, 0), (-14, 239, 0)] if not side else [(6, 235, 0), (-5, 239, 0)]
     for i, (x, y, tilt) in enumerate(feet):
@@ -205,6 +260,8 @@ def render(
         p = max(0, min(1, (117 - j) / 68))
         q = max(0, (j - 117) / 104)
         x = round(shift + lean * p + hem * q * q)
+        # 胸口盘扣先顺肩转，腰结只移半档，下裙和鞋不跟着滑。
+        x += round(turn * min(1, max(0, (j - 43) / 24), max(0, (125 - j) / 28)))
         y = j + drop
         b.paste(src.crop((72, j, 168, j + 1)), x - 48, y)
     if side:
@@ -242,7 +299,7 @@ def poses():
             lean=25,
             drop=9,
             near=((3, 70), (-6, 104), (18, 135), "lift"),
-            far=((41, 70), (44, 105), (56, 142), "far"),
+            far=((41, 70), (41, 105), (73, 126), "invite"),
             gaze=2,
             nod=12,
         ),
