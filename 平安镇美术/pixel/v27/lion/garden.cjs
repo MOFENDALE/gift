@@ -1,18 +1,14 @@
 // 院子里没有按钮。外界目标改变才抢走注意力；同一意图有冷却，事件结束让回松弛态。
 const { play, ready, low, up, cock, search } = require('./moves.cjs')
-function garden(
-  api,
-  seed = 27,
-  signals = [
-    [66, '铃'],
-    [226, '近球'],
-    [337, '风'],
-    [447, '滚动'],
-    [700, '人'],
-    [803, '招手'],
-  ],
-  n = 960,
-) {
+const screening = [
+  [66, '铃'],
+  [226, '近球'],
+  [337, '风'],
+  [447, '滚动'],
+  [700, '人'],
+  [803, '招手'],
+]
+function garden(api, seed = 27, signals = screening, n = 960) {
   const stage = play(api)
   const { point, prop, ear, blink, breath, wag, paw, travel, originalPlay, events } = stage
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32
@@ -149,7 +145,7 @@ function garden(
       const [at, target] = signals[i],
         key = trigger[target]
       if (key !== last && now >= (cool.get(key) ?? 0) && (key !== '追球' || (base === 0 && !cool.has(key))))
-        return [key, target, Math.max(at, now)]
+        return [key, target, Math.max(at, now, key === '追球' ? 9 : 0)]
     }
     const next = signals.find(([at], i) => !done.has(i) && at > now)?.[0] ?? n
     let pool = ['歇息', '换掌', '侧听', '舒展'].filter(
@@ -169,6 +165,7 @@ function garden(
       break
     }
     if (t - now > 7) breath(now, t - now, 0.2)
+    if (!now && t > 0) events.push([0, '准备'])
     if (t > now) point(t, ...ready)
     events.push([t, key + '·' + target])
     acts[key](t)
@@ -178,7 +175,7 @@ function garden(
     last = key
   }
   // 观赏版把滚回的球让到身前。后腿先退，三个交替短步归原位；外部信号编排可以不回环。
-  if (n === 960 && base === -80 && events.at(-1)[1] === '恢复') {
+  if (signals === screening && n === 960 && base === -80 && events.at(-1)[1] === '恢复') {
     events.push([960, '让球归位'])
     point(960, ...ready)
     // 球滚出画后，画外人把绣球悬起逗它，垂下引它靠近，再一提才起跳。收回后从地面滚入。

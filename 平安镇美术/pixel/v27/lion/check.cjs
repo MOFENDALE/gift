@@ -11,6 +11,23 @@ async function check(work) {
   assert.equal(new Set(rows.map((r) => r.cell)).size, 200)
   const signatures = new Set([1, 3, 373].map((seed) => JSON.stringify(garden(api, seed, [], 640).events)))
   assert.equal(signatures.size, 3)
+  // 外部信号不能倒插观赏片 F632 的提球关键帧；开场即追球也要给地滚球留引入时间。
+  for (const signals of [
+    [[0, '滚动']],
+    [
+      [510, '滚动'],
+      [740, '人'],
+    ],
+    [
+      [60, '滚动'],
+      [270, '人'],
+      [663, '近球'],
+    ],
+  ]) {
+    const take = garden(api, 55, signals)
+    assert.equal(take.frames.length, 960)
+    assert.equal(take.frames.filter(([id]) => id !== null).length, 104)
+  }
   for (const [key, n] of [
     ['garden', 1080],
     ['bridge', 480],
