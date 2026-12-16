@@ -62,7 +62,12 @@ def compose(work, key, f):
         p = encounter(work, f, key in ("pair", "plain"))
         return p.crop((108, 116, 556, 412)) if key == "pair" else p
     if key == "gate":
-        return previous(work, "gate", f)
+        scene = previous(work, "gate", f)
+        # 只压门外的窗，恢复前景的原色手指与门棱。
+        tint(scene, 518, 211, 49, 36, (-65, -43, -21))
+        door = load(work / "elder", f)
+        scene.paste(door, (0, 0), door)
+        return scene
     p = load(work / key, f)
     if p.mode == "RGB":
         return p
