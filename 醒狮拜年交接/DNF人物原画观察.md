@@ -1,6 +1,6 @@
 # DNF 人物原画观察｜平安镇 V2.6
 
-2026-12-16 · [量读及自绘原理板](../平安镇美术/pixel/v26/study/board.png) · [复建源](../平安镇美术/pixel/v26/study/board.py) · [前轮电影表演与走步分层](像素人物与电影表演观察.md)
+2026-12-16 · [量读及自绘原理板](https://github.com/MOFENDALE/gift/blob/314e6c7901cb819c03cf5ae9cf06c534fd533256/平安镇美术/pixel/v26/study/board.png) · [复建源](https://github.com/MOFENDALE/gift/blob/314e6c7901cb819c03cf5ae9cf06c534fd533256/平安镇美术/pixel/v26/study/board.py) · [前轮电影表演与走步分层](像素人物与电影表演观察.md)
 
 **用街上的人校准轮廓，用职业制作稿检查身体，用真实关系决定表演。** 林晚娘的手离开腰，先得看清哪边是掌根、哪边是围裙；沈阿婆回招，要看出她招的是门外的人；阿禾跑停时，看鞋先站住还是袖子先停。三件事在原大不清楚，放大添纹也救不了。
 
@@ -63,4 +63,4 @@ F27 发根已上提，F28 梢仍内卷，F29–31 弧腹和梢方向才改。顶
 
 Bicgom 先将[不同体量并排](https://static.dfoneople.com/publish/bbs_data_st1_neople/images/pds/6e451af023/image.png)，再从[姿态草案](https://static.dfoneople.com/publish/bbs_data_st1_neople/images/pds/cb8cf008f2/image.png)挑第四案，自己演姿势、做粗动、放回游戏增删动作。结合 598098 与 Mixin，平安镇采用同高试身段、合发覆领、原粒查手脚、真实背景复核的次序。原速静音先说出谁先看谁，再半速查掌背换面、支撑和衣摆收尾；这些是待验项，不是签收记录。
 
-**重建**：仓库根运行 `python 平安镇美术/pixel/v26/study/board.py`，使用 Pillow 与 Windows 微软雅黑，输出同目录 `board.png`。分段是近读，曲线与曝光条用上表数据，四块脸、袖、布、发饰是自画点阵。临时研究图在 `E:/礼临时工作区/V26/study/`，如 `measure.png`、`west-woman.png`、`kid.png`、`old-test.png`、`jobs.png`、`idle-look.png`、`walk-second.png`、`town-idle.png`、`town-walk.png`。联系图标头偏移不计入原图 y；临时文件不参与重建。
+**重建**：在[历史试演副本](项目交接.md#历史试演归档)根目录运行 `python 平安镇美术/pixel/v26/study/board.py`，使用 Pillow 与 Windows 微软雅黑，输出同目录 `board.png`。分段是近读，曲线与曝光条用上表数据，四块脸、袖、布、发饰是自画点阵。临时研究图在 `E:/礼临时工作区/V26/study/`，如 `measure.png`、`west-woman.png`、`kid.png`、`old-test.png`、`jobs.png`、`idle-look.png`、`walk-second.png`、`town-idle.png`、`town-walk.png`。联系图标头偏移不计入原图 y；临时文件不参与重建。
