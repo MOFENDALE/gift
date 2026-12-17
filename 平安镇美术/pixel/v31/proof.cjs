@@ -40,7 +40,7 @@ async function run() {
       }
       await p.goto(pathToFileURL(path.resolve(__dirname, '../../平安镇画册.html')).href)
       await snap('book')
-      await p.click('.hero .premiere')
+      await p.click('.hero a[href="pixel/v31/index.html"]')
       await p.waitForURL('**/v31/index.html')
       await check(0)
       for (const url of await p.locator('a').evaluateAll((a) => a.map((el) => el.href)))

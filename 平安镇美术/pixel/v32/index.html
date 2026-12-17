@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>等它靠近 · 平安镇 V3.2</title>
+  <link rel="stylesheet" href="../screen.css" />
+  <style>
+    #frame {
+      margin: auto;
+      overflow: hidden;
+    }
+    #stage #frame video {
+      max-width: none;
+      max-height: none;
+    }
+    #stage nav {
+      padding: 9px 12px;
+      margin: 0;
+      font-size: 14px;
+    }
+    #stage nav select {
+      margin-left: auto;
+    }
+    #labels {
+      display: flex;
+      background: #172436;
+      font-size: 14px;
+      color: #e5cda9;
+      text-align: center;
+    }
+    #labels span {
+      flex: 1;
+      padding: 4px;
+    }
+    #labels span + span {
+      border-left: 1px solid var(--edge);
+    }
+    #stage:fullscreen #window {
+      max-height: 67dvh;
+    }
+    #stage:fullscreen > * {
+      flex-shrink: 0;
+    }
+    @media (max-width: 580px) {
+      #stage nav {
+        padding: 8px 6px;
+      }
+      #stage nav select {
+        margin-left: 0;
+      }
+      #labels {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <a href="../../平安镇画册.html">← <b>平安镇</b>画册</a><small>V3.2　/　生活表演试映　·　30 fps</small>
+  </header>
+  <main>
+    <h1>等它靠近</h1>
+    <nav id="shots" aria-label="独立镜头">
+      <button>一　半路停步</button><button>二　打个招呼</button><button>三　掌心蹭蹭</button>
+    </nav>
+    <section id="stage" aria-label="播放器">
+      <nav id="views" aria-label="同帧观察">
+        <button>同步对照</button><button>A · 原版</button><button>B · 轻动</button><button>C · 静看</button>
+        <select id="scene" aria-label="布景">
+          <option value="">纯色背景</option>
+          <option value="-night">回灯渡</option>
+        </select>
+      </nav>
+      <div id="window">
+        <div id="frame">
+          <div id="labels"></div>
+          <video muted playsinline preload="auto"></video>
+        </div>
+      </div>
+      <div class="track">
+        <output id="stamp"></output
+        ><input type="range" id="seek" aria-label="镜内帧" min="0" max="179" value="0" /><span id="duration"
+          >6.0 s</span
+        >
+      </div>
+      <div class="tools">
+        <button id="play">播放</button><button id="restart">重播</button><button id="back">上一帧</button
+        ><button id="next">下一帧</button>
+        <select id="rate" aria-label="速度">
+          <option value="1">原速</option>
+          <option value="0.5">半速</option>
+          <option value="0.25">¼ 速</option>
+        </select>
+        <select id="zoom" aria-label="显示比例">
+          <option value="0">适应窗口</option>
+          <option value="1">视频原幅</option>
+          <option value="2">放大 2 倍</option>
+        </select>
+        <button id="full">全屏</button><label><input id="loop" type="checkbox" /> 循环本镜</label>
+      </div>
+    </section>
+    <div id="error" role="alert"></div>
+    <div id="marks" aria-label="关键姿势"></div>
+    <p id="caption"></p>
+    <small>先按原速看一遍。切换单栏不中断播放；画面上按空格播放或暂停，方向键逐帧。放大后可滚动。</small>
+    <footer>
+      <a href="../v31/index.html">完整回看 V3.1 ↗</a><a href="study.png">同帧细看 ↗</a
+      ><a href="README.md">制作记录</a><a href="../v30/index.html">V3.0 试映</a
+      ><a href="../v29/index.html">醒狮 A / B</a>
+    </footer>
+  </main>
+  <script src="player.js"></script>
+</html>

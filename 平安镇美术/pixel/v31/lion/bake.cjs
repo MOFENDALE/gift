@@ -172,9 +172,9 @@ function setup(api, rows) {
     return api.draw(frames, f)
   }
 }
-async function bake(name, folder, target) {
+async function bake(name, folder, target, scoreMotion = score) {
   const api = await studio(),
-    rows = score(api, name),
+    rows = scoreMotion(api, name),
     render = setup(api, rows)
   const csv = [
     [
@@ -244,7 +244,8 @@ async function run(work) {
   assert(path.relative(path.resolve(__dirname, '../../../..'), root).startsWith('..' + path.sep))
   for (const name of ['lion', 'nuzzle']) await bake(name, path.join(root, name), process.argv[3] ? root : __dirname)
 }
-run(process.argv[2]).catch((e) => {
+module.exports = { bake }
+if (require.main === module) run(process.argv[2]).catch((e) => {
   console.error(e)
   process.exitCode = 1
 })

@@ -34,9 +34,15 @@ def raw(u, key, f):
 
 
 def stage(u, key, f, plain=True, log=None):
-    bg = Image.new("RGB", (960, 540), "#303849") if plain else s.scenery(f + 9)
+    animal = {"invite": "nuzzle", "lion": "lion"}.get(key)
+    palm = "invitePalm" if key == "invite" else None
+    return compose(u, f, plain, log, row, key, animal, palm)
 
-    if not plain and key == "invite":
+
+def compose(u, f, plain, log, track, key, animal, hand, offset=0):
+    bg = Image.new("RGB", (960, 540), "#303849") if plain else s.scenery(f + offset + 9)
+
+    if not plain and hand:
         # Reframe the distant lantern for this take, without moving the ground or tracking the lion.
         bg.paste(bg.crop((96, 0, 960, 346)), (0, 0))
 
@@ -51,12 +57,11 @@ def stage(u, key, f, plain=True, log=None):
             )
 
     if key != "lion":
-        feet(row(key, f), 10)
-    if key in ("invite", "lion"):
-        t = "nuzzle" if key == "invite" else "lion"
-        r = row(t, f)
+        feet(track(key, f), 10)
+    if animal:
+        r = track(animal, f)
         feet(r, 16, True)
-        l = raw(u, t, f)
+        l = raw(u, animal, f)
         assert l.size == (192, 192)
         pix = np.asarray(l)[s.PARENT[:, None], s.PARENT]
         small = Image.fromarray(pix[::2, ::2])
@@ -65,8 +70,8 @@ def stage(u, key, f, plain=True, log=None):
     if key != "lion":
         actor = raw(u, key, f)
         bg.paste(actor, mask=actor)
-    if key == "invite":
-        palm = raw(u, "invitePalm", f)
+    if hand:
+        palm = raw(u, hand, f)
         box = x, y, x + 250, y + 250
         hit = (np.asarray(actor.crop(box))[:, :, 3] > 0) & (pix[::2, ::2, 3] > 0)
         skin = np.asarray(palm.crop(box))[:, :, 3] > 0
@@ -88,7 +93,7 @@ def stage(u, key, f, plain=True, log=None):
             assert window == n, (f, n, window)
             bg.paste(patch.resize((27, 25), 0), box)
         if log is not None:
-            a = row("invite", f)
+            a = track(key, f)
             log.append(
                 [
                     f,
