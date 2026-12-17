@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>百灵过年 · 平安镇 V3.3</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #ffd59d;
+      --muted: #b1bdcb;
+      --rule: #384055;
+      --serif: STSong, SimSun, serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(#1c263a, #0e1728 55vw, #111b2a);
+      color: #fff2dc;
+      font:
+        16px/1.7 'Microsoft YaHei',
+        sans-serif;
+    }
+    a {
+      color: var(--gold);
+      text-underline-offset: 5px;
+    }
+    nav,
+    main {
+      width: min(94%, 1440px);
+      margin: auto;
+    }
+    nav,
+    header,
+    figcaption,
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 14px;
+    }
+    nav a {
+      text-decoration: none;
+    }
+    nav strong {
+      font: 22px var(--serif);
+      letter-spacing: 0.16em;
+    }
+    nav a:first-child {
+      margin-right: auto;
+    }
+    header {
+      padding: 27px 0 18px;
+    }
+    h1,
+    h2,
+    h3 {
+      font-family: var(--serif);
+      font-weight: 500;
+      line-height: 1.24;
+      margin: 0;
+      letter-spacing: 0.06em;
+    }
+    h1 {
+      font-size: clamp(30px, 3.6vw, 58px);
+    }
+    h2 {
+      font-size: 32px;
+    }
+    h3 {
+      font-size: 25px;
+    }
+    small,
+    figcaption,
+    .caption,
+    footer {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    small {
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+    p {
+      margin: 0.6em 0 0;
+    }
+    figure {
+      margin: 0;
+    }
+    figure img {
+      width: 100%;
+      display: block;
+    }
+    figcaption {
+      margin-top: 10px;
+    }
+    button {
+      border: 1px solid #687189;
+      border-radius: 100px;
+      padding: 7px 16px;
+      color: #eff0f2;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'],
+    button:hover {
+      color: #221c17;
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .bar {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    section,
+    footer {
+      margin: 48px 0;
+      padding-top: 26px;
+      border-top: 1px solid var(--rule);
+    }
+    .intro {
+      max-width: 46em;
+      margin: 36px auto;
+      font: 20px/2 var(--serif);
+      color: #f0dfc6;
+    }
+    .group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+    .item {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 24px;
+    }
+    .mount {
+      display: flex;
+      justify-content: center;
+      align-items: end;
+      min-height: 400px;
+      padding-bottom: 36px;
+      margin-bottom: 20px;
+      background: radial-gradient(ellipse at center, #36475a, #1c273a 72%);
+    }
+    .mount img {
+      max-width: 100%;
+      width: auto;
+      image-rendering: pixelated;
+    }
+    #deck[data-mode='source'] img {
+      max-height: 350px;
+      image-rendering: auto;
+    }
+    #deck[data-mode='actual'] .mount {
+      min-height: 215px;
+    }
+    #deck {
+      margin-top: 20px;
+    }
+    .item p {
+      color: #c8d0d9;
+      max-width: 36em;
+    }
+    .item small {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .row {
+      align-items: end;
+    }
+    #scale {
+      overflow: auto;
+      margin: 20px 0;
+      background: #24334a;
+    }
+    #scale div {
+      display: flex;
+      gap: 40px;
+      align-items: end;
+      justify-content: center;
+      min-width: 900px;
+      padding: 24px 0;
+      background: repeating-linear-gradient(transparent, transparent 49px, #43526b 49px, #43526b 50px);
+      background-position: 0 -21px;
+    }
+    #scale img {
+      image-rendering: pixelated;
+      display: block;
+    }
+    #scale span {
+      text-align: center;
+      font-size: 13px;
+      color: #e9d9c4;
+    }
+    #scale img {
+      margin: auto auto 8px;
+    }
+    footer {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #picture {
+      background: #172138;
+    }
+    #picture img {
+      aspect-ratio: 16/9;
+    }
+    #picture.game {
+      display: block;
+      max-width: 960px;
+      margin: auto;
+    }
+    #picture.game img {
+      image-rendering: pixelated;
+    }
+    @media (max-width: 750px) {
+      nav,
+      figcaption {
+        gap: 7px;
+        font-size: 13px;
+      }
+      nav strong {
+        font-size: 18px;
+      }
+      button {
+        font-size: 14px;
+        padding: 6px 11px;
+      }
+      .group {
+        grid-template-columns: 1fr;
+      }
+      h2 {
+        font-size: 26px;
+      }
+      .intro {
+        font-size: 18px;
+      }
+      .mount {
+        min-height: 330px;
+        padding: 20px;
+      }
+      header {
+        padding: 19px 0 13px;
+      }
+      .item {
+        padding-bottom: 18px;
+      }
+      section {
+        margin: 30px 0;
+      }
+      #deck[data-mode='source'] img {
+        max-height: 310px;
+      }
+    }
+  </style>
+  <nav>
+    <a href="../../平安镇画册.html"><strong>平安镇</strong> ← 总画册</a><a href="#market">回灯渡</a
+    ><a href="#residents">看掌柜</a><a href="#scale">比身量</a>
+  </nav>
+  <main>
+    <header id="market">
+      <div>
+        <small>V3.3　／　全神兽世界观候选</small>
+        <h1>百灵过年</h1>
+      </div>
+      <div class="bar" id="scene">
+        <button aria-pressed="true">春节灯夜</button><button>雪后白昼</button><button>游戏尺寸</button
+        ><button>换一对掌柜</button>
+      </div>
+    </header>
+    <figure>
+      <a id="picture" href="night.png"
+        ><img src="night.png" alt="桂糕铺与花灯铺之间，醒狮在桥前听两位掌柜道别。"
+      /></a>
+      <figcaption><span id="desc"></span><a id="full" href="night.png">打开原图 ↗</a></figcaption>
+    </figure>
+    <div class="intro">
+      人间有四季，镇中有百灵。<br />天一黑，醒狮就要挨家送福了。玉兔把第一笼里最圆的桂糕留给它。灵狐绕着灯提多缠了一圈红绳，怕它一路衔着硌牙。<br />等它带着亲友回赠的彩带回来，回灯渡的灯还亮着。
+    </div>
+    <section id="residents">
+      <div class="row">
+        <div>
+          <small>每间铺，两种性情</small>
+          <h2>街坊小像</h2>
+        </div>
+        <div class="bar" id="switch">
+          <button>概念底稿</button><button>像素原寸</button><button aria-pressed="true">放大两倍</button>
+        </div>
+      </div>
+      <p class="caption" id="note"></p>
+      <div id="deck" class="group"></div>
+    </section>
+    <section>
+      <small>送福使者与两家小店</small>
+      <h2>站在同一块青石板上</h2>
+      <p>醒狮沿用原版的单角、白绒和青结。它爱把头一歪，假装没听见，直到有人把桂糕再往前递一点。</p>
+      <div id="scale"><div></div></div>
+      <p class="caption">
+        每幅原寸显示，窄屏横滑。醒狮为 O 版歪头，192 方格按旧片投到 250 方格后裁净，高 205 像素。<a
+          href="../v25/O/tilt.png"
+          >查看原格</a
+        >
+      </p>
+      <figure style="margin-top: 22px">
+        <a href="day-play.png"
+          ><img
+            src="day-play.png"
+            style="max-width: 960px; margin: auto"
+            alt="昼景原幅，左右铺面可比柜台、台阶、弧洞和角色身高"
+        /></a>
+        <figcaption>
+          白昼原幅 · 960 ×
+          540　／　左边看出糕矮台与檐下歇脚枝，右边看衔灯提环与柜下小门。桥边留出水路，爪印沿石板绕过糕台。
+        </figcaption>
+      </figure>
+    </section>
+    <footer>
+      <a href="../../平安镇画册.html">回总画册</a><a href="../v32/index.html">V3.2 等它靠近</a
+      ><a href="../v25/index.html">醒狮原稿</a>静态概念验证 · 未替换小程序资源，造型与世界观待选
+    </footer>
+  </main>
+  <script>
+    const by = (id) => document.getElementById(id)
+    function tabs(id, initial, select) {
+      const buttons = [...by(id).querySelectorAll('button')]
+      function show(i) {
+        buttons.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
+        select(i)
+      }
+      buttons.forEach((b, i) => (b.onclick = () => show(i)))
+      show(initial)
+    }
+    const scenes = [
+      ['night', '春节夜景 · 概念合成　1920 × 1080'],
+      ['day', '雪后白昼 · 氛围色稿　1920 × 1080'],
+      ['night-play', '游戏原幅 · 捧月与灯芯　960 × 540'],
+      ['other', '游戏原幅 · 卷酥与青焰　960 × 540'],
+    ]
+    tabs('scene', 0, (i) => {
+      const [file, label] = scenes[i],
+        pic = by('picture')
+      pic.classList.toggle('game', i > 1)
+      pic.href = by('full').href = file + '.png'
+      pic.firstElementChild.src = pic.href
+      by('desc').textContent = label
+    })
+    const cast = [
+      [
+        'pearl',
+        '捧月',
+        '玉兔 · 甲',
+        '一对短爪拢在胸前。怕生的时候，它会把小半张脸藏到桂糕后面。',
+        101,
+        143,
+      ],
+      [
+        'sweet',
+        '卷酥',
+        '玉兔 · 乙',
+        '后腿收在身侧，尾尖卷成酥皮的花纹。它先听见来客，再把头转向铺门。',
+        120,
+        133,
+      ],
+      [
+        'ember',
+        '灯芯',
+        '灵狐 · 甲',
+        '赤背、墨尾、两点火星。大尾巴围住灯底，挡风的时候也不忘偷看客人的神情。',
+        156,
+        165,
+      ],
+      [
+        'mist',
+        '青焰',
+        '灵狐 · 乙',
+        '青白长身，尾尖像挑起的灯焰。踩着细步巡过桥头，看哪一盏还没点亮。',
+        142,
+        173,
+      ],
+    ]
+    tabs('switch', 2, (i) => {
+      const deck = by('deck')
+      deck.dataset.mode = ['source', 'actual', 'zoom'][i]
+      by('note').textContent = [
+        '本地模型生成后选稿、抠图。仅看轮廓与气质，不是游戏资产。',
+        '透明 PNG · 每个原画像素对应一个 CSS 像素。',
+        '最近邻放大检查。点角色可打开透明原格。',
+      ][i]
+      deck.innerHTML = cast
+        .map(([key, name, title, story, w, h]) => {
+          const src = (i ? 'sprites' : 'source') + '/' + key + '.png'
+          return `<article class="item"><a class="mount" href="${src}"><img src="${src}" alt="${name}" ${i ? `style="width:${w * i}px"` : ''}></a><small>${title}　／　${i ? w + ' × ' + h : '概念稿'}</small><h3>${name}</h3><p>${story}</p></article>`
+        })
+        .join('')
+    })
+    const line = cast.slice()
+    line.splice(2, 0, ['lion', '醒狮', '', '', 188, 205])
+    by('scale').firstElementChild.innerHTML = line
+      .map(
+        ([key, name, , , w, h]) =>
+          `<span><img src="sprites/${key}.png" width="${w}" height="${h}" alt="${name}">${name} · ${h}</span>`,
+      )
+      .join('')
+  </script>
+</html>

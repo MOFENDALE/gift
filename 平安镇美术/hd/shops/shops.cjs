@@ -3,6 +3,7 @@ const { createCanvas, Path2D } = require('@napi-rs/canvas')
 const { mkdirSync, writeFileSync } = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
+const quiet = process.argv[2] === '--shops-only'
 const W = 1920,
   H = 2160,
   eye = 1270,
@@ -376,7 +377,7 @@ function house(u, v, main) {
     post(a, ledge - 171, ledge + 24, 44, 86)
     oval(...pt(a + 22, ledge - 180, 86), 19 * scale(a), 13 * scale(a), '#ad5734', ink, 4)
   }
-  if (main && right) at(96, 183, 0.775, grandpa)
+  if (main && right && !quiet) at(96, 183, 0.775, grandpa)
   if (main && !right) winterBranch()
   for (const a of posts) {
     bracket(a - 23, top + 92, 39)
@@ -727,10 +728,12 @@ function pose(f) {
 }
 function leftEvent(f) {
   const a = pose(f)
-  cook(a)
-  buns(a)
-  diner(a)
-  cat(a)
+  if (!quiet) cook(a)
+  buns(a, quiet)
+  if (!quiet) {
+    diner(a)
+    cat(a)
+  }
   lamp(612, 1148, 0.72, 142)
 }
 function bake(side) {
@@ -817,7 +820,7 @@ function bake(side) {
   } else {
     lamp(614, 644, 0.98, 226)
     lamp(65, 1004, 0.89, 105)
-    flag(868, 1102, 0.92, '包子')
+    flag(868, 1102, 0.92, quiet ? '桂糕' : '包子')
     // 灶口的蓝印布让暖汽有一块能读得清的暗底。
     for (const [x, y, w, h] of [
       [138, 1064, 119, 100],
@@ -911,7 +914,7 @@ function stills() {
     assert(right ? bounds.L >= 720 : bounds.R < 1200)
     assert(bounds.B >= 1950 && bounds.B <= 2060)
     console.log(side, bounds)
-    save(canvas, path.join(__dirname, side + '.png'))
+    save(canvas, path.join(quiet ? process.argv[3] : __dirname, side + '.png'))
   }
 }
 function event(dir) {
@@ -933,5 +936,5 @@ function event(dir) {
     save(canvas, path.join(dir, String(f).padStart(3, '0') + '.png'))
   }
 }
-if (process.argv[2]) event(process.argv[2])
+if (!quiet && process.argv[2]) event(process.argv[2])
 else stills()

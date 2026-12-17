@@ -171,9 +171,9 @@ def wheel(p, x, y, r):
         line(d, [(x, y), (x + r * q, y + r)], "#26172b", r * 0.09)
 
 
-def make_scene(shot, moving=False):
+def make_scene(shot, moving=False, *, empty=False, backdrop=None):
     (tx, ty, ts), (bx, by, bs), (ox, oy, os) = SHOTS[shot]
-    p = highland(shot, moving)
+    p = highland(shot, moving) if backdrop is None else backdrop
     d = ImageDraw.Draw(p)
     rng.seed(221)
     waterline = by - int(368 * bs)
@@ -215,7 +215,7 @@ def make_scene(shot, moving=False):
         if xx % 240 == 36:
             lamp(d, xx, yy - 71, 16)
             light(p, xx, yy - 71, 82, "#f6681c", 0.65)
-        elif u(0, 1) < 0.5:
+        elif not empty and u(0, 1) < 0.5:
             passer(d, xx, yy, 0.55, "guest", pick([-1, 1]))
     line(d, [(0, waterline - 142), (W, waterline - 142)], "#30172b", 8)
     line(d, [(0, waterline - 146), (W, waterline - 146)], "#bdd4db", 2)
@@ -243,7 +243,8 @@ def make_scene(shot, moving=False):
             p.paste(view, boxr[:2])
     p = Image.blend(p, Image.new("RGB", p.size, "#1b2c51"), 0.09)
     bridge(p, bx, by, bs)
-    parade(p, bx, by, bs)
+    if not empty:
+        parade(p, bx, by, bs)
     parapet(p, bx, by, bs)
     # Reflect the arch only below its springing, leaving a window of distant water in the hole.
     x0 = max(0, int(bx - bs * 796))
@@ -255,7 +256,7 @@ def make_scene(shot, moving=False):
     alpha = np.clip(np.minimum(m, x1 - x0 - m) / 127, 0, 1) * np.clip((by + 490 - yy) / 224, 0, 1)
     p.paste(q.crop((0, by, q.width, H)), (x0, by), Image.fromarray((alpha * 255).astype("uint8")))
     # Lit foreground boat stays above its own wake.
-    if not moving:
+    if not moving and not empty:
         boat(p, ox, oy, os)
     return p
 

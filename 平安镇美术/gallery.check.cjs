@@ -78,8 +78,21 @@ async function check(browser, width) {
   await page.click('#again')
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
+  await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v33/index.html')
+  for (const id of ['scene', 'switch']) {
+    const controls = page.locator(`#${id} button`)
+    assert.equal(await controls.count(), id === 'scene' ? 4 : 3)
+    for (const button of await controls.all()) {
+      await button.click()
+      assert.equal(await button.getAttribute('aria-pressed'), 'true')
+      await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+  }
+  assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：首开、画册原图、时令、路线、步进与重播通过')
+  console.log(width, 'px：首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })

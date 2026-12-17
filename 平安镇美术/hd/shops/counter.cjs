@@ -303,10 +303,15 @@ module.exports = ({
       -0.17 - 0.41 * lid,
     )
   }
-  function buns({ lid, steam, drift }) {
+  function buns({ lid, steam, drift }, quiet = false) {
     counter(256, 1563)
     basket(60, 1592, 0.96, 3)
     basket(389, 1555, 0.94, 1)
+    if (quiet) {
+      vapor(120, 1404, 0.8, drift)
+      vapor(360, 1478, 0.65, -drift)
+      return
+    }
     bun(438, 1405, 0.91)
     at(21, -3, 1, () => {
       art(
