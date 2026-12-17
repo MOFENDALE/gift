@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#101825" />
+  <title>给你留一盏灯 · 平安镇除夕礼</title>
+  <link rel="stylesheet" href="gift.css" />
+  <body>
+    <main>
+      <article>
+        <canvas width="540" height="960" aria-label="回灯渡的除夕夜，红金醒狮为亲友点灯"></canvas>
+        <header>
+          <a href="../../平安镇画册.html">◇ 平安镇</a><span id="role">丁未迎春</span
+          ><button id="book">我的年册</button>
+        </header>
+        <section id="heading">
+          <small id="season">丙午岁末　·　除夕</small>
+          <h1>给你留一盏灯</h1>
+          <p id="line">今夜，托醒狮捎一句惦念。</p>
+        </section>
+        <section id="paper" hidden>
+          <strong></strong>
+          <p></p>
+          <aside></aside>
+        </section>
+        <div id="show" hidden>
+          <button id="quiet">静音</button><button id="hold">暂停</button
+          ><button id="skip">直接读信</button>
+          <div id="caption"></div>
+          <progress max="480" value="0"></progress>
+        </div>
+        <section id="dock">
+          <p id="note" role="status">正在备灯…</p>
+          <div id="actions"></div>
+        </section>
+      </article>
+      <footer>
+        本机双身份体验 · 不会发送微信消息<br /><a href="review.html">醒狮动作</a>　／　<a
+          href="review.html#show"
+          >演出审片</a
+        >　／　<a href="../v33/index.html">街坊画册</a>
+      </footer>
+    </main>
+    <dialog id="writing">
+      <form>
+        <div class="bar">
+          <small>除夕家书　／　红金醒狮</small><button type="button" class="close">关闭</button>
+        </div>
+        <h2>想把灯留给谁？</h2>
+        <label
+          >亲友称呼<input
+            name="recipient"
+            maxlength="12"
+            required
+            placeholder="例如 阿梅"
+            autocomplete="off"
+        /></label>
+        <label
+          >我的署名<input
+            name="sender"
+            maxlength="12"
+            required
+            placeholder="例如 小林"
+            autocomplete="off"
+        /></label>
+        <label>写给对方的话<textarea name="wish" maxlength="40" required rows="3"></textarea></label>
+        <div class="bar">
+          <button id="suggest" type="button">换一句祝福</button><span>本地拟稿 · 可改 40 字</span>
+        </div>
+        <p id="error" role="alert"></p>
+        <button class="gold">预览这份礼物</button>
+      </form>
+    </dialog>
+    <dialog id="history">
+      <div class="bar">
+        <h2>除夕年册</h2>
+        <button class="close">关闭</button>
+      </div>
+      <p>仅保存在当前浏览器，清除数据后不保留。</p>
+      <div id="list"></div>
+      <button class="gold" id="again">再写一份</button>
+    </dialog>
+    <dialog id="ribbons">
+      <div class="bar">
+        <h2>挑一条彩带</h2>
+        <button class="close">关闭</button>
+      </div>
+      <p>挂在狮身的青结上，托它捎回你的心意。</p>
+      <div id="colors"></div>
+    </dialog>
+    <script>
+      var module = { exports: {} }
+    </script>
+    <script src="../../../醒狮拜年小程序/miniprogram/pages/bainian/festival.js"></script>
+    <script>
+      const catalog = module.exports
+      function require(path) {
+        if (path === './festival') return catalog
+        throw Error(path)
+      }
+    </script>
+    <script src="../../../醒狮拜年小程序/miniprogram/pages/bainian/card.js"></script>
+    <script src="reel/track.js"></script>
+    <script src="actor.js"></script>
+    <script src="stage.js"></script>
+    <script src="gift.js"></script>
+  </body>
+</html>

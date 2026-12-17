@@ -79,6 +79,9 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v34/index.html')
+  await page.waitForSelector('#actions button')
+  await page.click('a[href="../v33/index.html"]')
   await page.waitForURL('**/v33/index.html')
   for (const id of ['scene', 'switch']) {
     const controls = page.locator(`#${id} button`)
