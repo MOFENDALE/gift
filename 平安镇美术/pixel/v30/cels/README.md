@@ -21,7 +21,9 @@
 仓库根目录，Python 3.12、Pillow，连续板使用 Windows 微软雅黑。不要用 `python -O` 跳过断言。若只要图集和板，最后一条命令省去临时目录。
 
 ```powershell
-. E:/礼临时工作区/V30/run.ps1
+$u = 'E:/礼临时工作区/V30'
+$z = '平安镇美术/pixel/v30'
+$py = 'python'
 & $py $z/cels/pencil.py                    # 可选，逐张对笔迹和母版
 & $py $z/cels/pencil.py 80 --save $u/cels/_080.png  # 可选，单张另存
 & $py $z/cels/export.py $u/cels

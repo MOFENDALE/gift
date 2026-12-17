@@ -38,7 +38,15 @@ def bar(im, x, y, w, h, color):
 def header(w, h, index, title, sub):
     im = Image.new("RGB", (w, h), BG)
     bar(im, 54, 41, 8, 117, GOLD)
-    txt(im, 88, 57, "平 安 镇    /    人 物 原 画     +     阿 禾    0" + index, 22, JADE, True)
+    txt(
+        im,
+        88,
+        57,
+        "平 安 镇    /    人 物 原 画     +     阿 禾    0" + index,
+        22,
+        JADE,
+        True,
+    )
     txt(im, 84, 122, title, 57, TYPE, True)
     txt(im, w - 62, 128, sub, 26, MUTED, align="rm")
     bar(im, 54, 190, w - 108, 2, BASE)
@@ -57,11 +65,26 @@ def put(page, src, x, y, z=1, ink=None):
 
 def figures():
     im = header(
-        2628, 2688, "1", "桥边的小客人   /   三案七姿", "同高 154 粒     ·     上排 3×     /     下排原寸与实色剪影"
+        2628,
+        2688,
+        "1",
+        "桥边的小客人   /   三案七姿",
+        "同高 154 粒     ·     上排 3×     /     下排原寸与实色剪影",
     )
     raw = Image.new("RGBA", (240 * 7, 256 * 3))
-    for i, t in enumerate(("正面", "右前 3/4", "右侧", "放松站立", "招招手", "笑起来", "看见醒狮")):
-        txt(im, 234 + 360 * i, 234, f"0{i + 1}     {t}", 28, GOLD if i == 3 else TYPE, True, "mm")
+    for i, t in enumerate(
+        ("正面", "右前 3/4", "右侧", "放松站立", "招招手", "笑起来", "看见醒狮")
+    ):
+        txt(
+            im,
+            234 + 360 * i,
+            234,
+            f"0{i + 1}     {t}",
+            28,
+            GOLD if i == 3 else TYPE,
+            True,
+            "mm",
+        )
     for j, (s, name, note) in enumerate(
         zip(
             "ABC",
@@ -79,7 +102,9 @@ def figures():
         for i, t in enumerate(POSES):
             cell = picture(s, t)
             assert cell.getbbox()[1::2] == (86, 240), (s, t)
-            assert {c for _, c in cell.getcolors()} <= set(PAL.values()) | {(0, 0, 0, 0)}, (s, t)
+            assert {c for _, c in cell.getcolors()} <= set(PAL.values()) | {
+                (0, 0, 0, 0)
+            }, (s, t)
             alpha = cell.getchannel("A")
             ImageDraw.floodfill(alpha, (120, 125), 0)
             assert not alpha.getbbox(), (s, t, alpha.getbbox())
@@ -102,13 +127,22 @@ def figures():
 
 
 def faces():
-    im = header(2628, 2486, "2", "眼神先到，笑意随后", "八种表情    /    九档转面    /    眼睑、视线和唇形")
+    im = header(
+        2628,
+        2486,
+        "2",
+        "眼神先到，笑意随后",
+        "八种表情    /    九档转面    /    眼睑、视线和唇形",
+    )
     poses = Image.new("RGBA", (8 * 128, 3 * 128))
     opts = ((0, 0), (2, 1), (2, 0), (1, 1), (-1, -1), (1, 0), (1, 0), (0, 0))
     for j, s in enumerate("ABC"):
         y = 305 + 313 * j
         for i, (m, title) in enumerate(
-            zip(MOODS, ("自然", "好奇", "专注", "惊喜", "胆怯", "暖笑", "开心", "闭眼笑"))
+            zip(
+                MOODS,
+                ("自然", "好奇", "专注", "惊喜", "胆怯", "暖笑", "开心", "闭眼笑"),
+            )
         ):
             x = 54 + i * 315
             if j == 0:
@@ -120,7 +154,14 @@ def faces():
             put(im, h.crop((26, 16, 102, 86)), x + 154, y + 152, 4)
     poses.save(ROOT / "moods.png")
     txt(im, 56, 1300, "A   /   从正面到右侧", 35, JADE, True)
-    txt(im, 555, 1300, "耳向后收，鼻尖伸出。yaw 7 保留一线远睫，再交给侧面轮廓。", 24, MUTED)
+    txt(
+        im,
+        555,
+        1300,
+        "耳向后收，鼻尖伸出。yaw 7 保留一线远睫，再交给侧面轮廓。",
+        24,
+        MUTED,
+    )
     for t in range(9):
         x = 54 + 280 * t
         bar(im, x, 1350, 272, 276, CARD)
@@ -129,8 +170,20 @@ def faces():
     txt(im, 56, 1693, "A   /   表演分解", 35, JADE, True)
     series = [
         ("眨眼", [{"blink": i} for i in [0, 1, 2, 3, 2, 1, 0]]),
-        ("追看", [{"gaze": u, "up": v} for u, v in [(-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (2, 1), (2, 2)]]),
-        ("由怯转笑", [{"mood": "shy", "to": "happy", "mix": f} for f in (0, 0.24, 0.39, 0.48, 0.74, 0.9, 1)]),
+        (
+            "追看",
+            [
+                {"gaze": u, "up": v}
+                for u, v in [(-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (2, 1), (2, 2)]
+            ],
+        ),
+        (
+            "由怯转笑",
+            [
+                {"mood": "shy", "to": "happy", "mix": f}
+                for f in (0, 0.24, 0.39, 0.48, 0.74, 0.9, 1)
+            ],
+        ),
     ]
     for j, (name, group) in enumerate(series):
         y = 1750 + j * 222
@@ -144,7 +197,13 @@ def faces():
 
 
 def swatches():
-    im = header(2080, 1530, "3", "绣线与衣片", "共用色表   /   38 色    ·    服装原格特写 4× 与 5×")
+    im = header(
+        2080,
+        1530,
+        "3",
+        "绣线与衣片",
+        "共用色表   /   38 色    ·    服装原格特写 4× 与 5×",
+    )
     for j, (name, (keys, _)) in enumerate(
         zip(("墨发", "肤", "腮口", "丹绫", "金", "玉", "裤", "绒"), RAMPS.items())
     ):
@@ -153,7 +212,9 @@ def swatches():
         for i, k in enumerate(keys):
             x = 153 + 155 * i
             bar(im, x, y, 144, 79, PAL[k])
-            txt(im, x + 2, y + 105, k + "  " + bytes(PAL[k][:3]).hex().upper(), 22, TYPE)
+            txt(
+                im, x + 2, y + 105, k + "  " + bytes(PAL[k][:3]).hex().upper(), 22, TYPE
+            )
     for i, (name, box) in enumerate(
         [
             ("A   绣枝与盘扣", (77, 131, 163, 197)),

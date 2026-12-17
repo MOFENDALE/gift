@@ -24,7 +24,9 @@
 从仓库根目录打开 PowerShell。Python 3.10+、Pillow；画板另需 Windows 微软雅黑、Consolas。第一条构建命令覆盖本目录下图集、两板和 CSV 及指定临时目录 000–164；第二条只读。不要传他人的输出路径。
 
 ```powershell
-. E:/礼临时工作区/V30/run.ps1
+$u = 'E:/礼临时工作区/V30'
+$z = '平安镇美术/pixel/v30'
+$py = 'python'
 Push-Location $z
 & $py -m keys.build "$u/keys"
 & $py -m keys.build "$u/keys" --check

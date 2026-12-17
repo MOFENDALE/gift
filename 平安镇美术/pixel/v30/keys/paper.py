@@ -2,9 +2,8 @@
 
 from bisect import bisect_right
 
-from PIL import Image, ImageDraw
-
 from model import PAL, stamp
+from PIL import Image, ImageDraw
 
 
 def between(a, b, t):

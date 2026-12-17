@@ -1,0 +1,196 @@
+{
+  "chrome": "159.0.8154.58",
+  "viewports": [
+    390,
+    360,
+    430,
+    1360
+  ],
+  "timing": [
+    {
+      "key": "tests",
+      "speed": 1,
+      "load": 124,
+      "ms": 5584,
+      "total": 165,
+      "dropped": 0,
+      "callbacks": 662
+    },
+    {
+      "key": "plain",
+      "speed": 1,
+      "load": 52,
+      "ms": 5508,
+      "total": 165,
+      "dropped": 0,
+      "callbacks": 660
+    },
+    {
+      "key": "mother",
+      "speed": 1,
+      "load": 78,
+      "ms": 5009,
+      "total": 150,
+      "dropped": 0,
+      "callbacks": 601
+    },
+    {
+      "key": "delta",
+      "speed": 1,
+      "load": 76,
+      "ms": 17071,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 2048
+    },
+    {
+      "key": "fixed",
+      "speed": 1,
+      "load": 81,
+      "ms": 17074,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 2041
+    },
+    {
+      "key": "play",
+      "speed": 1,
+      "load": 88,
+      "ms": 17193,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 2063
+    },
+    {
+      "key": "tests",
+      "speed": 0.5,
+      "load": 111,
+      "ms": 11043,
+      "total": 165,
+      "dropped": 0,
+      "callbacks": 1321
+    },
+    {
+      "key": "plain",
+      "speed": 0.5,
+      "load": 63,
+      "ms": 10904,
+      "total": 165,
+      "dropped": 0,
+      "callbacks": 1306
+    },
+    {
+      "key": "mother",
+      "speed": 0.5,
+      "load": 60,
+      "ms": 10009,
+      "total": 150,
+      "dropped": 0,
+      "callbacks": 1194
+    },
+    {
+      "key": "delta",
+      "speed": 0.5,
+      "load": 59,
+      "ms": 34123,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 4095
+    },
+    {
+      "key": "fixed",
+      "speed": 0.5,
+      "load": 80,
+      "ms": 33901,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 4068
+    },
+    {
+      "key": "play",
+      "speed": 0.5,
+      "load": 88,
+      "ms": 34318,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 4118
+    },
+    {
+      "key": "tests",
+      "speed": 0.25,
+      "load": 139,
+      "ms": 21983,
+      "total": 165,
+      "dropped": 0,
+      "callbacks": 2638
+    },
+    {
+      "key": "plain",
+      "speed": 0.25,
+      "load": 103,
+      "ms": 21792,
+      "total": 165,
+      "dropped": 0,
+      "callbacks": 2612
+    },
+    {
+      "key": "mother",
+      "speed": 0.25,
+      "load": 93,
+      "ms": 20009,
+      "total": 150,
+      "dropped": 0,
+      "callbacks": 2401
+    },
+    {
+      "key": "delta",
+      "speed": 0.25,
+      "load": 73,
+      "ms": 68009,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 8161
+    },
+    {
+      "key": "fixed",
+      "speed": 0.25,
+      "load": 154,
+      "ms": 68003,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 8127
+    },
+    {
+      "key": "play",
+      "speed": 0.25,
+      "load": 148,
+      "ms": 68161,
+      "total": 510,
+      "dropped": 0,
+      "callbacks": 8168
+    }
+  ],
+  "pages": {
+    "rig": {
+      "ms": 10,
+      "rgba": 6144000,
+      "draws": 165,
+      "late": 0,
+      "worstMs": 5
+    },
+    "keys": {
+      "ms": 11,
+      "rgba": 6144000,
+      "draws": 165,
+      "late": 0,
+      "worstMs": 6
+    },
+    "cels": {
+      "ms": 7,
+      "rgba": 3686400,
+      "draws": 165,
+      "late": 0,
+      "worstMs": 2
+    }
+  }
+}

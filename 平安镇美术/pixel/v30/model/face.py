@@ -28,7 +28,9 @@ class Pen:
         stamp(self.im, self.x + x, self.y + y, s)
 
     def oval(self, c, x, y, w, h):
-        self.d.ellipse((self.x + x, self.y + y, self.x + x + w - 1, self.y + y + h - 1), PAL[c])
+        self.d.ellipse(
+            (self.x + x, self.y + y, self.x + x + w - 1, self.y + y + h - 1), PAL[c]
+        )
 
 
 def bun(im, x, y, w, far, style):
@@ -56,9 +58,14 @@ def eye(p, x, y, w, h, mood, gaze, up, blink, far, style, brow_mood):
     # 远眼入侧时从外眦向内掩，绝不等比缩放整张脸。
     if w < 2:
         return
-    brow = {"curious": -1 if far else -2, "focus": 1, "surprise": -2, "shy": -1, "warm": 0, "happy": -1}.get(
-        brow_mood, 0
-    )
+    brow = {
+        "curious": -1 if far else -2,
+        "focus": 1,
+        "surprise": -2,
+        "shy": -1,
+        "warm": 0,
+        "happy": -1,
+    }.get(brow_mood, 0)
     j = y - 4 + brow
     if w >= 4:
         if brow_mood == "shy":
@@ -105,12 +112,32 @@ def eye(p, x, y, w, h, mood, gaze, up, blink, far, style, brow_mood):
     if w > 5:
         start = x + w - 1 if far else x
         p.line("b", start, top + 2, start, top)
-        p.line("k", start + (1 if far else -1), top, start, top + 1, start + (0 if far else 1), top + 1)
+        p.line(
+            "k",
+            start + (1 if far else -1),
+            top,
+            start,
+            top + 1,
+            start + (0 if far else 1),
+            top + 1,
+        )
         if style != "B":
             p.line("Y", start, base - 1, start + (-2 if far else 2), base)
 
 
-def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, *, to=None, mix=0.0):
+def head(
+    style="B",
+    yaw=4,
+    mood="rest",
+    gaze=0,
+    up=0,
+    blink=0,
+    swing=0,
+    tilt=0,
+    *,
+    to=None,
+    mix=0.0,
+):
     """128×128 RGBA。yaw 从正面 0 到右侧 8；眼、簪和俯仰不改变颈锚。"""
     # 眉先松、眼随后、口型最后落下，过渡不做透明叠化。
     if to is not None and (to not in MOODS or not 0 <= mix <= 1):
@@ -270,7 +297,21 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
     ear = left - 2
     if B:
         # 婴儿肥在颧下聚圆，耳侧留短鬓，不让颊托出方角。
-        q("V", left + 6, -15, N - 4, -16, N - 3, -7, ch + 5, -3, ch - 3, -2, left + 8, -6)
+        q(
+            "V",
+            left + 6,
+            -15,
+            N - 4,
+            -16,
+            N - 3,
+            -7,
+            ch + 5,
+            -3,
+            ch - 3,
+            -2,
+            left + 8,
+            -6,
+        )
     # 瓦青色发帽与梳纹
     top = -h + 2
     a = hairX
@@ -330,7 +371,23 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
     p.dot(a - 10, top + 7, "....uuss/..usu.uu/.su..s/u...u")
     # 三套不同额发：A偏分，B桃瓣，C细碎交叉挑染
     part = min(N - 6, round(t * 1.32) + (-4 if B else 4))
-    q("b", left - 4, -26, part, -28, part + 1, -25, left + 6, -20, left + 1, -14, left, -8, left - 3, -16)
+    q(
+        "b",
+        left - 4,
+        -26,
+        part,
+        -28,
+        part + 1,
+        -25,
+        left + 6,
+        -20,
+        left + 1,
+        -14,
+        left,
+        -8,
+        left - 3,
+        -16,
+    )
     q("b", part - 2, -28, N - 4, -27, N - 1, -17, N - 6, -21, part + 2, -23)
     if B:
         q(
@@ -366,7 +423,21 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
         p.line("u", part + 2, -32, part + 6, -29, min(N - 6, part + 12), -27)
     else:
         q("p", left - 4, -22, part, -33, part + 1, -29, part - 7, -23, left, -18)
-        q("b", left, -21, part, -29, part + 2, -26, part - 6, -21, part - 3, -25, left + 4, -18)
+        q(
+            "b",
+            left,
+            -21,
+            part,
+            -29,
+            part + 2,
+            -26,
+            part - 6,
+            -21,
+            part - 3,
+            -25,
+            left + 4,
+            -18,
+        )
         p.line("u", left + 2, -24, part - 2, -31)
         if C:
             p.line("s", left + 3, -25, left + 7, -27)
@@ -379,7 +450,19 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
     p.dot(ear, -8, "gy/yh/.g")
     # 额角分绺，掀开眉梢
     browY = eyeY - 6
-    q("V", left + 6, eyeY - 1, left + 9, browY + 1, min(N - 5, part), browY - 2, N - 4, browY + 1, N - 3, eyeY + 1)
+    q(
+        "V",
+        left + 6,
+        eyeY - 1,
+        left + 9,
+        browY + 1,
+        min(N - 5, part),
+        browY - 2,
+        N - 4,
+        browY + 1,
+        N - 3,
+        eyeY + 1,
+    )
     if t < 7:
         p.line("b", part, browY - 3, part - 3, browY, part - 6, browY + 1)
         p.line("b", part, browY - 3, part + 3, browY, part + 4, browY)
@@ -410,7 +493,11 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
             for z in (2, 7, 12):
                 xx = x + round(swing * z / length)
                 p.dot(xx - 1, y + z, ".f/yhg/.y")
-            p.dot(x + swing - 1, y + length - 2, ".y/.f/JHJ/THJ/DJT/.T/.f/.g" if not n else ".g/gfy/yhg/.g")
+            p.dot(
+                x + swing - 1,
+                y + length - 2,
+                ".y/.f/JHJ/THJ/DJT/.T/.f/.g" if not n else ".g/gfy/yhg/.g",
+            )
         p.line("s", part - 10, -30, part - 6, -32, part, -33)
         p.line("p", left, -17, left + 2, -12, left + 1, -7)
         p.line("p", left - 3, -18, left - 3, -7, left - 1, -4)
@@ -419,7 +506,21 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
         p.dot(flower - 6, fy, PLUM)
         p.dot(flower + 1, fy + 5, "..J/.JHH/.TJ/.y")
         # 圆刘海压住一点额角，正中两粒绒尖。
-        q("b", part - 3, -29, part + 3, -29, part + 5, -26, part + 2, -27, part + 1, -25, part, -27)
+        q(
+            "b",
+            part - 3,
+            -29,
+            part + 3,
+            -29,
+            part + 5,
+            -26,
+            part + 2,
+            -27,
+            part + 1,
+            -25,
+            part,
+            -27,
+        )
         p.line("u", part + 1, -35, part + 5, -33, part + 7, -30)
 
     # 近、远眼分别布点
@@ -430,7 +531,13 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
     fw = min(W - int(t >= 2), N - 2 - farx)
     farx -= int(t >= 2)
     blush = yy + eh + 1
-    p.dot(xx - 1, blush, "..nnnn/.nUjnUnn/..n.nn" if B or mood in ("shy", "laugh", "happy") else ".n.nn/nUnUnn")
+    p.dot(
+        xx - 1,
+        blush,
+        "..nnnn/.nUjnUnn/..n.nn"
+        if B or mood in ("shy", "laugh", "happy")
+        else ".n.nn/nUnUnn",
+    )
     if t <= 5:
         p.dot(min(N - 6, farx + 2), blush, "n.nn/nUnn")
     eye(p, xx, yy, W, eh, mood, gaze, up, blink, False, style, brow)
@@ -452,7 +559,9 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
         "laugh": "X.....Y/.qlljq/.jiij/..nn",
     }[mood]
     if to and 0.38 <= mix < 0.72:
-        mouth = ".XY/..Y" if to in ("curious", "surprise", "shy", "focus") else "Y...Y/.XjX"
+        mouth = (
+            ".XY/..Y" if to in ("curious", "surprise", "shy", "focus") else "Y...Y/.XjX"
+        )
     p.dot(mx - 2, my - 1 if mood in ("laugh", "happy", "surprise") else my, mouth)
     if B and mood == "rest" and (not to or mix < 0.38 or mix >= 0.72):
         p.dot(mx - 2, my, "X...X/.jij/..n")
@@ -461,5 +570,7 @@ def head(style="B", yaw=4, mood="rest", gaze=0, up=0, blink=0, swing=0, tilt=0, 
     # 后颈碎发收成一束，右上短挑和后脑相接。
     p.line("k", a - R + 6, -7, a - R + 7, -7)
     if tilt:
-        return im.rotate(-tilt, center=(64, chin - 4), resample=Image.Resampling.NEAREST)
+        return im.rotate(
+            -tilt, center=(64, chin - 4), resample=Image.Resampling.NEAREST
+        )
     return im

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>阿禾第一次遇见醒狮 · 平安镇人物试映</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --paper: #ffeed4;
+        --gold: #fed092;
+        --soft: #aabed0;
+        --line: #344051;
+        --jade: #98d6c7;
+      }
+      body {
+        margin: auto;
+        padding: 0 3vw 64px;
+        max-width: 1260px;
+        background: #101825;
+        color: var(--paper);
+        font:
+          16px/1.6 'Microsoft YaHei',
+          sans-serif;
+      }
+      header,
+      nav,
+      .tools,
+      .time,
+      #pick,
+      #marks {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      header {
+        justify-content: space-between;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      a {
+        color: var(--gold);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      header b {
+        letter-spacing: 4px;
+      }
+      small,
+      #notes,
+      summary,
+      footer {
+        color: var(--soft);
+      }
+      h1,
+      h2 {
+        font:
+          500 clamp(22px, 3.5vw, 33px) / 1.4 SimSun,
+          serif;
+        letter-spacing: 2px;
+        margin: 18px 0 12px;
+      }
+      h2 {
+        font-size: 25px;
+      }
+      button,
+      select {
+        font: inherit;
+        background: #1e2b3c;
+        border: 1px solid var(--line);
+        color: inherit;
+        border-radius: 6px;
+        padding: 5px 11px;
+        min-height: 38px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover,
+      .grid a:hover {
+        border-color: var(--gold);
+      }
+      button[aria-pressed='true'],
+      #play {
+        background: var(--gold);
+        color: #241825;
+        border-color: var(--gold);
+      }
+      :focus-visible {
+        outline: 2px solid var(--jade);
+      }
+      nav,
+      #pick {
+        margin-bottom: 12px;
+      }
+      #theater {
+        background: #080f1b;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      #theater:fullscreen {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-radius: 0;
+      }
+      #window {
+        overflow: auto;
+        max-height: 62vh;
+        scrollbar-width: thin;
+      }
+      #theater:fullscreen #window {
+        max-height: calc(100dvh - 155px);
+      }
+      #screen {
+        margin: auto;
+        overflow: hidden;
+        position: relative;
+        max-width: 100%;
+        background: #090d16;
+      }
+      video {
+        display: block;
+        image-rendering: pixelated;
+        cursor: pointer;
+        width: 100%;
+        height: auto;
+      }
+      #window.zoom #screen {
+        max-width: none;
+      }
+      .tools,
+      .time {
+        padding: 0 14px 12px;
+        font-size: 14px;
+      }
+      .time {
+        flex-wrap: nowrap;
+        padding-top: 10px;
+        font: 14px monospace;
+      }
+      .time input {
+        flex: 1;
+        min-width: 25px;
+      }
+      input {
+        accent-color: var(--jade);
+      }
+      .tools a,
+      #reveal {
+        margin-left: auto;
+      }
+      #marks {
+        padding-top: 8px;
+      }
+      #marks button {
+        background: none;
+        color: var(--jade);
+        border: 0;
+        padding: 3px 6px;
+      }
+      #notes {
+        margin: 0;
+      }
+      #error {
+        color: #ffaf96;
+      }
+      #error:empty {
+        display: none;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+        gap: 14px;
+        margin: 18px 0;
+      }
+      .grid a {
+        background: #172339;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        padding-bottom: 9px;
+      }
+      .grid img {
+        display: block;
+        width: 100%;
+        height: 158px;
+        object-fit: cover;
+        object-position: 50% 18%;
+        margin-bottom: 9px;
+      }
+      .grid span {
+        padding: 0 12px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 30px;
+        padding-top: 18px;
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 660px) {
+        body,
+        button,
+        select {
+          font-size: 14px;
+        }
+        header {
+          padding: 10px 0;
+        }
+        nav,
+        .tools,
+        #pick {
+          gap: 5px;
+        }
+        button,
+        select {
+          padding: 4px 7px;
+        }
+        .tools,
+        .time {
+          padding: 6px;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .grid img {
+          height: 112px;
+        }
+        .grid span {
+          padding: 0 6px;
+        }
+        .tools a,
+        #reveal {
+          margin: 0;
+        }
+        h1 {
+          margin-top: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="../../平安镇画册.html"><b>平安镇</b>　回画册</a><small>人物试映　／　V3.0</small
+      ><a href="../v29/index.html">V2.9 原片与醒狮 A/B ↗</a>
+    </header>
+    <main>
+      <h1 id="title">阿禾第一次遇见醒狮</h1>
+      <nav id="films" aria-label="样片"></nav>
+      <div id="theater">
+        <div id="pick" hidden>
+          <button id="all">并排</button><button id="one">壹</button><button id="two">贰</button
+          ><button id="three">叁</button><button id="reveal">揭晓画法</button>
+        </div>
+        <div id="window">
+          <div id="screen"><video playsinline preload="auto"></video></div>
+        </div>
+        <div class="time">
+          <output id="pos">F000</output><input id="seek" type="range" value="0" aria-label="选择帧" /><output
+            id="clock"
+          ></output>
+        </div>
+        <div class="tools">
+          <button id="play">播放</button><button id="restart">重播</button><button id="back">上一帧</button
+          ><button id="forward">下一帧</button>
+          <select id="rate" aria-label="速度">
+            <option value="1">原速</option>
+            <option value="0.5">半速</option>
+            <option value="0.25">¼ 速</option>
+          </select>
+          <select id="zoom" aria-label="尺寸">
+            <option value="0">适合窗口</option>
+            <option value="1">原格 1:1</option>
+            <option value="2">像素 2×</option>
+            <option value="4">像素 4×</option>
+          </select>
+          <label><input type="checkbox" id="loop" />循环</label><button id="mute">静音</button
+          ><button id="full">全屏</button><a id="source" href="film/play.mp4">单开影片 ↗</a>
+        </div>
+      </div>
+      <div id="error" role="alert"></div>
+      <div id="marks"></div>
+      <p id="notes"></p>
+      <h2>原画桌</h2>
+      <div class="grid" id="plates"></div>
+      <details id="spoilers">
+        <summary>看过盲评再展开 · 三组原画、图集和制作记录</summary>
+        <div class="grid" id="routes"></div>
+        <a href="README.md">制作记录与复建命令（Markdown）</a>　<a href="rig/exposure.csv">骨骼时表</a>　<a
+          href="keys/exposure.csv"
+          >关键稿时表</a
+        >　<a href="cels/exposure.csv">逐帧曝光</a>
+      </details>
+      <footer>
+        点画面播放或暂停。空格播放，← → 单步；放大后可滚动查看局部。三栏共用一条时钟，换栏不停片。<br />这是人物试验，不替换小程序。<a
+          href="../v29/index.html"
+          >回到《第一次摸醒狮》</a
+        >
+      </footer>
+    </main>
+    <script src="player.js"></script>
+  </body>
+</html>

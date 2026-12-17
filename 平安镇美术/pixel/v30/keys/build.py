@@ -7,10 +7,9 @@ from io import StringIO
 from pathlib import Path
 from time import perf_counter
 
-from PIL import Image, ImageDraw, ImageFont
-
 from hand import hand
 from model import PAL
+from PIL import Image, ImageDraw, ImageFont
 
 from .call import WAVE
 from .drawings import BODY, NEAR

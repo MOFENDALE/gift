@@ -39,12 +39,60 @@ def leg(im, s, x, y, k, far, side):
     top = {"A": -59, "B": -54, "C": -60}[s]
     m = top // 2 - 3
     w = {"A": 9, "B": 11, "C": 8}[s]
-    q("k", -w + k, top, w + k, top, w + k + 1, m, w - 2, -10, 6, -7, -7, -7, -8, -10, k - w, m)
+    q(
+        "k",
+        -w + k,
+        top,
+        w + k,
+        top,
+        w + k + 1,
+        m,
+        w - 2,
+        -10,
+        6,
+        -7,
+        -7,
+        -7,
+        -8,
+        -10,
+        k - w,
+        m,
+    )
     q("A", -w + k + 1, top, w + k - 1, top, w + k, m, w - 3, -10, -7, -9, k - w + 1, m)
     q("e", k - w + 2, top, w + k - 3, top, w + k - 1, m, 5, -12, -5, -10, k - w + 2, m)
     if not far:
-        q("F", k - w + 3, top, w + k - 4, top, w + k - 3, m, 1, -10, -4, -11, k - w + 3, m)
-        q("G", k - w + 4, top + 9, k, top + 12, k + 4, m, k - 1, m - 3, 2, -15, -2, -15, k - w + 4, m)
+        q(
+            "F",
+            k - w + 3,
+            top,
+            w + k - 4,
+            top,
+            w + k - 3,
+            m,
+            1,
+            -10,
+            -4,
+            -11,
+            k - w + 3,
+            m,
+        )
+        q(
+            "G",
+            k - w + 4,
+            top + 9,
+            k,
+            top + 12,
+            k + 4,
+            m,
+            k - 1,
+            m - 3,
+            2,
+            -15,
+            -2,
+            -15,
+            k - w + 4,
+            m,
+        )
         p.line("K", k - w + 3, m - 7, k - w + 3, m - 4, k - w + 5, m - 2)
     p.line("e", k - w + 3, m - 2, k + 3, m + 1, k + 1, m + 2)
     p.line("A", -6, -19, 0, -16, 5, -17)
@@ -116,8 +164,42 @@ def coat(im, t, lean):
         0,
         d - 3,
     )
-    q("r", -R + 7, d - 8, -r + 4, 21, -r + 5 + u, 7, r - 7 + u, 5, r - 2, 18, r - 2, 23, R - 5, d - 7, 0, d - 4)
-    q("m", -R + 9, d - 8, -r + 9, 22, -r + 8 + u, 6, r - 9 + u, 6, r - 5, 17, R - 9, d - 8, 5, d - 5)
+    q(
+        "r",
+        -R + 7,
+        d - 8,
+        -r + 4,
+        21,
+        -r + 5 + u,
+        7,
+        r - 7 + u,
+        5,
+        r - 2,
+        18,
+        r - 2,
+        23,
+        R - 5,
+        d - 7,
+        0,
+        d - 4,
+    )
+    q(
+        "m",
+        -R + 9,
+        d - 8,
+        -r + 9,
+        22,
+        -r + 8 + u,
+        6,
+        r - 9 + u,
+        6,
+        r - 5,
+        17,
+        R - 9,
+        d - 8,
+        5,
+        d - 5,
+    )
     q("c", -r + 10, 10, 4, 12, 8, 24, -r + 8, 22, -r + 12, 18)
     q("c", -r + 10, 27, -r + 13, 30, 4, 28, 7, d - 9, -r + 6, d - 8)
     q("r", -r + 7, 23, -3, 26, -r, 25)
@@ -173,7 +255,9 @@ def arm(im, s, x, y, far, pose):
     wave = far and pose == "wave"
     relax = pose in ("rest", "smile", "look")
     l = 38 if s == "C" else 35
-    dx = sign * ((23 if s == "B" else 18) if far else (24 if s == "B" else 18) if relax else 15)
+    dx = sign * (
+        (23 if s == "B" else 18) if far else (24 if s == "B" else 18) if relax else 15
+    )
     dy = l + (1 if far else -2)
     if s == "B":
         dx = (21 if far else -21) if relax else (20 if far else -19)
@@ -219,7 +303,15 @@ def arm(im, s, x, y, far, pose):
     if s == "B":
         elbow += 2 * sign
     im.alpha_composite(
-        hand("half" if s == "B" and far else "loose" if s == "B" else "rest" if far else "far"),
+        hand(
+            "half"
+            if s == "B" and far
+            else "loose"
+            if s == "B"
+            else "rest"
+            if far
+            else "far"
+        ),
         (x + dx - 24, y + dy - 24),
     )
     for i, c in [(0, "q"), (1, "a"), (3, "r"), (5, "m")]:
@@ -227,7 +319,21 @@ def arm(im, s, x, y, far, pose):
             break
         a = W - i
         p.oval(c, -a, -a, a * 2 + 1, a * 2 + 1)
-        q(c, -a, 0, a, 0, elbow + a, 17, dx + a - 1, dy - 2, dx - a + 1, dy - 2, elbow - a, 16)
+        q(
+            c,
+            -a,
+            0,
+            a,
+            0,
+            elbow + a,
+            17,
+            dx + a - 1,
+            dy - 2,
+            dx - a + 1,
+            dy - 2,
+            elbow - a,
+            16,
+        )
     if far:
         p.line("m", 2, -6, elbow + 3, 14, dx + 3, dy - 10)
     if not far:
@@ -238,7 +344,21 @@ def arm(im, s, x, y, far, pose):
         if s == "C":
             p.dot(elbow - 4, 8, LEAF)
     if s == "B":
-        q("r", elbow - 6, 14, elbow + 5, 12, elbow + 7, 20, dx + 5, 26, dx - 5, 26, elbow - 6, 21)
+        q(
+            "r",
+            elbow - 6,
+            14,
+            elbow + 5,
+            12,
+            elbow + 7,
+            20,
+            dx + 5,
+            26,
+            dx - 5,
+            26,
+            elbow - 6,
+            21,
+        )
         q("m", elbow - 5, 15, elbow + 3, 9, elbow + 4, 18, dx + 3, 26, dx - 4, 25)
         p.line("a", elbow - 5, 17, elbow + 1, 19, elbow + 5, 18)
         p.line("c", elbow - 4, 17, elbow, 18)
@@ -301,11 +421,23 @@ def picture(s, pose="rest"):
     if pose not in POSES:
         raise ValueError(pose)
     im = Image.new("RGBA", (240, 256))
-    t = {"front": 0, "three": 4, "side": 8, "look": 6, "wave": 3, "smile": 2}.get(pose, 4)
+    t = {"front": 0, "three": 4, "side": 8, "look": 6, "wave": 3, "smile": 2}.get(
+        pose, 4
+    )
     shift = 5 if pose == "look" else 0
     lean = shift - 1
-    sep = {"side": 9, "wave": 10, "smile": 8, "look": 15, "three": 10}.get(pose, 12 if s != "B" else 13)
-    leg(im, s, 120 + sep, 239 - (0 if not t else 5), 3 if pose == "look" else 2, True, t >= 4)
+    sep = {"side": 9, "wave": 10, "smile": 8, "look": 15, "three": 10}.get(
+        pose, 12 if s != "B" else 13
+    )
+    leg(
+        im,
+        s,
+        120 + sep,
+        239 - (0 if not t else 5),
+        3 if pose == "look" else 2,
+        True,
+        t >= 4,
+    )
     leg(im, s, 120 - sep, 239, 6 if pose == "look" else 3 if t else 2, False, t == 8)
     if not t:
         x = 120 - sep
