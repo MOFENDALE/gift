@@ -161,5 +161,5 @@ def pose(f):
         observed = ank + np.array([g[side + "shinX"], -g[side + "shinZ"]]) * 25
         p[side + "knee"] = blend(knee, observed, 0.16 * (1 - stop))
         p[side + "ank"] = ank
-        p[side + "sole"] = (o, pitch, pivot, ground, ground - round(ground-gap))
+        p[side + "sole"] = (o, pitch, pivot, ground, ground - round(ground - gap))
     return p
