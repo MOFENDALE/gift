@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>红金醒狮 · 原画对照 ｜ 平安镇 V4.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1640px;padding:0 4vw 40px;background:#f9f4ea;color:#44261e;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,footer,nav,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+header,footer{font-size:14px;padding:18px 0;border-bottom:1px solid #d9c6ae}
+a{color:#8d271c;text-underline-offset:4px}header a,figure a{text-decoration:none}a:hover{text-decoration:underline}
+header strong,h1,figcaption b{font-family:"Songti SC",STSong,SimSun,serif}
+header strong{letter-spacing:.15em;font-size:18px}small,footer{color:#785e51}
+h1{font-size:clamp(30px,3vw,48px);letter-spacing:.05em;margin:28px 0 0;line-height:1.4}
+p{margin:6px 0 22px;color:#795a4b}nav{margin:0 0 20px}nav div{display:flex;gap:4px;flex-wrap:wrap}
+button{padding:7px 14px;border:1px solid transparent;color:inherit;background:none;cursor:pointer;font:inherit;border-radius:4px}button:hover{border-color:#c39c7e}button[aria-pressed=true]{background:#90291b;color:#fffbf0}
+section{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:18px;margin:auto;max-width:100%}
+section.pair{max-width:1150px}section.phone{max-width:798px}figure{margin:0}figure a{display:block;aspect-ratio:1;overflow:hidden;background:#fffaf2;position:relative}img{position:absolute;width:100%;height:auto;top:50%;left:50%;transform:translate(-50%,-50%)}
+figcaption{border-top:2px solid #a23a25;padding:12px 0;font-size:17px;gap:4px 8px}figcaption small{font-size:12px}footer{margin-top:34px;border-top:1px solid #d9c6ae;border-bottom:0}
+@media(max-width:960px){section{grid-template-columns:1fr 1fr;gap:14px}section.phone{grid-template-columns:1fr;max-width:390px}nav{gap:8px}button{font-size:14px;padding:7px 11px}}
+@media(max-width:540px){body{padding:0 12px 28px}header,footer{font-size:12px}h1{margin-top:18px}p{font-size:13px;margin-bottom:15px}nav div{gap:2px}button{padding:7px 8px}section{gap:10px}figcaption{font-size:14px;padding:8px 0;align-items:start;flex-direction:column;gap:0}figcaption small{font-size:11px}section.phone{width:min(390px,100vw);max-width:none;position:relative;left:50%;transform:translateX(-50%)}section.phone figcaption{padding-inline:12px}}
+</style>
+<header><a href="../../平安镇画册.html"><strong>平安镇</strong>　／　画册</a><a href="reference/original.png" target="_blank" rel="noopener">六狮来稿原图 ↗</a></header>
+<main>
+  <h1>红金醒狮</h1>
+  <p>V4.1　原画试选　·　点图查看原始 PNG。</p>
+  <nav aria-label="原画对照">
+    <div id="versions" role="group" aria-label="对照稿"><button>三稿同看</button><button>A</button><button>B</button><button>C</button><button>V4.0</button></div>
+    <div id="details" role="group" aria-label="查看部位"><button>全身</button><button>面部</button><button>眼睛</button><button>嘴部</button><button>毛发</button><button>手机</button></div>
+  </nav>
+  <section aria-label="同尺对照" aria-live="polite"></section>
+  <footer><span id="note"></span><a href="../v40/index.html">V4.0 历史绘本 ↗</a></footer>
+</main>
+<script>
+const gallery = document.querySelector('section'), note = document.querySelector('#note')
+const sources = ['reference/red.png','art/A.png','art/B.png','art/C.png','../v40/art/B.png']
+const names = ['来稿 · 左上角','A　初晴','B　绒雪','C　金绣','V4.0　旧稿 B']
+// 正方形窗口：中心横纵及边长。新稿按 320 方的去底输入取景；旧稿不同向，不镜翻。
+const views = [[160,160,320],[194,136,221],[160,115,105],[213,177,116],[151,166,78]]
+const old = [[240,240,480],[173,174,326],[95,198,144],[161,268,151],[81,247,103]]
+let version=0, detail=0, historyShown=false
+function show(){
+  const phone=detail===5
+  const ids=version?[0,version]:[0,1,2,3]
+  if(historyShown) ids.push(4)
+  gallery.className=phone?'phone':ids.length===2?'pair':''
+  gallery.style.setProperty('--columns',phone?2:ids.length)
+  gallery.replaceChildren(...ids.map(i=>{
+    let [x,y,w]=(i===4?old:views)[phone?0:detail]
+    if(i===0){x-=14;y-=14}
+    const frame=document.createElement('figure'),link=document.createElement('a'),pic=new Image(),caption=document.createElement('figcaption')
+    pic.alt=names[i]+'，打开原图';link.href=pic.src=sources[i];link.target='_blank';link.rel='noopener'
+    const side=i===4?480:i===0?292:320
+    pic.style.width=100*side/w+'%';pic.style.transform=`translate(${-100*x/side}%,${-100*y/side}%)`
+    caption.innerHTML=`<b>${names[i]}</b><small></small>`
+    pic.onload=()=>caption.lastChild.textContent=pic.naturalWidth+' × '+pic.naturalHeight+' ↗'
+    link.append(pic);frame.append(link,caption);return frame
+  }))
+  note.textContent=phone?'手机预览 · 每幅 390 CSS 像素宽，窄屏随屏宽。非真机测试。':'来稿保留原底座与星饰；三稿均为本地模型依照来稿重绘，尚未定版。'
+  for(const [group,selected] of [['versions',version],['details',detail]])
+    document.querySelectorAll('#'+group+' button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===4 && group==='versions'?historyShown:n===selected)))
+}
+for(const group of ['versions','details']) document.querySelectorAll('#'+group+' button').forEach((b,i)=>{
+  b.onclick=()=>{if(group==='details')detail=i;else if(i===4)historyShown=!historyShown;else version=i;show()}
+})
+show()
+</script>
+</html>

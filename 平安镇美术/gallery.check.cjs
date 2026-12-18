@@ -79,6 +79,24 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v41/index.html')
+  const plates = page.locator('section img')
+  assert.equal(await plates.count(), 4)
+  await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
+  assert.deepEqual(await plates.evaluateAll(images => images.map(img => img.naturalWidth)), [292, 1280, 1280, 1280])
+  for (const [i, code] of ['A', 'B', 'C', 'V4.0'].entries()) {
+    await page.getByRole('button', { name: code, exact: true }).click()
+    assert.equal(await plates.count(), i === 3 ? 3 : 2)
+    assert.equal(await plates.last().getAttribute('src'), i === 3 ? '../v40/art/B.png' : `art/${code}.png`)
+    await plates.last().evaluate(img => img.decode())
+  }
+  for (const b of await page.locator('#details button').all()) {
+    await b.click()
+    assert.equal(await b.getAttribute('aria-pressed'), 'true')
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  assert.equal((await page.locator('figure a').first().boundingBox()).width, Math.min(width, 390))
+  await page.locator('footer a').click()
   await page.waitForURL('**/v40/index.html')
   await page.locator('#eve').click()
   await page.waitForURL('**/v34/index.html')
@@ -97,7 +115,7 @@ async function check(browser, width) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
+  console.log(width, 'px：V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })
