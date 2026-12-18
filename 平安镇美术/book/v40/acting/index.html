@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>阿穗 · 十二式｜平安镇</title>
+  <link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<main>
+  <div class="screen">
+    <div class="paper">
+      <canvas width="1600" height="1000" aria-label="阿穗的动作样片，点击局部放大，再点还原，拖动可查看其他位置"></canvas>
+      <div class="label" id="caption"><span id="count"></span><strong id="title"></strong></div>
+      <output id="error" hidden></output>
+    </div>
+    <div class="below">
+      <div class="cue"><span id="note"></span><output id="time"></output></div>
+      <div class="line"><div id="marks"></div><input id="frame" type="range" min="0" step="1" value="0" aria-label="逐帧定位"></div>
+      <div class="controls">
+        <button id="back" aria-label="上一帧" title="上一帧（←）"><svg viewBox="0 0 24 24"><path d="M5 4v16M19 5 8 12l11 7Z"/></svg></button>
+        <button id="play" title="暂停或播放（空格）" aria-label="播放"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 4 20 12 6 20Z"/></svg></button>
+        <button id="next" aria-label="下一帧" title="下一帧（→）"><svg viewBox="0 0 24 24"><path d="M19 4v16M5 5l11 7-11 7Z"/></svg></button>
+        <select id="rate" aria-label="速度"><option value="1">原速</option><option value="0.5">半速</option><option value="0.25">¼ 速</option></select>
+        <button id="zoom" aria-pressed="false" title="也可点画面放大，拖动查看">放大</button>
+        <button id="all" aria-pressed="true" title="连播全部十二段或循环当前段">连播</button>
+      </div>
+    </div>
+  </div>
+  <nav aria-label="选择动作段落">
+    <header><i>阿穗</i><h1>十二式</h1><small>30 帧 / 秒</small></header>
+    <div id="list"></div>
+  </nav>
+</main>
+<script src="../body/draw.js"></script>
+<script src="../rear/draw.js"></script>
+<script src="../lion.js"></script>
+<script src="score.js"></script>
+<script src="stage.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

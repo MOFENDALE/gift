@@ -79,6 +79,8 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v40/index.html')
+  await page.locator('#eve').click()
   await page.waitForURL('**/v34/index.html')
   await page.waitForSelector('#actions button')
   await page.click('a[href="../v33/index.html"]')

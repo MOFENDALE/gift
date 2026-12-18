@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雪里系愿 · 平安镇</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0c1424;margin:0;display:grid;place-items:center;height:100vh;height:100dvh;color:#542c26;font-family:STKaiti,KaiTi,"Songti SC",serif}
+main{position:relative;height:min(177.77778vw,100vh);height:min(177.77778vw,100dvh);aspect-ratio:9/16;isolation:isolate;container-type:inline-size;overflow:hidden}
+canvas,#knots{position:absolute;inset:0;width:100%;height:100%}
+button,textarea,select{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:2px solid #b45224;outline-offset:2px}
+#knots button{position:absolute;transform:translate(-50%,-50%)}
+#knots button:focus-visible{outline:2px solid #fff098;border-radius:45%}
+#find{z-index:1;position:absolute;bottom:5.8%;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.07em;min-height:40px;padding:.55em 1em;background:#781d28;color:#fff0c6;border:1px solid #f6c472;box-shadow:0 0 0 3px #6c2026,0 0 0 4px #c59f5d,0 .45em 1em #19172b77;font-size:clamp(13px,3.6cqw,24px);border-radius:1px}
+#find::before,#find::after{content:'✥';color:#f6c472;margin:0 .42em}
+dialog{position:absolute;inset:auto 0 5%;margin:auto;border:1px solid #9e582b;outline:1px solid #edc786;outline-offset:-6px;width:90%;max-height:92%;padding:.5em 1em .75em;background:linear-gradient(112deg,#ffecc5,#fff7de,#ffe3b2);color:#532828;box-shadow:0 8px 36px #15122899;font-size:clamp(14px,4cqw,28px)}
+dialog::backdrop{background:linear-gradient(#120b1508 32%,#17102366)}
+/* Keep the card in the 9:16 frame even when the embedding page is wider. */
+dialog[open]{position:fixed;inset:auto 0 max(1.5vh,calc((100vh - 173vw)/2));inset:auto 0 max(1.5dvh,calc((100dvh - 173vw)/2));width:min(90vw,50vh);width:min(90vw,50dvh)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:.35em}
+header button{font:1.55em serif;min-width:1.4em;height:1.6em}
+select{border:0;background:transparent;font-weight:bold;min-height:40px;min-width:0;max-width:56%}
+#reply,#location{margin:.08em auto;text-align:center;color:#964321;letter-spacing:.04em}
+#location{font-size:.9em;margin-bottom:.35em}
+textarea{display:block;cursor:text;width:100%;padding:.32em .6em;resize:none;border:1px solid #e1ba83;line-height:1.45;background:#fff9e9;font-size:max(1em,16px);border-radius:0;margin-bottom:.35em}
+footer{font-size:.8em;color:#825139}
+#save{font-size:1.18em;white-space:nowrap;background:#8d2627;color:#fff2ce;padding:.6em 1.1em;min-height:42px}
+</style>
+</head>
+<body>
+<main aria-label="雪夜平安镇，梅树下的祈愿庭院">
+  <canvas width="1080" height="1920" aria-hidden="true"></canvas>
+  <button id="find" hidden></button>
+  <div id="knots" aria-label="梅枝彩带"></div>
+  <dialog aria-label="彩带纪念笺">
+    <header>
+      <button id="prev" aria-label="上一条">‹</button>
+      <select id="position" aria-label="按编号寻找彩带"></select>
+      <button id="next" aria-label="下一条">›</button>
+      <button id="close" aria-label="关闭">×</button>
+    </header>
+    <p id="reply"></p>
+    <p id="location"></p>
+    <textarea aria-label="模拟留言" maxlength="80" rows="2" placeholder="想留给新年的一句话…"></textarea>
+    <footer><span id="status" aria-live="polite"></span><button id="save">留在这里</button></footer>
+  </dialog>
+</main>
+<script src="garden.js"></script>
+</body></html>
