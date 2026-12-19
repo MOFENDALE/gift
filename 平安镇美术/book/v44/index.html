@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>金绣 · 向你走来 ｜ 平安镇动态画册</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="petal" d="M0 0C-12-3-10-21 0-16C10-21 12-3 0 0"/>
+    <g id="plum">
+      <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      <circle r="5" fill="#ffdc8a"/><circle r="2" fill="#a42f20"/>
+      <path d="M0 0V-10 M0 0L9-3 M0 0L6 8 M0 0L-6 8 M0 0L-9-3" stroke="#ffecb4" stroke-width="1.4"/>
+    </g>
+    <g id="bough">
+      <path d="M4 65Q66 64 107 36Q134 32 165 7Q141 33 118 37Q163 37 193 29Q176 36 159 38L107 42Q66 70 4 65" fill="#b98946"/>
+      <path d="M43 63Q57 45 77 43L111 14 M67 44Q73 32 68 23 M115 39Q154 45 173 69 M136 45L163 48" stroke="#ba8a4e" stroke-width="2" fill="none"/>
+      <g fill="#ae3523"><use href="#plum" transform="translate(86 38) rotate(24) scale(.63)"/><use href="#plum" transform="translate(147 19) scale(.75)"/></g>
+      <g fill="#d36b50"><use href="#plum" transform="translate(165 58) scale(.5)"/><use href="#plum" transform="translate(115 42) scale(.38)"/></g>
+      <g fill="#bc3922"><ellipse cx="69" cy="23" rx="3.5" ry="5"/><ellipse cx="110" cy="14" rx="3.5" ry="4.6"/><ellipse cx="190" cy="30" rx="5" ry="3.5"/></g>
+      <path d="M51 77q-6 5-10 2t10-2 M190 56q2 11-5 10t5-10" fill="#cf7859"/>
+    </g>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6 M6 6h12v12"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="M5 5 15 12 5 19Z M19 5v14"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 5v6h6 M3.5 11a8.5 8.5 0 1 1 2 7"/></symbol>
+    <symbol id="mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  </defs>
+</svg>
+<header>
+  <a href="../../平安镇画册.html" class="back"><span class="seal">平安</span>平安镇画册</a>
+  <span class="rule"></span><span class="issue">动态卷　V4.4</span>
+  <a href="home.mp4" id="direct" target="_blank">打开原片<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main>
+  <div class="heading">
+    <svg viewBox="0 0 210 88" aria-hidden="true"><use href="#bough"/></svg>
+    <div><h1><span>金绣</span> · 向你走来</h1><p>它发现主人回来了</p></div>
+    <svg viewBox="0 0 210 88" aria-hidden="true"><use href="#bough"/></svg>
+  </div>
+  <section id="player" aria-label="金绣播放台">
+    <div class="modes switches" role="group" aria-label="看片方式">
+      <button data-view="final" aria-pressed="true">正片</button>
+      <button data-view="draft" aria-pressed="false">初排</button>
+      <button data-view="pair" aria-pressed="false">同步对照</button>
+    </div>
+    <div id="stage" data-view="final">
+      <div id="pictures">
+        <figure id="polished">
+          <div class="screen"><video muted playsinline preload="auto" src="home.mp4" aria-label="金绣 · 向你走来 正片"></video></div>
+          <figcaption>正片</figcaption>
+        </figure>
+        <figure id="rough" hidden>
+          <div class="screen"><video muted playsinline preload="none" src="draft.mp4" aria-label="同步初排"></video></div>
+          <figcaption>初排</figcaption>
+        </figure>
+      </div>
+      <p role="status" id="notice" hidden></p>
+    </div>
+    <div class="transport">
+      <div class="timeline">
+        <output id="frame" for="seek">F000</output>
+        <input type="range" id="seek" aria-label="定位到全片帧号" min="0" max="539" step="1" value="0">
+        <output id="time" for="seek" aria-label="本段时间及总长">00.00 / 18.00 秒</output>
+      </div>
+      <div class="actions">
+        <div class="buttons">
+          <button id="prev" title="上一帧（←）" aria-label="上一帧"><svg class="icon mirror"><use href="#step"/></svg></button>
+          <button id="play" aria-label="播放" title="播放（空格）"><svg class="icon"><use href="#play-icon"/></svg></button>
+          <button id="next" title="下一帧（→）" aria-label="下一帧"><svg class="icon"><use href="#step"/></svg></button>
+          <button id="replay" title="从头重播" aria-label="重播"><svg class="icon"><use href="#restart"/></svg></button>
+        </div>
+        <div class="rates switches" role="group" aria-label="播放速度">
+          <button data-speed="1" aria-pressed="true">原速</button>
+          <button data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button data-speed="0.25" aria-pressed="false">0.25×</button>
+        </div>
+      </div>
+    </div>
+    <nav class="chapters" aria-label="独立试片">
+      <button data-film="home" aria-pressed="true"><b aria-hidden="true"><svg viewBox="-24 -24 48 48" width="26" height="26" fill="currentColor"><use href="#plum"/></svg></b><strong>全片</strong><small>18 秒 · 无声</small></button>
+      <button data-film="rise" aria-pressed="false"><b>壹</b><strong>起身</strong><small>F000 – 209</small></button>
+      <button data-film="steps" aria-pressed="false"><b>贰</b><strong>走来</strong><small>F210 – 374</small></button>
+      <button data-film="hello" aria-pressed="false"><b>叁</b><strong>招呼</strong><small>F375 – 539</small></button>
+    </nav>
+    <div class="optics">
+      <button id="phone" aria-pressed="false" title="每幅限宽 390 像素"><svg class="icon"><use href="#mobile"/></svg>手机尺寸</button>
+      <div class="switches scales" role="group" aria-label="局部放大">
+        <button data-zoom="1" aria-pressed="true">1×</button>
+        <button data-zoom="2" aria-pressed="false">2×</button>
+        <button data-zoom="4" aria-pressed="false">4×</button>
+      </div>
+      <small id="hint">30 帧 / 秒　·　放大后可拖动</small>
+    </div>
+  </section>
+  <section class="proof" aria-labelledby="cuts">
+    <h2 id="cuts">衔接对照 <span>点画面回到全片</span></h2>
+    <div id="seams">
+      <button data-frame="209"><canvas width="640" height="360"></canvas>起身末帧　<small>F209</small></button>
+      <button data-frame="210"><canvas width="640" height="360"></canvas>走来首帧　<small>F210</small></button>
+      <button data-frame="374"><canvas width="640" height="360"></canvas>走来末帧　<small>F374</small></button>
+      <button data-frame="375"><canvas width="640" height="360"></canvas>招呼首帧　<small>F375</small></button>
+    </div>
+  </section>
+  <section class="proof" aria-labelledby="poses">
+    <h2 id="poses">关键姿与原画</h2>
+    <div class="gallery">
+      <figure class="keys"><a href="keys.jpg" target="_blank"><img src="keys.jpg" loading="lazy" alt="金绣关键姿总览"></a>
+        <figcaption><a href="keys.jpg" target="_blank">关键姿 · 放大看 ↗</a></figcaption></figure>
+      <figure><a href="../v41/art/C.png" target="_blank"><img src="../v41/art/C.png" loading="lazy" alt="金绣 C 母版，前掌抬起，笑着迎你"></a>
+        <figcaption><a href="../v41/art/C.png" target="_blank">C 母版 ↗</a></figcaption></figure>
+      <figure><video src="../v43/listen.mp4" muted playsinline controls preload="none" poster="../v42/art/loaf4.png" aria-label="V4.3 听见你，旧片"></video>
+        <figcaption><a href="../v43/index.html">旧片 · 听见你 ↗</a></figcaption></figure>
+    </div>
+  </section>
+</main>
+<script src="book.js"></script>
+</body>
+</html>
