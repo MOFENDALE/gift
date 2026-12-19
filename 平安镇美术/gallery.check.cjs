@@ -79,6 +79,36 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v43/index.html')
+  await page.waitForFunction(() => document.querySelector('video').currentTime > 0.1, null, { timeout: 6000 })
+  await page.click('#play')
+  const film = page.locator('video')
+  assert.deepEqual(await film.evaluate(v => [v.paused, v.videoWidth, v.videoHeight, v.duration]), [true, 832, 832, 7])
+  await page.click('#slow')
+  assert.equal(await film.evaluate(v => v.playbackRate), 0.5)
+  await page.locator('#time').focus()
+  await page.keyboard.press('End')
+  await page.click('#next')
+  assert.equal(await page.inputValue('#time'), '0')
+  await page.click('#prev')
+  assert.equal(await page.inputValue('#time'), '209')
+  await page.waitForFunction(() => {
+    const video = document.querySelector('video')
+    return !video.seeking && video.currentTime > 6.96
+  })
+  if (width < 680) {
+    await page.click('#original')
+    assert(await page.isVisible('figure img'))
+    assert(await film.isHidden())
+  }
+  await page.click('#again')
+  await page.waitForFunction(() => {
+    const video = document.querySelector('video')
+    return !video.paused && video.currentTime > 0 && video.currentTime < 1
+  })
+  assert(await film.isVisible())
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.click('header a[href="../v42/index.html"]')
   await page.waitForURL('**/v42/index.html')
   const book = page.locator('main .window')
   assert.equal(await book.first().getAttribute('href'), '../v41/art/C.png')
@@ -144,7 +174,7 @@ async function check(browser, width) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
+  console.log(width, 'px：V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })
