@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金绣 · 神情与身段 ｜ 平安镇 V4.2</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 4vw 60px;max-width:1580px;color:#432720;background:#f8f3e9;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}header,nav,.line,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #d5bea3;padding:18px 0}a{color:#923622;text-underline-offset:4px}header a{text-decoration:none}h1,h2,b,header strong{font-family:"Songti SC",STSong,SimSun,serif}h1{font-size:clamp(32px,4vw,59px);margin:18px 0 8px;letter-spacing:.08em;line-height:1.35}h1 span{font-size:.46em;color:#925236}p{margin:5px 0 12px}small,#caption{color:#775443}header strong{letter-spacing:.25em}nav{margin:14px 0}button{color:inherit;background:none;font:inherit;cursor:pointer;border:1px solid transparent;padding:6px 12px;border-radius:4px}button:hover{border-color:#b9987b}button[aria-pressed=true]{background:#8a291d;color:white}#strip{display:flex;overflow-x:auto;gap:8px;padding:0 0 10px}#strip button{min-width:92px;font-size:14px;padding:2px 2px 4px;border-color:#d8c7ad}#strip img{display:block;width:86px;margin-bottom:4px}#strip button[aria-pressed=true]{border-color:#902d21}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw}main.phone{max-width:804px;gap:24px;margin:auto}figure{margin:0;min-width:0}figcaption{padding:8px 0}figcaption b{font-size:20px}.window{overflow:hidden;display:block;aspect-ratio:1;background:#fff9f0;position:relative}.window img{display:block;position:absolute;max-width:none;width:100%;cursor:zoom-in}.zoom img{cursor:crosshair}.window:focus-visible{outline:2px solid #912615}.window img:active{cursor:grabbing}details{margin:22px 0;border-top:1px solid #d5bea3;padding-top:15px}summary{cursor:pointer;font-weight:600}article{display:grid;grid-template-columns:1fr 1fr;gap:0 3vw}article p{max-width:46em}h2{margin-bottom:4px}footer{color:#805d4b;font-size:14px}#caption{min-height:1.6em}.phone .window{max-width:390px}section{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:760px){body{padding:0 12px 32px}header{font-size:13px}h1{margin:14px 0 0}nav{margin:8px 0}button{padding:5px 7px;font-size:14px}#strip button{min-width:76px;font-size:12px}#strip img{width:70px}figcaption b{font-size:16px}figcaption{gap:3px}figcaption small{font-size:11px}article{display:block}main.phone{display:flex;flex-direction:column-reverse;max-width:390px;gap:10px}.phone .window{width:min(100vw,390px);left:50%;transform:translateX(-50%)}#caption,p{font-size:14px}}
+#strip button{flex-shrink:0}#strip img{aspect-ratio:1}#strip button:focus-visible{outline-offset:-3px}
+.window{background:#fffcf5}.zoom .window{touch-action:pan-y}.wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.wall .window{cursor:pointer}.wall figcaption{font-size:12px}.wall b{font-size:16px}
+@media(max-width:880px){main.phone{display:flex;flex-direction:column-reverse;max-width:390px;margin:auto}.wall{grid-template-columns:1fr 1fr;gap:12px}.wall small{display:none}}
+@media(min-width:900px){main:not(.wall):not(.phone){max-width:min(100%,134vh);margin:auto}#strip img{width:73px;margin:0 auto 3px}#strip button{font-size:13px}}
+@media(max-width:760px){main:not(.phone) figcaption{display:block}figcaption small{display:block}.wall figcaption{padding:4px 0}#strip button{min-width:76px}#strip img{margin:0 auto 4px}}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;font-size:13px}.swatches span{border-top:20px solid var(--ink);padding-top:6px}@media(max-width:600px){.swatches{grid-template-columns:1fr 1fr}}
+label{font-size:14px;cursor:pointer;color:#775443}input{accent-color:#8a291d;vertical-align:middle}
+.proof .deep{filter:saturate(.81) contrast(.895) brightness(1.04)}.proof .warm{filter:saturate(.89) contrast(.94) brightness(1.025)}
+</style>
+</head><body class="proof">
+<header><a href="../../平安镇画册.html"><strong>平安镇</strong>　／　画册</a><a href="../v41/index.html">V4.1　原画选稿 ↗</a></header>
+<div class="line"><h1>金绣 <span>神情与身段</span></h1><small>V4.2　／　C 已选定 · 新稿待审</small></div>
+<nav><section id="groups" aria-label="画卷"></section><section id="modes" aria-label="看图方式"></section><label><input type="checkbox" id="proof" checked> 新稿校色预览</label></nav>
+<div id="strip" aria-label="选稿"></div>
+<main></main>
+<p id="caption" aria-live="polite"></p>
+<footer id="hint"></footer>
+<details open><summary>认出金绣　／　从母版量起</summary><article>
+<div><h2>眉下有光</h2><p>原图 1280 方，近眼中心约 (643,478)，远眼约 (1011,456)。远眼随转面收窄，不能把近眼照搬过去。暖白眉根接住深栗色外睫，眼下留一圈薄绒。高光在上，琥珀反光在下。</p></div>
+<div><h2>一角，一镜</h2><p>角尖斜指画右，三道乳白旋纹向根部放宽。珠心在 (841,350) 附近，外框厚金。耳内赭金，耳钱生在颊侧，不是另一对耳朵。红鼻尖下接一整道上扬的乳白须。</p></div>
+<div><h2>笑口与下颌</h2><p>须下先见深色口腔，红舌铺平，下排乳牙沿红颌兜成一弧。收口先藏舌齿，再放松须根。颏绒分束垂在外侧，不把它当成会跟着舌头移动的下唇。</p></div>
+<div><h2>小身子有分量</h2><p>母版角顶至最低足约 1115 像素，颏绒尖已到 y≈996。画右一爪前送，其余三足分近远。承重腕上的白绒压着趾面，抬爪才见深红掌垫。</p></div>
+<div><h2>金线跟着布走</h2><p>肩上有独立小披片。绣被从肩胛搭到臀，红底上是两道波浪金边，卷纹藏进折面，下沿翻出厚白毛。尾根藏在被后，尾尖像一簇向上拢的火。</p></div>
+<div><h2>一束暖光</h2><p>看额珠、眼里的上方小亮点，再看压在须下的暗红。金属亮处窄，绣线亮处断续，白绒背光面泛杏色。多次修图容易把朱红推得太艳，以左边母版的明暗为准。</p></div>
+</article>
+<div class="swatches" aria-label="从母版原图读取的颜色"><span style="--ink:#df5038">绣被朱红　#DF5038</span><span style="--ink:#fac36b">鼻饰暖金　#FAC36B</span><span style="--ink:#f7e5d7">眼边乳白　#F7E5D7</span><span style="--ink:#421312">近瞳深栗　#421312</span></div>
+</details>
+<details><summary>骨架与用力　／　画面之外</summary><article>
+<div><h2>不是整块头向下移</h2><p>趴下先让前腕落地，肘折，胸骨沉到两掌之间，肩胛沿肋面滑动；髋和后腿最后收住。看人时先提瞳，再轻抬鼻，胸腹仍有接地重量。</p></div>
+<div><h2>背线藏在被下</h2><p>颈根连到两肩之间，肋笼留厚度，腰段可以弯曲。蜷睡时骨盆绕向肩，后腿收入腹侧，尾巴从臀端包到鼻前。看金边折向，判断布下是膝还是腹。</p></div>
+<div><h2>歪头的时候</h2><p>下巴偏向一肩，一侧颈绒受挤，另一侧拉开。额镜随颅转，耳根先听，耳尖迟到；支撑脚仍能安稳托住重心。不能把整个身体压斜。</p></div>
+<div><h2>从地上借力</h2><p>蓄力时先压肩再收髋。腾空看脊柱、腕趾和尾梢的先后。拜年抬前掌要有后坐支撑，高起则让后腿伸展、骨盆移到支点之上。采青是神兽表演，不是幼猫的日常步态。</p></div>
+</article></details>
+<script src="plates.js"></script>
+<script>
+const $=s=>document.querySelector(s), master=['../v41/art/C.png','C · 金绣','',.62,.39]
+let group=0,choice=0,mode=0
+// Display-only print proof. The master and the linked PNGs are never altered.
+function ink(src){
+  const name=src.split('/').pop().split('.')[0]
+  if(['loaf4','listen3','curl3','back7','bliss3','doze5','stalk5'].includes(name))return 'deep'
+  return ['stand','front3','shy3','rear2','rearL','stretch3','excite','reverse2','sniff9','laugh2','relax','qing'].includes(name)?'warm':''
+}
+$('#proof').onchange=e=>document.body.classList.toggle('proof',e.target.checked)
+function tabs(id,items,action){
+  $(id).replaceChildren(...items.map(([text,src],i)=>{
+    const button=document.createElement('button');button.textContent=text
+    if(src){const pic=new Image();pic.className=ink(src);pic.src=src;pic.alt='';button.prepend(pic)}
+    button.onclick=()=>action(i)
+    return button
+  }))
+}
+function mark(id,active){
+  Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
+}
+function plate([src,title,,cx=.5,cy=.45,scale=1,dy=0],first){
+  const box=document.createElement('figure'),frame=document.createElement('a'),pic=new Image(),cap=document.createElement('figcaption')
+  const zoom=[1,2,4,1,1][mode];frame.className='window';frame.href=src;frame.target='_blank';frame.rel='noopener';pic.alt=title+'，打开原图'
+  cap.innerHTML=`<b>${first?'母版　':''}${title}</b><small></small>`
+  pic.onload=()=>cap.lastChild.textContent=`${pic.naturalWidth} × ${pic.naturalHeight} ↗`
+  pic.className=ink(src);pic.src=src
+  pic.style.width=zoom*100+'%'
+  function center(x,y){const shift=v=>Math.min(0,Math.max(1-zoom,.5-v*zoom))*100+'%';pic.style.left=shift(x);pic.style.top=shift(y)}
+  if(zoom===1){pic.style.width=scale*100+'%';pic.style.left=(1-scale)*50+'%';pic.style.top=dy*100+'%'}
+  else center(cx,cy)
+  if(zoom>1){frame.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons){const r=frame.getBoundingClientRect();center((e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height)}};frame.onpointerleave=()=>center(cx,cy)}
+  frame.append(pic);box.append(cap,frame);return box
+}
+function choose(i){
+  choice=i
+  if(mode===4)mode=0
+  show()
+  $('#strip [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function show(){
+  const items=groups[group][1], current=items[choice]
+  mark('#groups',group);mark('#modes',mode);mark('#strip',choice)
+  $('main').className=['','zoom','zoom','phone','wall'][mode]
+  $('main').replaceChildren(...(mode===4?items.map(item=>plate(item,false)):[plate(master,true),plate(current,false)]))
+  $('#caption').textContent=mode===4?'全组同看 · '+items.length+' 张。点缩略图回到母版对照。':current[2]
+  const zoomTip='移动鼠标看细节，触屏可横向拖看；点图打开无损原图。'
+  $('#hint').textContent=['点图打开未经校色的原图。用左右方向键翻页。',zoomTip,zoomTip,'每幅 390 CSS 像素，窄屏随屏宽。不是微信真机测试。','点大图打开单幅原图。'][mode]
+}
+function chapter(i){
+  group=i;choice=0
+  tabs('#strip',groups[group][1].map(([src,title])=>[title,src]),choose)
+  $('#strip').scrollLeft=0
+  show()
+}
+tabs('#groups',groups.map(([title])=>[title]),chapter)
+tabs('#modes',['全身','面部 2×','局部 4×','手机','整组'].map(t=>[t]),i=>{mode=i;show()})
+document.onkeydown=e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();const n=groups[group][1].length
+  choose((choice+n+(e.key==='ArrowRight'?1:-1))%n)
+}
+chapter(0)
+</script>
+</body></html>

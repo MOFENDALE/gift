@@ -1,0 +1,439 @@
+{
+  "master": "4cf229affb5356c594dfa7b33919e55fba692c6d787692998c3d415399eedbff",
+  "weights": {
+    "k.gguf": "0b25d143c8469b342bc5af3bce92b783bf6b0636d285f7b2f75e38af63af9a15",
+    "q.gguf": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+    "vae.safetensors": "d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5"
+  },
+  "flags": [
+    "--diffusion-model",
+    "k.gguf",
+    "--llm",
+    "q.gguf",
+    "--vae",
+    "vae.safetensors",
+    "--backend",
+    "vulkan0",
+    "--attn-type",
+    "flash",
+    "--mmap",
+    "-t",
+    "4"
+  ],
+  "plates": {
+    "relax": {
+      "file": "art/relax.png",
+      "inputs": [
+        [
+          "master",
+          656
+        ]
+      ],
+      "size": 800,
+      "seed": 7182,
+      "prompt": "Close its mouth completely, the lower jaw tucked directly under the fluffy white mustache. Soft round curious eyes, calm. Keep everything else identical.",
+      "sha256": "863bf86f1849acdf37c617952727e052082fc93b66fc32039eb6b8dab43b787a"
+    },
+    "loaf4": {
+      "file": "art/loaf4.png",
+      "inputs": [
+        [
+          "relax",
+          656
+        ]
+      ],
+      "size": 832,
+      "seed": 8027,
+      "prompt": "Resting flat on the floor with its chin pillowed on its two close-set red forepaws, hind legs completely tucked under the cape. Wide awake, with the same round brown eyes gazing at us. Keep all other details identical.",
+      "sha256": "ea5ad28b32c4c4dbc90176ff5a8da6a314175f0df112f10a9bb65902a452dd09"
+    },
+    "tilt7": {
+      "file": "art/tilt7.png",
+      "inputs": [
+        [
+          "relax",
+          608
+        ]
+      ],
+      "size": 832,
+      "seed": 629,
+      "prompt": "The creature cocks its whole head way over toward its shoulder, like an inquisitive puppy, one ear much higher than the other. Warm brown eyes wide open. Feet unchanged. Keep everything else exactly the same.",
+      "sha256": "4eaa77fa030b4fd2b57b7c64a0d53a927c72181ee95dd0b24f5b683dbbb46c27"
+    },
+    "listen2": {
+      "file": "art/listen2.png",
+      "inputs": [
+        [
+          "tilt7",
+          560
+        ],
+        [
+          "master",
+          480
+        ]
+      ],
+      "size": 832,
+      "seed": 9560,
+      "prompt": "The exact pose and head tilt of picture one, but with both red ears perky and the white fluffy moustache and smiling mouth just as in picture two. One character, with all details perfectly preserved.",
+      "sha256": "5f0b467ffcaeb75820a787c52c0a3a3cf31ccc3455cc490cd4a397469b917bcf"
+    },
+    "listen3": {
+      "file": "art/listen3.png",
+      "inputs": [
+        [
+          "listen2",
+          832
+        ]
+      ],
+      "size": 832,
+      "mask": "silk.png",
+      "area": [
+        145,
+        205,
+        280,
+        400
+      ],
+      "paper": [
+        6,
+        5
+      ],
+      "mask_sha256": "e26fd420a192cb78dac3d01dcdc0a9e98eac5def802267ada28f1fd6f53c985b",
+      "sha256": "8cfd19665d6c3a29bf3e1dac021baf363bb4c212e4b9cd756e9fe6513588e78a"
+    },
+    "bliss3": {
+      "file": "art/bliss3.png",
+      "inputs": [
+        [
+          "relax",
+          640
+        ]
+      ],
+      "size": 800,
+      "seed": 8291,
+      "prompt": "Both eyes are peacefully shut, two gentle down-curving dark lines in the white fluff, as if napping. Keep every other detail the same.",
+      "sha256": "0e41f45663946ed26a235760ba8b9b2a5b75d0a8b50c4f61e8ff82527f519a85"
+    },
+    "curl3": {
+      "file": "art/curl3.png",
+      "inputs": [
+        [
+          "bliss3",
+          640
+        ]
+      ],
+      "size": 864,
+      "seed": 137,
+      "prompt": "Change pose: sleeping on its side, curled into a little ball with its red tail tucked under its chin. It rests its cheek on the floor. Keep the same face, horn, white fluffy brows, pearl, ears and all details of this lion dance character intact.",
+      "sha256": "909f8042ac6afc61ca45b66b995548d57d179d71d30d001a25ab64819e020671"
+    },
+    "front3": {
+      "file": "art/front3.png",
+      "inputs": [
+        [
+          "master",
+          576
+        ]
+      ],
+      "size": 800,
+      "seed": 4082,
+      "prompt": "Move the viewer around to directly in front of this four-legged creature, looking straight into its smiling face. Like a kitten standing on all fours facing the camera, both chunky forepaws planted on the ground just below its beard, smaller hind paws partly visible behind them. Solid scarlet flame-shaped tail behind left side, entirely red. Same giant head, one striped spiral horn, one pearl, happy open smile. Keep the exact style and colors on a warm white background.",
+      "sha256": "6e57449223683cb902483ee3450a4ef19c06a056984a949912e6951ba9c27c8e"
+    },
+    "stand": {
+      "file": "art/stand.png",
+      "inputs": [
+        [
+          "master",
+          704
+        ]
+      ],
+      "size": 832,
+      "seed": 4222,
+      "prompt": "Put the lifted front paw down on the ground. All four legs planted. Keep the face, the three-quarter view, friendly happy expression, horn, moustache, tail, decorations and everything else identical.",
+      "sha256": "457139e52aeb243d2ef9817596adf0c32b29574ab3ee7e41a21749d8a532fce9"
+    },
+    "right4": {
+      "file": "art/right4.png",
+      "inputs": [
+        [
+          "master",
+          704
+        ]
+      ],
+      "size": 800,
+      "seed": 2380,
+      "prompt": "Show this exact character in full side profile facing right, standing on all fours. Keep everything else exactly the same.",
+      "sha256": "00b2cbcbe00436aa85545129bdcbaa493a68b703d00d3417b7bb75bb683332ad"
+    },
+    "rear2": {
+      "file": "art/rear2.png",
+      "inputs": [
+        [
+          "stand",
+          544
+        ]
+      ],
+      "size": 768,
+      "seed": 4215,
+      "prompt": "Change the viewing angle to a three-quarter BACK VIEW, this animal is facing diagonally away from us towards the right background. We see mostly the round red back of its huge head with one gold ear disc on the visible right cheek. Its red tufted tail is nearest the viewer on the left, behind the red and gold embroidered cape. All four short red paws on the floor. Keep the single horn, ears and art style, ivory backdrop.",
+      "sha256": "0949702f3d9268be68429ca3b782d0f3303a1c2ed6651c75b8b506da23a65021"
+    },
+    "rearL": {
+      "file": "art/rearL.png",
+      "inputs": [
+        [
+          "stand",
+          544
+        ]
+      ],
+      "size": 768,
+      "seed": 4215,
+      "prompt": "Change the viewing angle to a three-quarter BACK VIEW, this animal is facing diagonally away from us towards the left background. We see mostly the round red back of its huge head with one gold ear disc on the visible left cheek. Its red tufted tail is nearest the viewer on the right, behind the red and gold embroidered cape. All four short red paws on the floor. Keep the single horn, ears and art style, ivory backdrop.",
+      "sha256": "1b3581420e683e3234e57d8e606903eb352d3b9439a741e30d585304dfc4dee0"
+    },
+    "back7": {
+      "file": "art/back7.png",
+      "inputs": [
+        [
+          "rearL",
+          624
+        ]
+      ],
+      "size": 800,
+      "seed": 728,
+      "prompt": "Now show the exact same character turned directly away from the viewer in a centered rear view. The same short fluffy red tail held up and curving to one side, the same single horn, symmetrical red ears and gold ear ornaments. Keep the same art, intricate cape and fluffy trim.",
+      "sha256": "d122e17caacae4ca21fc421cee8777417199da529c1481f0be7f869355165469"
+    },
+    "left5": {
+      "file": "art/left5.png",
+      "inputs": [
+        [
+          "master",
+          704
+        ]
+      ],
+      "size": 800,
+      "seed": 2380,
+      "prompt": "Show this exact character in full side profile facing left, standing on all fours. Keep everything else exactly the same.",
+      "sha256": "79173f922d02e908a4b4fb21562c6927189c0ca45208b1835cfcfcba7f23dda9"
+    },
+    "reverse2": {
+      "file": "art/reverse2.png",
+      "inputs": [
+        [
+          "master",
+          672
+        ]
+      ],
+      "size": 832,
+      "seed": 434,
+      "prompt": "Change its pose: standing on all four paws facing diagonally to the LEFT. The animal's huge smiling face is on the LEFT and its red flame shaped tail on the RIGHT. Show the character at a 45 degree angle. Same style, big head, short legs, striped horn and all details, four feet on the floor, plain ivory background.",
+      "sha256": "9dd2d51cbaf3d6d99726dbef5b5f1fe632a31395454aebb01bde74c4733d5203"
+    },
+    "laugh2": {
+      "file": "art/laugh2.png",
+      "inputs": [
+        [
+          "master",
+          640
+        ]
+      ],
+      "size": 800,
+      "seed": 8291,
+      "prompt": "Both eyes are closed, happy upside down crescent shapes. The very same joyful smile with white bottom teeth and red tongue. All other details exactly the same.",
+      "sha256": "9e810524e4616cf4e55780b23b5b5c6d7af102d75da1c0a79959a30bfa153868"
+    },
+    "wait2": {
+      "file": "art/wait2.png",
+      "inputs": [
+        [
+          "master",
+          656
+        ]
+      ],
+      "size": 800,
+      "seed": 3198,
+      "prompt": "With both ears pricked, it raises its gaze just slightly, looking at a treat in front of its nose. Preserve the exact caramel brown eyes with two small highlights each. Everything else identical.",
+      "sha256": "7f38994716fa97e79cc5a57092e087eb098fa346641eb3c7fc2856e742f08c2c"
+    },
+    "shy3": {
+      "file": "art/shy3.png",
+      "inputs": [
+        [
+          "relax",
+          672
+        ]
+      ],
+      "size": 800,
+      "seed": 5532,
+      "prompt": "This little creature bashfully lowers its head a little. Its big brown eyes are fully OPEN and looking to the side, ears lowered. Keep all other details exactly the same.",
+      "sha256": "805f61654fa166cf1f74adc3045fd3c538974e11989f1281d1d4ea795927871a"
+    },
+    "excite": {
+      "file": "art/excite.png",
+      "inputs": [
+        [
+          "master",
+          640
+        ]
+      ],
+      "size": 800,
+      "seed": 713,
+      "prompt": "Change the expression to happy wonder, as it catches sight of something delightful. Lift both fluffy brows slightly, with shining big round amber eyes and little ears lifted high. Retain the same open smile, teeth, tongue, paws and other details.",
+      "sha256": "39ef16b1f9bcc1b775553274f5b1fe1a5d6d01536c2d139a61ee190ef71ce8a4"
+    },
+    "doze5": {
+      "file": "art/doze5.png",
+      "inputs": [
+        [
+          "bliss3",
+          608
+        ]
+      ],
+      "size": 800,
+      "seed": 208,
+      "prompt": "Its two eyes are just slightly open, drowsy. We see only a tiny glimpse of dark brown eyes underneath those white furry eyelids. Same exact details and pose.",
+      "sha256": "b711dcc383c2e29840a0652c2600ef05b84e95a2abc002b1d59eb4efaa1d3bd2"
+    },
+    "pride6": {
+      "file": "art/pride6.png",
+      "inputs": [
+        [
+          "master",
+          656
+        ]
+      ],
+      "size": 800,
+      "seed": 6502,
+      "prompt": "Proudly tilt the whole face slightly upward, with the chin up and ears perked. Keep the same happy smile with one row of flat bottom teeth, eyes and everything else exactly the same.",
+      "sha256": "67c7a777dfea63c4c050875332fe3c61b9e45d0b59ad8771c87eade3acb0970d"
+    },
+    "sit": {
+      "file": "art/sit.png",
+      "inputs": [
+        [
+          "master",
+          624
+        ]
+      ],
+      "size": 800,
+      "seed": 181,
+      "prompt": "Change only its pose to sitting on its haunches like a young puppy, with the front paws planted and the hind legs folded, rump resting on the ground, tail on the left. Same expression, large head and very short legs. Keep all other details exactly the same.",
+      "sha256": "3cfcb155260512e604675335b33e0d4ffd39f52f5c6e239b21aed4873f58ac78"
+    },
+    "stretch3": {
+      "file": "art/stretch3.png",
+      "inputs": [
+        [
+          "stand",
+          624
+        ]
+      ],
+      "size": 800,
+      "seed": 228,
+      "prompt": "Make it stretch. Its two front paws slide a long way forward to the right, forearms flat on the ground, head down, back legs standing upright on the left. Keep everything else the same.",
+      "sha256": "e78b23ddaf0bc8c0e896a04658d957ea40738298f6f70859c4c2c67354d515ea"
+    },
+    "sniff9": {
+      "file": "art/sniff9.png",
+      "inputs": [
+        [
+          "master",
+          624
+        ]
+      ],
+      "size": 832,
+      "seed": 2380,
+      "prompt": "This exact four-legged character looks down to smell a tiny pink spring blossom near its feet on the right. Lower its head, eyes gently looking down. Same red gold details and style, giant head, short body. Full picture with clear margins.",
+      "sha256": "35fee9ef3d1dd0013f79316b07b5c0dad26342deda854ccca73d4c6c0938461e"
+    },
+    "stalk5": {
+      "file": "art/stalk5.png",
+      "inputs": [
+        [
+          "loaf4",
+          624
+        ]
+      ],
+      "size": 832,
+      "seed": 588,
+      "prompt": "The animal now braces its four paws against the floor, ready to pounce with its hind quarters and tail raised and chin low, looking straight at us, body lifted a little bit. Same dark eyes, red tail and all other details.",
+      "sha256": "21709e7a54b1dbb479c55b98f209d2a58bb4dfef653d662d55e8bc5a2d4c23f8"
+    },
+    "run": {
+      "file": "art/run.png",
+      "inputs": [
+        [
+          "master",
+          624
+        ]
+      ],
+      "size": 800,
+      "seed": 1790,
+      "prompt": "Make this exact four-legged creature gallop through the air with both front paws reaching forward to the right and both hind legs stretched out behind, tail flying. All four paws off the ground. Full body in frame, same proportions, details, smile, horn, artwork and plain ivory background.",
+      "sha256": "12fc84f0014d765f943debe0e0206babd108186c308f0b755677d9f77c78263d"
+    },
+    "turn7": {
+      "file": "art/turn7.png",
+      "inputs": [
+        [
+          "right4",
+          576
+        ]
+      ],
+      "size": 800,
+      "seed": 3278,
+      "prompt": "Turn just the head so this exact quadruped looks back at the viewer, both big friendly brown eyes meeting ours, full smiling face visible. Body still facing away to the right. Preserve the same features, white eyebrows and details.",
+      "sha256": "748986ad10bd972f2451299ba35a5bf96e7e85277cb8a892475145fec84f339f"
+    },
+    "greet": {
+      "file": "art/greet.png",
+      "inputs": [
+        [
+          "master",
+          608
+        ]
+      ],
+      "size": 800,
+      "seed": 811,
+      "prompt": "Sitting like a kitten, this exact lion raises both of its little red front paws close together directly beneath its smiling chin as if begging. Two red hind feet rest on the ground. The red tail rests on the left. Same huge head, single horn, gold details, smile, same full body, same style and ivory background.",
+      "sha256": "d4648c218f8c3a0277bfd619149903e9b96494fe2f956f9aadc3215a4c2db2e3"
+    },
+    "high8": {
+      "file": "art/high8.png",
+      "inputs": [
+        [
+          "master",
+          656
+        ]
+      ],
+      "size": 832,
+      "seed": 6810,
+      "prompt": "Standing up on both back feet. Only two little feet visible at the bottom. It lifts both paws and looks up at a tiny bunch of lettuce which hangs from a red thread just above and to the right of its nose. Keep everything else exactly the same, especially its enormous head, exact smile, curved row of flat lower teeth and its golden embroidery.",
+      "sha256": "b0614db90562526ec70dc0317af541879c160335f6062ce7601774a58536a060"
+    },
+    "qing": {
+      "file": "art/qing.png",
+      "inputs": [
+        [
+          "high8",
+          832
+        ]
+      ],
+      "size": 832,
+      "mask": "paper.png",
+      "area": [
+        450,
+        600,
+        540,
+        776
+      ],
+      "paper": [
+        564,
+        600
+      ],
+      "mask_sha256": "b91020659bc948b6b778b287ae8d383177fa6b21396252a1fb7d24e5f111a7ed",
+      "sha256": "bff3b7e7d5963e29d2b5b76b5e71dd007c6feec1ad3b83292a9e4cdabf0cad70"
+    }
+  }
+}

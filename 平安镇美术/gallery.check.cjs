@@ -79,6 +79,35 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v42/index.html')
+  const book = page.locator('main .window')
+  assert.equal(await book.first().getAttribute('href'), '../v41/art/C.png')
+  const filters = () => book.locator('img').evaluateAll(images => images.map(img => getComputedStyle(img).filter))
+  assert.equal((await filters())[0], 'none')
+  assert.notEqual((await filters())[1], 'none')
+  await page.uncheck('#proof')
+  assert.deepEqual(await filters(), ['none', 'none'])
+  await page.check('#proof')
+  for (const [i, count] of [3, 8, 10, 12].entries()) {
+    await page.locator('#groups button').nth(i).click()
+    assert.equal(await page.locator('#strip button').count(), count)
+    await page.click('#modes button:last-child')
+    assert.equal(await book.count(), count)
+    await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
+    await page.click('#strip button:last-child')
+    assert.equal(await book.count(), 2)
+    assert.equal(await book.last().getAttribute('href'), await page.getAttribute('#strip button:last-child img', 'src'))
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await page.getAttribute('#strip button', 'aria-pressed'), 'true')
+  }
+  for (const mode of await page.locator('#modes button').all()) {
+    await mode.click()
+    if (await mode.textContent() === '手机') {
+      assert.equal((await book.last().boundingBox()).width, Math.min(width, 390))
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await page.click('header a[href="../v41/index.html"]')
   await page.waitForURL('**/v41/index.html')
   const plates = page.locator('section img')
   assert.equal(await plates.count(), 4)
@@ -115,7 +144,7 @@ async function check(browser, width) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
+  console.log(width, 'px：V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })
