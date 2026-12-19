@@ -7,8 +7,21 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 from export import STILLS
+from paint import Sheet, head
 from PIL import Image
 from roll import N, frame
+
+
+def check_chin(f, bgr):
+    # Compare the decoded jaw to the head alone. A red elbow crossing the
+    # beard or teeth darkens thousands of light pixels, unlike codec noise.
+    ref = Sheet(1920)
+    ref.rgb.fill(0)
+    head(ref, f)
+    jaw = np.s_[340:700, 905:1200, 1]
+    light = cv.erode(np.uint8(ref.rgb[jaw] > 140), np.ones((3, 3), "u1"))
+    covered = np.count_nonzero((light > 0) & (bgr[jaw] < 80))
+    assert light.sum() > 25000 and covered < 128, (f, light.sum(), covered)
 
 
 def check(folder):
@@ -50,6 +63,8 @@ def check(folder):
     for i in range(N):
         ok, bgr = v.read()
         assert ok and bgr.shape == (1080, 1920, 3)
+        if 68 <= i <= 83:
+            check_chin(i, bgr)
         if i in STILLS:
             im = np.asarray(Image.open(folder / "art" / f"{STILLS[i]}.png"))
             assert np.array_equal(frame(i, 1920), im), i

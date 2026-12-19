@@ -216,7 +216,7 @@ class Stage(Paper):
     def paint(self, rgb, m, box, warp):
         super().paint(rgb, EAR if m is a.HEAD else m, box, warp)
 
-    def trunk(self):
+    def trunk(self, skin=None):
         p = self.p
         t = self.rest
         stomach = getattr(p, "flank", self.lag.breath)
@@ -242,7 +242,7 @@ class Stage(Paper):
             v += ease((v - 910) / 107) * (1 - t) * np.minimum(44, ((u - 513) / 34) ** 2)
             return u, v
 
-        self.paint(*body(self.kind), (-70, 353, 1150, 1252), uv)
+        self.paint(*(skin or body(self.kind)), (-70, 353, 1150, 1252), uv)
 
     def coat(self):
         p = self.p

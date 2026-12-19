@@ -237,6 +237,26 @@ def kick(s, f):
     tuck = beat(f, 34, 51, 55, 71)
     dst[3:5] += [18 * tuck, -9 * tuck]
     dst[7] += [9 * tuck, -6 * tuck]
+    # Flexion starts in the hock. The raised pads face out as the toes recoil.
+    fold = smooth((f - 58) / 21)
+    flex = beat(f, 60, 70, 74, 90) + 0.4 * beat(f, 108, 125, 129, 145)
+    dst += (
+        np.array(
+            [
+                [-18, 15],
+                [-24, 9],
+                [-33, 0],
+                [1, -7],
+                [19, 2],
+                [0, 0],
+                [19, 2],
+                [10, 8],
+                [-24, 9],
+            ]
+        )
+        * fold
+    )
+    dst[[0, 1, 2, 8], 0] -= 14 * flex
     s.layer(part("kick"), src, dst, pad=39)
 
 
@@ -316,7 +336,24 @@ def thigh(s, f):
         (90, 284, 611),
         (164, 282, 605),
     )
-    link(s, 0.78 * dst[12] + 0.22 * dst[2], hip, (40, 52 + 12 * k), 0.96)
+    # Fold the hip underneath the thigh instead of planting a round cap over the flank.
+    tuck = smooth((f - 58) / 17)
+    bend = beat(f, 59, 67, 73, 82)
+    dst[:5] += np.array([[-7, 2], [-20, 2], [-32, 8], [-18, 5], [-3, 3]]) * bend
+    root = tuple(
+        map(
+            float,
+            (1 - tuck) * np.array(hip)
+            + tuck * (0.60 * dst[12] + 0.40 * dst[2] + [0, 14]),
+        )
+    )
+    link(
+        s,
+        0.78 * dst[12] + 0.22 * dst[2],
+        root,
+        (40 - 9 * tuck, 52 + 12 * k - 27 * tuck),
+        0.96,
+    )
     s.layer(part("thigh"), src, dst, pad=44, depth=0.25)
     t = smooth((f - 64) / 20)
     if t:
@@ -466,6 +503,20 @@ def low(f):
     dst = rotate((src - [479, 335]) * (1 - 0.02 * k), angle) + [x, y]
     slack = beat(f, 53, 65, 69, 76)
     dst[3:7] += [-9 * slack, -15 * slack]
+    # Tuck the wrist over the ribcage and bring the elbow back to the shoulder.
+    clear = beat(f, 55, 65, 65, 74)
+    fold = smooth((f - 63) / 18)
+    dst += [-52 * clear - 20 * fold, 25 * fold - 10 * clear]
+    bend = beat(f, 60, 67, 70, 77)
+    dst[3:7] += np.array([[2, -6], [11, -30], [6, -16], [1, -6]]) * bend
+    dst[[0, 1, 8, 9]] += np.array([[10, -3], [7, -1], [7, -1], [10, -4]]) * beat(
+        f, 65, 69, 72, 78
+    )
+    dst[2:7] += np.array([[0, 2], [-5, 13], [-10, 24], [-9, 17], [-3, 9]]) * fold
+    # Withdraw the elbow from under the chin before the wrist settles back.
+    dst[2:7] += np.array([[-10, 1], [-30, -1], [-24, -18], [-16, -5], [-7, 0]]) * beat(
+        f, 56, 64, 65, 71
+    )
     return src, dst
 
 
@@ -495,10 +546,16 @@ def frame(f, width):
         (80, 524, 464),
         (164, 518, 456),
     )
-    # Roll the wrist in front of the beard; the upper arm stays behind it.
+    # Bring the elbow in before the wrist curls onto the belly.
     elbow = 0.37 * dst[4] + 0.63 * dst[6]
     elbow += np.array([13, -39]) * beat(f, 58, 67, 75, 81)
+    elbow += np.array([8, 26]) * beat(f, 55, 62, 66, 72)
     link(s, elbow, shoulder, (41, 63), 0.96)
-    head(s, f)
+    # The chin and curled forearm are clear of one another at F064–066.
+    # Swap depth here, before the elbow slips behind the beard.
+    if f < 64:
+        head(s, f)
     s.layer(part("curl"), src, dst, pad=35, depth=0.22)
+    if f >= 64:
+        head(s, f)
     return s.rgb
