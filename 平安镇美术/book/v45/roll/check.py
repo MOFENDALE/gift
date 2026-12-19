@@ -65,6 +65,11 @@ def check(folder):
         assert ok and bgr.shape == (1080, 1920, 3)
         if 68 <= i <= 83:
             check_chin(i, bgr)
+        if 74 <= i <= 86:
+            # A band of red fur must connect the hock and flank as the hip rolls.
+            y = 506 + round(11.2 * (i - 74))
+            band = bgr[y - 18 : y + 8, 568:698, 1]
+            assert np.count_nonzero((band < 130).all(axis=1)) >= 18, i
         if i in STILLS:
             im = np.asarray(Image.open(folder / "art" / f"{STILLS[i]}.png"))
             assert np.array_equal(frame(i, 1920), im), i

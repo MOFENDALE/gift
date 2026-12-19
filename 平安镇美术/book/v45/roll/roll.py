@@ -97,7 +97,21 @@ def torso(s, f, strong):
     k = strong * (u * 0.47 + 0.5) + belly * (0.5 - u * 0.47)
     t = (u + 0.06 * (1 - k)) / (0.84 - 0.06 * (1 - k))
     z = (v + 0.09 * k - 0.25 * (1 - k)) / (0.90 - 0.22 * (1 - k))
+    # The rolling thigh carries the red flank under it. The softer belly
+    # fur gives at the edge, but the marks nearer the ribs barely travel.
+    fold = beat(f, 62, 76, 83, 94)
+    if fold:
+        ridge = (y - 458 - 7.7 * (f - 74) - (x - 215) * 0.26) / 92
+        sweep = (
+            0.48
+            * fold
+            * np.maximum(0, 1 - ridge**2) ** 2
+            * np.clip((396 - x) / 146, 0, 1)
+        )
+        t = t - sweep
     a = (t * t + z * z) ** 0.5
+    if fold:
+        t = t + 0.72 * sweep
     tx = 388 + t * 119
     ty = 453 + z * (111 - 47 * t * t)
     cream = sample("ivory", tx, ty)
@@ -114,6 +128,8 @@ def torso(s, f, strong):
     ) * np.clip((v + 0.8), 0, 1)
     sh += 0.125 * edge * np.clip(a - 0.2, 0, 1) ** 2 + 0.12 * np.maximum(0, u) * edge
     sh += 0.18 * np.maximum(0, 1 - ((t - 0.78) ** 2 + (0.05 - z) ** 2) * 2.4)
+    if fold:
+        sh += 0.24 * sweep
     c = np.uint8(
         c * (1 - sh[:, :, None] * np.array([0.52, 0.94, 1.15], dtype="f")).clip(0, 1)
     )
