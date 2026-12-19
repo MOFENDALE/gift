@@ -79,6 +79,21 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v45/index.html')
+  await page.waitForFunction(() => document.querySelector('#rest').currentTime > 0.1)
+  assert.deepEqual(await page.locator('#rest').evaluate(v => [v.videoWidth, v.videoHeight, v.duration]), [1920, 1080, 12])
+  await page.locator('header .back').click()
+  await page.locator('.hero a[href="book/v45/index.html#pair"]').click()
+  await page.waitForURL('**/v45/index.html#pair')
+  await page.waitForFunction(() => {
+    const v = document.querySelector('#polished video')
+    return v.getAttribute('src') === 'pair.mp4' && v.duration === 18 && v.currentTime > 0.1
+  })
+  await page.locator('[data-view=pair]').click()
+  await page.waitForFunction(() => [...document.querySelectorAll('#pictures video')].every(v => v.duration === 18 && v.currentTime > 0.1))
+  assert.equal(await page.locator('#pictures figure:visible').count(), 2)
+  await page.locator('header .back').click()
+  await page.locator('.hero a[href="book/v44/index.html"]').click()
   await page.waitForURL('**/v44/index.html')
   await page.waitForFunction(() => document.querySelector('#polished video').duration === 18)
   assert.equal(await page.locator('#polished video').evaluate(v => v.videoWidth), 1920)
@@ -179,7 +194,7 @@ async function check(browser, width) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：V4.4 入口与高清片、V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
+  console.log(width, 'px：V4.5 陪伴与同帧对照、V4.4 入口与高清片、V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })

@@ -263,7 +263,7 @@ def frame(shot, f, width=1920):
     return cv.resize(im, (width, width * 9 // 16), interpolation=cv.INTER_AREA)
 
 
-def make(out, shot, width=1920):
+def encode(target, width, frames, crf=14):
     cmd = [
         os.getenv("FFMPEG", "ffmpeg"),
         "-v",
@@ -293,20 +293,28 @@ def make(out, shot, width=1920):
         "-preset",
         "fast",
         "-crf",
-        "14",
+        str(crf),
         "-pix_fmt",
         "yuv420p",
         "-movflags",
         "+faststart",
-        str(out / (shot + ".mp4")),
+        str(target),
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
-        for f in range(LENGTH[shot]):
+        for f, image in enumerate(frames):
             if f % 90 == 0:
-                print(shot, f, flush=True)
-            proc.stdin.write(frame(shot, f, width).tobytes())
+                print(target.stem, f, flush=True)
+            proc.stdin.write(image.tobytes())
         proc.stdin.close()
         assert proc.wait() == 0
+
+
+def make(out, shot, width=1920):
+    encode(
+        out / (shot + ".mp4"),
+        width,
+        (frame(shot, f, width) for f in range(LENGTH[shot])),
+    )
 
 
 if __name__ == "__main__":
