@@ -14,7 +14,7 @@ import plates as a
 from face import face
 from paw import paw as flip
 from PIL import Image
-from score import beat, pose
+from score import beat, pose, smooth
 
 paw = lru_cache(3)(flip)
 
@@ -36,6 +36,7 @@ def lobe(x, y, cx, cy, rx, ry):
 class Stage:
     def __init__(self, p, width):
         self.p = p
+        self.rest = 0 if p.draft else smooth((167 - p.f) / 36)
         # The low edge of the cape and hair tips settle after their attachment.
         self.lag = pose(p.f - 3) if not p.draft and p.f >= 3 else p
         self.w, self.h = width, width * 9 // 16
@@ -151,6 +152,16 @@ class Stage:
             )
             a, b = turn(x - 775 - p.nx, y - 550 - p.ny + 4 * p.breath, p.roll)
             q = ease((u - 170) / 235) * ease((963 - v) / 285)
+            if self.rest:
+                # The ribs support the embroidery even as the chin sinks onto the paw.
+                q *= smooth((p.f - 53) / 31)
+                flank = ease((u - 102) / 320)
+                arch = self.rest * (46 + 4 * p.breath) * ease((1000 - v) / 330)
+                v += arch
+                b += arch * ease((480 - u) / 218)
+                drape = self.rest * flank * ease((v - 735) / 247)
+                u -= 70 * drape
+                v -= 6 * drape * flank
             return u + (a + 775 - u) * q, v + (b + 550 - v) * q
 
         self.paint(a.C, a.CAPE, (12, 337, 868, 1242), uv)
@@ -162,12 +173,22 @@ class Stage:
             t = ease((x - 240) / 526)
             u = x - 579 - p.hx * (1 - t) - p.cx * t
             v = y - 1034 - p.hy * 0.97 * (1 - t) - p.cy * 0.96 * t
+            if self.rest:
+                v += self.rest * 36 * ease(abs(u) / 274)
             # Continue the bib up behind the lifting chin, leaving the rump silhouette alone.
             return 416 + u / 8.7, 558 + np.maximum(
                 v, -v - 248 - 80 * t
             ) / 1.95 + 0.00035 * u * u + np.maximum(abs(u) - 211, 0) ** 2 * 0.0021
 
-        self.paint(*a.belly_art, (93, 440, 1120, 1250), uv)
+        rgb, matte = a.belly_art
+        if self.rest:
+            # Roll the underside into contact shadow underneath the embroidered hem.
+            rgb = rgb.copy()
+            y, x = np.ogrid[490:570, 340:466]
+            light = lobe(x, y, 423, 541, 16, 19) - ease((y - 549) / 10)
+            ink = rgb[490:570, 340:466]
+            ink[:] = np.clip(ink + light[..., None] * self.rest * [30, 10, 5], 0, 255)
+        self.paint(rgb, matte, (93, 440, 1120, 1250), uv)
 
     def leg(self, key):
         p = self.p

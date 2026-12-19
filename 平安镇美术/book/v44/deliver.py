@@ -161,6 +161,12 @@ def check(root, write):
         x, y, w, h = cv.boundingRect(cv.inRange(im, (0, 0, 0), (175, 165, 255)))
         margins.append(min(x, y, 1920 - x - w, 1080 - y - h))
         assert w > 480 and h > 350 and margins[-1] > 8, f
+        if f <= 50:
+            # With the chin down the back still arches, while the belly rests on the floor.
+            back = 475 + np.flatnonzero(im[475:, 451, 1] < 140)[0]  # Below the flicking ear.
+            assert 530 <= back <= 555, ("resting back", f, back)
+            floor = np.flatnonzero(im[:, 600, 1] < 140)[-1]
+            assert 761 <= floor <= 767, ("belly contact", f, floor)
         if f == 140:
             # At push-off, a strip of unpainted paper used to show between chin and forelegs.
             assert im[597:600, 717:722, 1].max() < 140, "open chest seam"
