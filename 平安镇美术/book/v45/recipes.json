@@ -1,0 +1,82 @@
+{
+  "bback": {
+    "reference": "back7",
+    "edge": 656,
+    "prompt": "Remove the gold embroidered fabric, collar and fluffy ankle cuffs below the neck. Fully reveal its own round lion haunches in plush bright vermilion short fur. Sturdy red furry hind legs with red baby paws. One bushy red tail with a visible curved base emerging from behind its hips. Keep exact lion head, ears, medallions and horn. Direct back view, same refined traditional Chinese illustration, warm ivory background.",
+    "seed": 4525,
+    "size": 896,
+    "sha256": "236da9e1c22484843df79579c431d6272a32d5ed62f7ba1bb7abbc5ff1afbc2a"
+  },
+  "bfront": {
+    "reference": "front3",
+    "edge": 656,
+    "prompt": "Remove the embroidered cape, all fabric and the golden cuffs from the body and all four legs. Reveal a fluffy little vermilion red lion cub with a long ivory chest ruff merging into fluffy cream white belly fur, short chubby red furry limbs, plump paws with toes. Keep the entire traditional ornate head, gold, ears, horn, eyes, grin and all facial details exactly as they are. Same standing pose and cream ground, elegant Chinese gouache drawing.",
+    "seed": 4571,
+    "size": 896,
+    "sha256": "534520e26d36c01f74890cd373a73c325b995f9a778e8691de52fcf0ac494f09"
+  },
+  "flank": {
+    "reference": "sbare",
+    "edge": 640,
+    "prompt": "Draw this same young Chinese guardian lion cub lying down ON ITS SIDE, its four short legs bent and loosely stretched toward the viewer, nestling the side of its huge round ornate head on the floor at the RIGHT. Its body and fluffy flame tail are at the LEFT. The whole cub is horizontal across the page. Sleepy loving eyes gazing at us. A little crescent of warm ivory belly fur is visible under the soft red flank. Closed mouth, one striped horn and the same ear discs, detailed warm hand painted fur, same ivory paper, no clothing. Full body.",
+    "seed": 4560,
+    "size": 896,
+    "sha256": "f2fb8ed5c719e3d012abf4f8648c6c9c1a147e32078c7c00db8954e703384e9a"
+  },
+  "fur3": {
+    "reference": "rib",
+    "edge": 544,
+    "prompt": "A close crop of the body and rump of a well fed scarlet Chinese lion cub lying down in profile on cream paper. Paint a soft billow of cream-coloured fur on the tummy in the centre, pressed against the ground, surrounded by red fur, a bent red hind limb on the left, soft red foreleg to the right. Smooth plump flank, short orange red fur on top. Keep fine warm brown tapered cel outlines, soft amber painted shadows. Same close up only of the body.",
+    "seed": 4556,
+    "size": 896,
+    "sha256": "00360fb944f980d99aa5d7ffaa2507e66cd511a482dc77e0b40b4b4b055bd11d"
+  },
+  "rear3": {
+    "reference": "rear2",
+    "edge": 720,
+    "prompt": "Remove all clothes and fabric. Give this tiny Chinese lion a real animal body with short crimson fur on the back, thick hind thighs, and four soft scarlet paws. Show a long full red flame-shaped curved tail at the base of its back. Preserve the entire ornamental head and ears unchanged. Exact same three quarter view from behind. Same original painted illustration with clean brown outlines, warm light, isolated on ivory white paper.",
+    "seed": 4577,
+    "size": 960,
+    "sha256": "29ed1ad4446eb0277707bfd9d96b89165cc32fa291b50fabd5b31fa76acae8a8"
+  },
+  "ribs1": {
+    "reference": "box",
+    "edge": 568,
+    "prompt": "Close-up painting of the fur on the torso of the same round lion cub in profile, standing. Rich russet red soft fur. Give it a puffy creamy white belly that extends in layers all the way from the hind leg to the chest, with elegant swirls and clumps of ivory fur, golden buff shadows, thick and thin warm brush outlines and delicate hand painted tufts, softly shaded volume. Keep exact crop showing only the torso and four red legs. Chinese fantasy game illustration on ivory.",
+    "seed": 4519,
+    "size": 928,
+    "sha256": "249cec881f24fad39263b14d33302777bb52e81718aa062ed03eb1250ed88c15"
+  },
+  "ribs2": {
+    "reference": "rib",
+    "edge": 500,
+    "prompt": "Close up of this same sleeping red lion cub's round body pressed against the soft ground. Give it a fluffy warm ivory belly with a generous roll of cream fur pleated where it rests on the ground, smooth red upper back with short fine vermilion fur, warm shadows, hind leg tucked. Same drawing, soft rich Chinese illustration with thick and thin brown contours. No face in this detail.",
+    "seed": 4588,
+    "size": 928,
+    "sha256": "203e033c2525893135db04e68c7780f3fb327fcfe7edf94da95f03a899647be9"
+  },
+  "sbare": {
+    "reference": "right4",
+    "edge": 704,
+    "prompt": "Remove the embroidered cape and all clothing and cuffs below the neck. The red fluffy baby guardian lion stands on four fat short red furry legs, with a round red haunch and a soft cream white pot belly, white chest mane, and large bushy flame-red tail. Layered vermilion fluffy fur, distinct soft paws. Absolutely keep the original large ornate head, ear medallion, spiral horn, face and proportions. Same strict profile looking to the right, same ink painting style, cream background.",
+    "seed": 4523,
+    "size": 960,
+    "sha256": "f5ae683b7e5a072ee316911a547440e21188007a318a69ba0b2ca66cb8095777"
+  },
+  "sleep3": {
+    "reference": "curl3",
+    "edge": 704,
+    "prompt": "Keep this exact sleeping baby Chinese lion illustration. Remove all its clothes, cloak and cuffs. Give it short soft vermilion fur and a warm cream tummy. Four plump scarlet feet curled together with its tail on the ground. Preserve the same proportions, the golden horn, eyebrows and snout, fine warm shading and strong ink outlines on ivory paper.",
+    "seed": 4532,
+    "size": 944,
+    "sha256": "7494df29849c15f332ffb635aeeadd2db39bb183f3ae998b7f838c0aec8ed7e0"
+  },
+  "stand2": {
+    "reference": "stand",
+    "edge": 712,
+    "prompt": "Replace all clothing on his BODY and LEGS with the bright natural scarlet fur of a young lion cub with a fluffy cream white pot belly and fluffy white chest descending between front legs. The cream white fur is clearly visible between his front and back legs. Thick short furry haunches. Red paws. Keep everything about the head, the smile, the exact pose, angle, tail, muted warm colours and the expressive brush contours identical to the illustration. On warm ivory paper.",
+    "seed": 4744,
+    "size": 944,
+    "sha256": "342805af9dbd198ce6e4f56370888bdf27d8124f1d6879a1dc685b31809ea84a"
+  }
+}

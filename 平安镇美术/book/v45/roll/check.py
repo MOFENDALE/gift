@@ -1,0 +1,82 @@
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+from export import STILLS
+from PIL import Image
+from roll import N, frame
+
+
+def check(folder):
+    folder = Path(folder)
+    file = folder / "05.mp4"
+    cmd = [
+        os.environ.get("FFMPEG", "ffmpeg"),
+        "-hide_banner",
+        "-threads",
+        "1",
+        "-filter_threads",
+        "1",
+        "-i",
+        str(file),
+        "-an",
+        "-vf",
+        "showinfo",
+        "-threads",
+        "1",
+        "-f",
+        "null",
+        "-",
+    ]
+    log = subprocess.run(cmd, stderr=subprocess.PIPE, check=True).stderr.decode(
+        "utf8", "replace"
+    )
+    rows = [r for r in log.splitlines() if "showinfo" in r and "iskey:" in r]
+    assert "Video: h264" in log and "30 fps" in log and len(rows) == N
+    for i, line in enumerate(rows):
+        assert "s:1920x1080" in line and "fmt:yuv420p" in line
+        assert ("type:I" if i % 15 == 0 else "type:P") in line, (i, line)
+        assert f"iskey:{int(i % 15 == 0)}" in line, (i, line)
+        assert abs(float(re.search(r"pts_time:\s*(\S+)", line)[1]) - i / 30) < 0.00001
+    v = cv.VideoCapture(str(file), cv.CAP_FFMPEG, [cv.CAP_PROP_N_THREADS, 1])
+    assert v.isOpened()
+    prior = None
+    changes = []
+    bound = []
+    for i in range(N):
+        ok, bgr = v.read()
+        assert ok and bgr.shape == (1080, 1920, 3)
+        if i in STILLS:
+            im = np.asarray(Image.open(folder / "art" / f"{STILLS[i]}.png"))
+            assert np.array_equal(frame(i, 1920), im), i
+            err = max(cv.mean(cv.absdiff(cv.cvtColor(bgr, cv.COLOR_BGR2RGB), im))[:3])
+            print(i, round(err, 2))
+            assert err < 6
+        # Include isolated dark marks too, so a detached tip cannot slip out of frame.
+        x, y, w, h = cv.boundingRect(np.uint8(bgr[:, :, 1] < 161))
+        assert w > 0 and h > 0
+        bound.append((x, y, 1920 - x - w, 1080 - y - h))
+        small = cv.resize(bgr, (480, 270), interpolation=cv.INTER_AREA)
+        if prior is not None:
+            changes.append(np.mean(cv.absdiff(small, prior)))
+        prior = small
+    assert not v.grab()
+    v.release()
+    print(
+        "frames",
+        N,
+        "margins",
+        np.min(bound, axis=0),
+        "max delta",
+        np.max(changes),
+        np.argmax(changes) + 1,
+    )
+    assert np.min(bound) > 40 and np.max(changes) < 35
+
+
+if __name__ == "__main__":
+    check(sys.argv[1])

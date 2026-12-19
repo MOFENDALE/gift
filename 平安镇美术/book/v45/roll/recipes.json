@@ -1,0 +1,30 @@
+{
+  "bare": {
+    "reference": "stand",
+    "prompt": "Remove the red cape, embroidered blanket and gold clothing from the body and all four legs. Reveal the real little lion cub underneath: a very round compact torso covered in rich vermilion RED fur, a soft creamy-white furry belly merging into the chest ruff, strong short red furry legs, plump red paws with toes and a curled flame-red brush tail. Keep the enormous traditional Chinese lion dance head absolutely identical including golden ear discs, ivory moustache and eyebrow fur, eye highlights and one striped horn. Same exact happy face, standing pose, scale, warm ink brushwork and ivory background. No fabric below the neck.",
+    "seed": 4521,
+    "size": 960,
+    "edge": 720
+  },
+  "sidely": {
+    "reference": "sbare",
+    "prompt": "Draw this exact red lion in a different pose: lying on the ground on its side completely relaxed like a kitten sunbathing. Its huge horned head rests on the ground on the right. Hind feet on the left drawn up to the belly, forepaws lifted over its chest like a playful kitten. Show its tummy covered in warm fluffy white fur. Four bright red paws. Same original lively face and soft Chinese gouache ink painting. Keep the whole creature inside the frame.",
+    "seed": 4584,
+    "size": 864,
+    "edge": 640
+  },
+  "up1": {
+    "reference": "bare",
+    "prompt": "This same baby guardian lion is lying playfully ON ITS BACK, belly up, feet in the air. Its four short bent red paws curl over the very fluffy vanilla cream tummy, with dark pink toe beans on paw soles. Its tilted ornate happy head with a gold disc, huge white moustache and one striped horn rests on the ground to the RIGHT, facing the viewer. Hips to the LEFT. Red fluffy flame tail lies out left on the ground. Keep the exact Chinese guardian lion face, colours and style. Whole body centered on plain ivory paper. No clothes.",
+    "seed": 4599,
+    "size": 864,
+    "edge": 656
+  },
+  "mid3": {
+    "reference": "proof",
+    "prompt": "Only change the legs and posture of this same cub. The two hind legs are both pulled in together, knees bent to the left, two forepaws curling towards its chin. Body rolled partway to the side, soft warm creamy fluffy belly exposed. Whole oversized head on the right, golden ear disc, striped horn. Exactly four red kitten paws. Same happy eyes, same exquisite traditional Chinese illustration on warm ivory.",
+    "seed": 4574,
+    "size": 896,
+    "edge": 640
+  }
+}
