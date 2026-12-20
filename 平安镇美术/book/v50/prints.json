@@ -1,0 +1,131 @@
+{
+  "model": "fe01c269cfd10cdef8e018ab66ebe750cf79c7af4d1f9c16c737e1295229bacc",
+  "prints": {
+    "01": {
+      "grade": 0.63,
+      "input": "525ca2a786f7440b697cf9e0a2baa284ff77cad4dfb483ed43e3ca461f7bd7bd",
+      "output": "551183b653a0eb0547a8fd8ead74878c42116e89ad389bbe7d3599e40157bca7",
+      "painting": "firm",
+      "side": 864
+    },
+    "02": {
+      "grade": 1.1,
+      "input": "17a0653edf556b7fda1fff2c2a6689f96264511b8ba1632fab244decb7046894",
+      "output": "17d8e33e10aa10f3dcfabab2f1a66f21cb3394a83ae00f57eeccd4770ce6517c",
+      "painting": "watch",
+      "side": 832
+    },
+    "03": {
+      "grade": 0.7,
+      "input": "d6fdd58d6b9e6ddd49b0c8578c0fe86db61a39d94b2ff8d3719281f3c796ac2e",
+      "output": "e739f3ed4f9052b7bbee6e66df36b106d30c34bce8a81d3105fe4e8f7c44ff19",
+      "painting": "profileiris",
+      "side": 832
+    },
+    "04": {
+      "grade": 0.6,
+      "input": "a3823e2f9ff942cd2f942bdad89dcf873f833b5ff0d98e04a5b2e48f5c47fd05",
+      "output": "25035e70821f6a4a5d1296dbec806b15f3bfeadb0296d5d13cb4fc16fc3d90c6",
+      "painting": "nose",
+      "side": 832
+    },
+    "05": {
+      "grade": 0.93,
+      "input": "fba62fb0ba69b11eb5fc50732c427964afc7ae5647e3cf2ced4e219dafe4ce36",
+      "output": "8ed894898239d3d43f04d3ce47ffbe6be844096e988edd06c6f33431ca34ca6c",
+      "painting": "curve",
+      "side": 832
+    },
+    "06": {
+      "grade": 1.28,
+      "input": "1133067463b79cfaa69904a85fba168200782f7468ac4f7325a5d694fce7d473",
+      "output": "62370d867d4cfcd7eb2d78b9a695b2bc35efe2253e59b25b2d18e0e93cdad3c2",
+      "painting": "miss",
+      "side": 880
+    },
+    "07": {
+      "grade": 1.15,
+      "input": "4d32e47def9c6631fc1c2fb1f2133c85f1d804fac4b1cbbd0f74a675c612e898",
+      "output": "26f2ad6b35b6b44db6f1e2e8fec81c9e8681df1e6bae8f96b17d9ddd98b9d504",
+      "painting": "cuddle",
+      "side": 816
+    },
+    "08": {
+      "grade": 1.18,
+      "input": "31244a29a8cdb152e21a6b64aea696ba6f4e91045f501b611a3380285c6122e8",
+      "output": "23d7621c15942fad9f8a83b3ae246d403ba5509c3c7d25bec76377e82fa17f4f",
+      "painting": "rollclad",
+      "side": 960
+    },
+    "back": {
+      "grade": 0.6,
+      "input": "702582e6af468afa20f1d0939bd1ee1e3774d14475abe9ad34154e667d6ebcc6",
+      "output": "b1e7144f18fe50ae27350baf5fe3ce7d254bb45b2ff7adfa4e9f39b0f8787270",
+      "painting": "ruddy",
+      "side": 832
+    },
+    "front": {
+      "grade": 0.55,
+      "input": "e99166a5defbd6827a37cde49143abb2126a3529ae0a37a69a15d5dc380e7e48",
+      "output": "261a9945e13ccd038515445e63bee002e3b7ca0712195d115af4386ec21e2c74",
+      "painting": "front",
+      "side": 832
+    },
+    "left": {
+      "grade": 0.55,
+      "input": "efaedb840cd46b65093d5e6e82dcb15d5864bbb4a22d68632927b82955590904",
+      "output": "ba6ef5cc7e44216110865bb5bc490a8b2b656a25ac1c78c171bffe098fb2df0b",
+      "painting": "leftiris",
+      "side": 832
+    },
+    "off1": {
+      "grade": 0.94,
+      "input": "d04c5bda8881edcaa3d1b0f9a374182b5c9c5b4877b72a214e348a6b5a1638ae",
+      "output": "470625807dabed0810a4986e0d8702acde30efbc1a0ddb20ae8a04ee43adb8ef",
+      "painting": "plainfirm",
+      "side": 832
+    },
+    "off2": {
+      "grade": 0.91,
+      "input": "ca4a5212e53e4abf7501e2519c7d98aea1085adb30c2c2ef06845cecbce81df0",
+      "output": "57ba76ce5e77ec735be738faa34851a6736aae5bf797495e01a1d4ef698be1a7",
+      "painting": "plainwatch",
+      "side": 832
+    },
+    "off7": {
+      "grade": 0.69,
+      "input": "a6bc25a1c9aaf915b0ea8d8f08445ed7dc486699441a36a17df5aaea2f99b06d",
+      "output": "6a63e0f5a839151e9e5f1d129cdee06319960a412a579e04a3e09ffde3a32361",
+      "painting": "cuddleoff",
+      "side": 1024
+    },
+    "off8": {
+      "grade": 0.61,
+      "input": "fdbec01ed72486e2a48f53abfffe3c820e23b9a329bf1bd87eb17075f1409a7c",
+      "output": "e32220dbf9a45ab9e664d2353c8ee16b83f8585cc8c84c361a35e0ac80dd3f8c",
+      "painting": "rollbare",
+      "side": 960
+    },
+    "rearL": {
+      "grade": 0.6,
+      "input": "96a33d684a201cbda80380427d789c79f907c3d614ef6d27787d9ce3ff0624b2",
+      "output": "99aa2c5791fe714b6c2a8155de1f266c491b7627db955d6889968e57a5445348",
+      "painting": "obliqueL",
+      "side": 1024
+    },
+    "rearR": {
+      "grade": 0.5,
+      "input": "f5d88c0faedd9ff4a5250167108e597052b46d587c604911277ae0a8083de78b",
+      "output": "b91e6fa7ada75ebee248af8561166754faa12279d816cab7e127eaf280ba030c",
+      "painting": "tint",
+      "side": 1024
+    },
+    "reverse": {
+      "grade": 0.55,
+      "input": "bccefc9043534c3605c169883514835387414f077099fb65d28c47bc14c402bb",
+      "output": "6bd1d2c9750173910c4b0001fbac558a0e7fa575ddeebd9ebb5a6881d7d202c4",
+      "painting": "reverse",
+      "side": 800
+    }
+  }
+}

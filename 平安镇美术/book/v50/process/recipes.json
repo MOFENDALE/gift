@@ -1,0 +1,722 @@
+{
+  "edits": {
+    "back": [
+      "back",
+      "back7",
+      "Give the back of the head layered soft sweeping tufts of scarlet red fur, a short fluffy red mane spreading out behind the ears, a scalloped white ruff around the nape. Same direct rear view of the lion dance cub. Keep the ears, one striped horn, gold discs, fluffy red tail, golden cloud embroidered cape and style unchanged.",
+      5521,
+      832,
+      640
+    ],
+    "bare1": [
+      "bare1",
+      "stand2",
+      "Remove all the embroidered red clothing, white trim, cuffs and gold ornaments below the neck. Reveal its soft short scarlet red fur, little round pot belly, chubby short red legs, soft red paws and fluffy flame tail. Keep the entire Chinese lion head, beard, smile and all the facial details identical. Same size pose and style, ivory background.",
+      4521,
+      832,
+      704
+    ],
+    "bare7": [
+      "bare7",
+      "sleep2",
+      "Remove only the embroidered clothing and white cuffs from the body, revealing short plush vermilion RED fur, little chubby red kitten legs and red paws. Preserve the exact entire ornate Chinese lion dance head, all gold facial details, expression, pose and proportions. Same style, same ivory background. His fluffy red tail curls like a flame.",
+      5234,
+      816,
+      656
+    ],
+    "coil4": [
+      "../V33/vk/sd-cli.exe",
+      "-m",
+      "../V33/art.safetensors",
+      "--backend",
+      "vulkan0",
+      "--attn-type",
+      "flash",
+      "-i",
+      "coilbase.png",
+      "-W",
+      "1152",
+      "-H",
+      "1152",
+      "--steps",
+      "19",
+      "-s",
+      "4445",
+      "--strength",
+      "0.4",
+      "--cfg-scale",
+      "5.2",
+      "--sampling-method",
+      "dpm++2m",
+      "-p",
+      "(Chinese lion dance:1.1), one red and golden horned guardian lion cub, single striped spiral horn, white fluffy eyebrows, fluffy ivory moustache, curious brown eyes, crouching playfully, smiling mouth, embroidered red cape, fluffy sweeping curved red tail on the left, finely detailed gorgeous chinese fantasy game illustration, warm painted light, soft downy ivory fur, ornate golden filigree, intricate fine brush strokes, isolated on ivory",
+      "-n",
+      "3d, human, plastic, photograph, duplicate, sharp claws, teeth on paws, distortion, noise, blurry, text, watermark, border, objects, extra limbs, props",
+      "-o",
+      "coil4.png",
+      "--vae-tiling",
+      "--vae-tile-size",
+      "512",
+      "--vae-tile-overlap",
+      "0.25"
+    ],
+    "free7": [
+      "../V33/vk/sd-cli.exe",
+      "-m",
+      "../V33/art.safetensors",
+      "--backend",
+      "vulkan0",
+      "--attn-type",
+      "flash",
+      "-i",
+      "bare7soft.png",
+      "-W",
+      "1024",
+      "-H",
+      "1024",
+      "--steps",
+      "19",
+      "-s",
+      "2138",
+      "--strength",
+      "0.245",
+      "--cfg-scale",
+      "5.2",
+      "--sampling-method",
+      "dpm++2m",
+      "-p",
+      "(Chinese lion dance:1.1), one red and golden horned guardian lion cub, single striped spiral horn, white fluffy eyebrows, fluffy ivory moustache, lying on its side, fluffy short red fur, snuggled asleep, closed eyes, finely detailed gorgeous chinese fantasy game illustration, warm painted light, soft downy ivory fur, ornate golden filigree, intricate fine brush strokes, isolated on ivory",
+      "-n",
+      "3d, human, plastic, photograph, duplicate, sharp claws, teeth on paws, distortion, noise, blurry, text, watermark, border, objects, extra limbs, props",
+      "-o",
+      "free7.png",
+      "--vae-tiling",
+      "--vae-tile-size",
+      "512",
+      "--vae-tile-overlap",
+      "0.25"
+    ],
+    "front": [
+      "front",
+      "C",
+      "Show this exact character standing on all fours, facing straight towards the viewer. Both forepaws planted on the ground just below his white beard. One fluffy red flame tail curled to the left. Keep his original big happy face, spiral horn, white moustache, red feet, embroidery and the illustration style unchanged.",
+      4166,
+      832,
+      624
+    ],
+    "glance": [
+      "../V33/vk/sd-cli.exe",
+      "-m",
+      "../V33/art.safetensors",
+      "--backend",
+      "vulkan0",
+      "--attn-type",
+      "flash",
+      "-i",
+      "lookbase.png",
+      "-W",
+      "1152",
+      "-H",
+      "1152",
+      "--steps",
+      "19",
+      "-s",
+      "4411",
+      "--strength",
+      "0.36",
+      "--cfg-scale",
+      "5.2",
+      "--sampling-method",
+      "dpm++2m",
+      "-p",
+      "(Chinese lion dance:1.1), one red and golden horned guardian lion cub, single striped spiral horn, white fluffy eyebrows, fluffy ivory moustache, looking back over its shoulder, warm brown eye, soft neck fur, embroidered scarlet cape, finely detailed gorgeous chinese fantasy game illustration, warm painted light, soft downy ivory fur, ornate golden filigree, intricate fine brush strokes, isolated on ivory",
+      "-n",
+      "3d, human, plastic, photograph, duplicate, sharp claws, teeth on paws, distortion, noise, blurry, text, watermark, border, objects, extra limbs, props",
+      "-o",
+      "glance.png",
+      "--vae-tiling",
+      "--vae-tile-size",
+      "512",
+      "--vae-tile-overlap",
+      "0.25"
+    ],
+    "glimpse": [
+      "glimpse",
+      "lookclean",
+      "Keep this exact illustration of the red and gold dancing lion looking at his own tail. Make his cheek fur a little fluffier. Do not change anything else.",
+      6651,
+      832,
+      720
+    ],
+    "jump4": [
+      "../V33/vk/sd-cli.exe",
+      "-m",
+      "../V33/art.safetensors",
+      "--backend",
+      "vulkan0",
+      "--attn-type",
+      "flash",
+      "-i",
+      "rushbase.png",
+      "-W",
+      "1152",
+      "-H",
+      "1152",
+      "--steps",
+      "19",
+      "-s",
+      "4411",
+      "--strength",
+      "0.38",
+      "--cfg-scale",
+      "5.2",
+      "--sampling-method",
+      "dpm++2m",
+      "-p",
+      "(Chinese lion dance:1.1), one red and golden horned guardian lion cub, single striped spiral horn, white fluffy eyebrows, fluffy ivory moustache, bright playful amber eyes, smiling mouth, pouncing in mid air, long curved red tail with a fluffy flame tip underneath the paw, finely detailed gorgeous chinese fantasy game illustration, warm painted light, soft downy ivory fur, ornate golden filigree, intricate fine brush strokes, isolated on ivory",
+      "-n",
+      "3d, human, plastic, photograph, duplicate, sharp claws, teeth on paws, distortion, noise, blurry, text, watermark, border, objects, extra limbs, props",
+      "-o",
+      "jump4.png",
+      "--vae-tiling",
+      "--vae-tile-size",
+      "512",
+      "--vae-tile-overlap",
+      "0.25"
+    ],
+    "kneel": [
+      "kneel",
+      "loaf2",
+      "Only replace the embroidered dress and sleeves with smooth vermilion fur. Keep the exact face, white beard, paws and pose. Lying flat on his belly with his chin resting directly on his paws. Same traditional Chinese Lion illustration, chubby paws.",
+      6965,
+      832,
+      688
+    ],
+    "left": [
+      "left",
+      "left5",
+      "A true side profile. This same little scarlet Chinese lion is standing on four little paws facing LEFT. Curious amber eye on the visible side. Keep the same expression, clothing, horn, red tail and all the same details. Same style.",
+      5182,
+      832,
+      672
+    ],
+    "light": [
+      "light",
+      "palm",
+      "Fine tune the red fur on his red paws. Keep everything else the same. Exactly the same sleeping expression, costume, little pink toe pads and pose on his back. Same white moustache, scarlet and gold embroidery. Same style, same ivory background.",
+      8077,
+      864,
+      720
+    ],
+    "loaf": [
+      "loaf",
+      "front3",
+      "Make this cub lie flat on the floor with its chin pillowed on two red forepaws side by side. Looking straight at the viewer with the same warm eyes. The mouth is tucked away under its fluffy moustache. Keep the horn, face, details, cape and colors identical.",
+      8027,
+      832,
+      656
+    ],
+    "loaf2": [
+      "loaf2",
+      "loaf4",
+      "Make it look straight forward into the camera, chin resting on top of the two red forepaws. One flame tail at the left. Entire cub lying down on ivory ground. Keep everything else exactly the same.",
+      5114,
+      832,
+      640
+    ],
+    "nude8": [
+      "nude8",
+      "palm",
+      "The same illustration, but replace all of the clothes below his white beard, sleeves, cuffs and gold designs on his belly and legs with short fluffy red fur. Entire body including all four legs in red fur. Keep his exact head, ivory beard and golden forehead decoration unchanged. Asleep on his back. Keep everything else identical, the same style and composition.",
+      5360,
+      864,
+      656
+    ],
+    "obliqueL": [
+      "../V33/vk/sd-cli.exe",
+      "-m",
+      "../V33/art.safetensors",
+      "--backend",
+      "vulkan0",
+      "--attn-type",
+      "flash",
+      "-i",
+      "rearLtbase.png",
+      "-W",
+      "1024",
+      "-H",
+      "1024",
+      "--steps",
+      "19",
+      "-s",
+      "4447",
+      "--strength",
+      "0.305",
+      "--cfg-scale",
+      "5.2",
+      "--sampling-method",
+      "dpm++2m",
+      "-p",
+      "(Chinese lion dance:1.1), one red and golden horned guardian lion cub, single striped spiral horn, white fluffy eyebrows, fluffy ivory moustache, seen from behind, back of head covered in soft vermilion fur, large fluffy red ears, white neck ruff, gold cloud embroidered red silk cape, finely detailed gorgeous chinese fantasy game illustration, warm painted light, soft downy ivory fur, ornate golden filigree, intricate fine brush strokes, isolated on ivory",
+      "-n",
+      "3d, human, plastic, photograph, duplicate, sharp claws, teeth on paws, distortion, noise, blurry, text, watermark, border, objects, extra limbs, props",
+      "-o",
+      "obliqueL.png",
+      "--vae-tiling",
+      "--vae-tile-size",
+      "512",
+      "--vae-tile-overlap",
+      "0.25"
+    ],
+    "obliqueR": [
+      "../V33/vk/sd-cli.exe",
+      "-m",
+      "../V33/art.safetensors",
+      "--backend",
+      "vulkan0",
+      "--attn-type",
+      "flash",
+      "-i",
+      "rearRtbase.png",
+      "-W",
+      "1024",
+      "-H",
+      "1024",
+      "--steps",
+      "19",
+      "-s",
+      "4489",
+      "--strength",
+      "0.305",
+      "--cfg-scale",
+      "5.2",
+      "--sampling-method",
+      "dpm++2m",
+      "-p",
+      "(Chinese lion dance:1.1), one red and golden horned guardian lion cub, single striped spiral horn, white fluffy eyebrows, fluffy ivory moustache, seen from behind, back of head covered in soft vermilion fur, large fluffy red ears, white neck ruff, gold cloud embroidered red silk cape, finely detailed gorgeous chinese fantasy game illustration, warm painted light, soft downy ivory fur, ornate golden filigree, intricate fine brush strokes, isolated on ivory",
+      "-n",
+      "3d, human, plastic, photograph, duplicate, sharp claws, teeth on paws, distortion, noise, blurry, text, watermark, border, objects, extra limbs, props",
+      "-o",
+      "obliqueR.png",
+      "--vae-tiling",
+      "--vae-tile-size",
+      "512",
+      "--vae-tile-overlap",
+      "0.25"
+    ],
+    "peep": [
+      "peep",
+      "sleep3",
+      "Only lift its ivory eyelids a tiny bit so that we can see its big glossy dark amber eyes peeking out sleepily. Preserve the entire drawing and the exact pose of this affectionate Chinese lion dance cub resting its cheek against its forepaws. Preserve single horn, mirror, white fluffy eyebrows and whiskers, red embroidered costume, curled tail and cream paper background.",
+      7168,
+      832,
+      736
+    ],
+    "plume": [
+      "plume",
+      "pounce",
+      "Make the entire red tail much thicker, fluffy and furry all the way along the entire curve to its scarlet flame tip, escaping just out of reach of the front paws. The same lion cub is looking down at the tail, same red and gold Chinese outfit, face, pose, four paws. Same illustration on warm white.",
+      6418,
+      864,
+      704
+    ],
+    "pounce": [
+      "pounce",
+      "jumpclean",
+      "Draw this exact illustration with a fluffy red tail instead of the smooth tail. The long tail curves underneath the paws to a big fluffy flame tip. Keep this same lion dance character, red embroidered garment, white eyebrows, huge shiny amber eyes and little round paws. Do not change any other detail. Clean Chinese picture book illustration on off-white.",
+      6251,
+      864,
+      736
+    ],
+    "pounceB": [
+      "pounceB",
+      "jumpclean",
+      "This same chubby horned Chinese lion cub reaches down with one paw to try to catch his own red fluffy tail. He is looking down at the tip of the tail. Keep the same illustration style, short legs, ornate red gold cape, face, eyebrows, ears and horn. Ivory paper.",
+      6224,
+      864,
+      704
+    ],
+    "profile": [
+      "profile",
+      "right4",
+      "A true side profile. This same little scarlet Chinese lion is standing proudly on all four paws facing RIGHT. A single big friendly amber eye on the visible side. Shorter, plump baby proportions. Keep everything else exactly as it is.",
+      5134,
+      832,
+      688
+    ],
+    "reach": [
+      "reach",
+      "leapmini",
+      "Finish painting the fur on the red tail. It curves from behind the hind feet under the body towards his front paw, ending in a fluffy flame tip. Keep everything else identical in this illustration of a playful Chinese lion dance cub with white moustache in mid leap. Same paws, costume, eyes and face. Clean ivory background.",
+      5149,
+      880,
+      736
+    ],
+    "rearLt": [
+      "rearLt",
+      "rearL",
+      "Give the head a soft fluffy red mane and short noble tufts of red fur just behind the ears and on the nape, with a short fluffy white ruff at the neck. Keep exactly the same pose, view from the rear, single spiral horn, round gold ear disc, tail and gold cape. Preserve all other details and art style.",
+      5188,
+      800,
+      656
+    ],
+    "rearRt": [
+      "rearRt",
+      "rear2",
+      "Give the head a soft fluffy red mane and short noble tufts of red fur just behind the ears and on the nape, with a short fluffy white ruff at the neck. Keep exactly the same pose, view from the rear, single spiral horn, round gold ear disc, tail and gold cape. Preserve all other details and art style.",
+      5188,
+      800,
+      656
+    ],
+    "reverse": [
+      "reverse",
+      "C",
+      "Change its pose: standing on all four paws facing diagonally to the LEFT. The animal's huge smiling face is on the LEFT and its red flame shaped tail on the RIGHT. Show the character at a 45 degree angle. Same style, big head, short legs, striped horn and all details, four feet on the floor, plain ivory background.",
+      5088,
+      800,
+      624
+    ],
+    "rollB": [
+      "rollB",
+      "reveal",
+      "Repaint his four paws as round chubby short red kitten paws with three soft small pink toe beans each, a little farther from the face, with gold embroidered sleeves. One pair of knees bent, front paws close to his chest. Keep the same pose asleep on his back, white eyebrows, closed smiling eyes, ornate face, spiral horn and entire embroidered red dress. Same flat illustration.",
+      7714,
+      864,
+      688
+    ],
+    "sleep2": [
+      "sleep2",
+      "curl3",
+      "This exact red Chinese lion cub resting on its SIDE, head resting sideways on the floor on the right, paws curled up in front of chest, tail stretched to left, eyes peacefully closed. Same pose and details, same illustration on plain ivory background.",
+      5097,
+      800,
+      624
+    ],
+    "sleep3": [
+      "sleep3",
+      "sleep2",
+      "Move both front paws in closer to the chest and lay the head flat on the floor on its cheek. The little red lion cub rests curled on his side. Give him a fluffy red flame-shaped tail. Keep the same lovely sleeping expression, clothing and other details, same style.",
+      5273,
+      816,
+      640
+    ],
+    "snug": [
+      "snug",
+      "sleep3:736+C:448",
+      "Change only the eyelids of the first illustration. The exact same chinese dance lion cub is lying on its side with its head resting on the floor, eyes gently half-open looking affectionately up at the viewer with an inviting expression. Match the dark brown shiny lion eyes of the second reference, preserve ivory fur brows, round pearl mirror, horn, muzzle and every other detail in the first drawing exactly.",
+      5324,
+      864,
+      736
+    ],
+    "spun": [
+      "spun",
+      "coilclean",
+      "Make his curving long red tail fluffy with an upturned tip. He is trying to catch it. Keep everything else exactly the same, especially pose, face, costume, colors and style.",
+      6147,
+      832,
+      704
+    ],
+    "stand1": [
+      "stand1",
+      "C",
+      "Put his raised front paw down on the floor. Natural relaxed standing on all four feet in three quarter view, feet staggered. Keep the same adorable baby lion, expression, giant head, embroidery, little flame tail and whole illustration identical. Fine hand ink contours, warm ivory paper.",
+      4222,
+      1024,
+      672
+    ],
+    "stand2": [
+      "stand2",
+      "C",
+      "Lower the raised front paw onto the floor. Standing on all four paws. Keep everything else identical including the happy expression, the original illustration style and colors.",
+      4252,
+      864,
+      720
+    ],
+    "tender": [
+      "tender",
+      "sleep3",
+      "He opens his eyes slightly and looks affectionately up at the viewer with sleepy round amber eyes. Reclining on one side with the cheek resting on the floor and front paws gently curled. Keep this exact same cute Chinese dance lion with its large ivory moustache, expression of trust, round head, little spiral horn, tufted tail and embroidered cape. The same warm illustrated storybook art.",
+      6686,
+      832,
+      688
+    ],
+    "turn3": [
+      "turn3",
+      "turnguide",
+      "Finish this drawing of an adorable red Chinese lion cub looking back over his shoulder at the flame tail on the left. Complete the fur on the neck, the connection of the head to its shoulders, the two front legs and their white fringes. Keep this exact pose, facing left looking down, body facing right. Preserve colors, style and details.",
+      5128,
+      832,
+      688
+    ],
+    "up3": [
+      "up3",
+      "bliss3",
+      "Change pose. Lying on its back like a kitten belly up, huge sleeping head resting SIDEWAYS on the ground on the right, its four short red paws curled up loosely in the air with pink toe pads facing us, tail on the ground on the left. Gold cloud embroidery on scarlet silk. Same head, single horn, white brows and moustache. Full body on plain warm white ground.",
+      4599,
+      832,
+      608
+    ],
+    "upfree": [
+      "upfree",
+      "up3",
+      "Remove only the embroidered clothing and white cuffs from the body, revealing short plush vermilion RED fur, little chubby red kitten legs and red paws. Preserve the exact entire ornate Chinese lion dance head, all gold facial details, expression, pose and proportions. Same style, same ivory background. Four red paws with muted pink toe beans. Asleep on his back with belly facing the viewer.",
+      5360,
+      816,
+      656
+    ]
+  },
+  "images": {
+    "C": [
+      "../v41/art/C.png",
+      "4cf229affb5356c594dfa7b33919e55fba692c6d787692998c3d415399eedbff"
+    ],
+    "back": [
+      "process/back.png",
+      "9b658d3fac9dc019d800edd5b20f195dd7d534eb40b052e1b4f182540ebc9cc8"
+    ],
+    "back7": [
+      "../v42/art/back7.png",
+      "d122e17caacae4ca21fc421cee8777417199da529c1481f0be7f869355165469"
+    ],
+    "bare1": [
+      "process/bare1.png",
+      "927bcca52cbdcc6ad623d00e709e83d9997bc0fc717122ba815f7d07679bff5c"
+    ],
+    "bare7": [
+      "process/bare7.png",
+      "3dea5bdd90cebcea1e559aa9d29fd8d99aa3af0183f27b5f04cc56556089c66f"
+    ],
+    "bare7soft": [
+      "process/bare7soft.png",
+      "e07dc3b7df8a7ce635da61c81bc40f7c76c367e53f2650fc8359c768762b6d17"
+    ],
+    "bliss3": [
+      "../v42/art/bliss3.png",
+      "0e41f45663946ed26a235760ba8b9b2a5b75d0a8b50c4f61e8ff82527f519a85"
+    ],
+    "coil4": [
+      "process/coil4.png",
+      "9886a34f95b9f80f1967bccdf000a2cc02717d9e5dc32d30eea2182af97b4506"
+    ],
+    "coilbase": [
+      "process/coilbase.png",
+      "6c1005634fc9a488bd2151d833068a3ce3880bcb19e7c300342ed912c9ece626"
+    ],
+    "coilclean": [
+      "process/coilclean.png",
+      "c3a2fdaee2ce6f13ee9ac06c22033eac92ae12fbee299421f317dd1562850ab0"
+    ],
+    "curl3": [
+      "../v42/art/curl3.png",
+      "909f8042ac6afc61ca45b66b995548d57d179d71d30d001a25ab64819e020671"
+    ],
+    "free7": [
+      "process/free7.png",
+      "3e584153b58f6e1f4b74d6e272455d62e790cbdefbdfc0a57ab3c146150c54d2"
+    ],
+    "front": [
+      "source/front.png",
+      "e99166a5defbd6827a37cde49143abb2126a3529ae0a37a69a15d5dc380e7e48"
+    ],
+    "front3": [
+      "../v42/art/front3.png",
+      "6e57449223683cb902483ee3450a4ef19c06a056984a949912e6951ba9c27c8e"
+    ],
+    "glance": [
+      "process/glance.png",
+      "934c6aab92f61678aa64af60ee9edf2cf19ad366c19f5baf8301ff42744d4f61"
+    ],
+    "glimpse": [
+      "process/glimpse.png",
+      "7e9eb070fdafc1b03f35477bec6679a970b629966c227259b4a62ece7df8c6a1"
+    ],
+    "jump4": [
+      "process/jump4.png",
+      "15470de4e14bacbc2b4d3232d3350455449f381df47a948813a5d3a0dc1aecc4"
+    ],
+    "jumpclean": [
+      "process/jumpclean.png",
+      "7816a6cd3e2588deb098165d41d73e6fefe925342e55f7ba71ae4e2b9b97c86d"
+    ],
+    "kneel": [
+      "process/kneel.png",
+      "a8b0f66b655a5f9b3bd1cbe1b242b2fb3651dda38fffc8a2fda1be7fbacdaaa6"
+    ],
+    "leapmini": [
+      "process/leapmini.png",
+      "52a738ea890a9597e9439cf9a3670a75b39a44432ee5608968f8565c04d7432f"
+    ],
+    "left": [
+      "process/left.png",
+      "eaca79944c904de32817cf73907e10d7cb546dc262ff948a9410495117743440"
+    ],
+    "left5": [
+      "../v42/art/left5.png",
+      "79173f922d02e908a4b4fb21562c6927189c0ca45208b1835cfcfcba7f23dda9"
+    ],
+    "light": [
+      "process/light.png",
+      "ae985faaf0283b28ac4b69604420616f6ae8f55491c7e988bfd94d15fcb9c318"
+    ],
+    "loaf": [
+      "process/loaf.png",
+      "25a65cddc5b678d0b043d51e42b23b05ef33183e3007df251896b48e687b81cc"
+    ],
+    "loaf2": [
+      "process/loaf2.png",
+      "ac0f4e6e70a8cbf829f7a713dce9b4bbe8446a88693fb31fa614ee83f75b4eb4"
+    ],
+    "loaf4": [
+      "../v42/art/loaf4.png",
+      "ea5ad28b32c4c4dbc90176ff5a8da6a314175f0df112f10a9bb65902a452dd09"
+    ],
+    "lookbase": [
+      "process/lookbase.png",
+      "b5d921d8786a3b23d7e5110debc36f7514d4f3b77beaeafa5aff93a7f0bf793c"
+    ],
+    "lookclean": [
+      "process/lookclean.png",
+      "7c356d9090ddd868f80d99cea8fc60b4cfeaff13b8e83f3dd3484b1f494a7dc8"
+    ],
+    "nude8": [
+      "process/nude8.png",
+      "406acb4b7d16b782faec7c0c1a467b35dc1e5d594cc5dc47e5aba7e710c3d2d7"
+    ],
+    "obliqueL": [
+      "source/rearL.png",
+      "96a33d684a201cbda80380427d789c79f907c3d614ef6d27787d9ce3ff0624b2"
+    ],
+    "obliqueR": [
+      "process/obliqueR.png",
+      "409069000f73e9ee934e62e2fd41b0c8bb9c86d3ed01c1f34e205143cc5dbd42"
+    ],
+    "palm": [
+      "process/palm.png",
+      "0ef34d845e1d2ae53d6ea207a8b63cc18233ca9c3b6e37aa412966a802c7f6f7"
+    ],
+    "peep": [
+      "process/peep.png",
+      "4f6d1e7e993f23cf9ee00f06715a3c18787ce5685de7b6be484f4e1d2e2bcf5e"
+    ],
+    "plume": [
+      "process/plume.png",
+      "f48ab76893af3d20215981811821de02f976f9ab21f9ec1f1b8db5c3d0aec7e4"
+    ],
+    "pounce": [
+      "process/pounce.png",
+      "29eccd5c5419f2385bb51618629b0163ef41f7e9746aad8665acf6590e017c45"
+    ],
+    "pounceB": [
+      "process/pounceB.png",
+      "3c1a6a36d15e1d084be16a21192fc102d0f6c5b258da1db971f89571ee130571"
+    ],
+    "profile": [
+      "process/profile.png",
+      "80cabcfa444ce5ca67863b6773daba0eaef31d71fa5ddb371b7cebdc41e37e03"
+    ],
+    "protect": [
+      "process/protect.png",
+      "77590edaf566521c2ea801b1d03e3f51cf14ff7912faa6d5f4bc0f26b38c0149"
+    ],
+    "reach": [
+      "process/reach.png",
+      "c356f4f02507c8e624a361321c0827d25b8fbff703d02824ff65cb66338073f7"
+    ],
+    "rear2": [
+      "../v42/art/rear2.png",
+      "0949702f3d9268be68429ca3b782d0f3303a1c2ed6651c75b8b506da23a65021"
+    ],
+    "rearL": [
+      "../v42/art/rearL.png",
+      "1b3581420e683e3234e57d8e606903eb352d3b9439a741e30d585304dfc4dee0"
+    ],
+    "rearLt": [
+      "process/rearLt.png",
+      "5fa83b2b197384e170a4f5d5946b1406aebe599f4cd4856158df91b9884a5990"
+    ],
+    "rearLtbase": [
+      "process/rearLtbase.png",
+      "8a4bf9799fec47bf9db2c7c5d61823c478e3c1e2a8a4ae334bbd045cb07b744c"
+    ],
+    "rearRt": [
+      "process/rearRt.png",
+      "fb17f39c69628ca22f9a50b83ae50c18ec02c5ffb13624103c82947ba90d44ae"
+    ],
+    "rearRtbase": [
+      "process/rearRtbase.png",
+      "61f1c654b643643846dc63564533e4fda4abfcca3a5626d9b953ce747f4922f4"
+    ],
+    "reveal": [
+      "process/reveal.png",
+      "9e461be284899610fa6913c30b6afb79304ce264d86650877a11a9478a04a99d"
+    ],
+    "reverse": [
+      "source/reverse.png",
+      "bccefc9043534c3605c169883514835387414f077099fb65d28c47bc14c402bb"
+    ],
+    "reverse2": [
+      "../v42/art/reverse2.png",
+      "9dd2d51cbaf3d6d99726dbef5b5f1fe632a31395454aebb01bde74c4733d5203"
+    ],
+    "right4": [
+      "../v42/art/right4.png",
+      "00b2cbcbe00436aa85545129bdcbaa493a68b703d00d3417b7bb75bb683332ad"
+    ],
+    "rollB": [
+      "process/rollB.png",
+      "6e058eec6e834afb0efb84efe2dfe91d63e4b4c269d208812e72b3eb6aa5b776"
+    ],
+    "run": [
+      "../v42/art/run.png",
+      "12fc84f0014d765f943debe0e0206babd108186c308f0b755677d9f77c78263d"
+    ],
+    "rushbase": [
+      "process/rushbase.png",
+      "814baa8229b605a09cfd2616503a6655c32fc0c7055321214c99d7b6206b762a"
+    ],
+    "sleep2": [
+      "process/sleep2.png",
+      "ee7c8c69d2ccffedf4833f94573de2dfe835fa8e725d739324c86458882c1086"
+    ],
+    "sleep3": [
+      "process/sleep3.png",
+      "20c6b40bff1944998ac4a1fb2542ef19bbeb3adbfcb48905587721757ce1f4bc"
+    ],
+    "snug": [
+      "process/snug.png",
+      "b3067fcb96d8d7eb0ef6bedf680474175caed90202c86a7b336d0ec1298e07c4"
+    ],
+    "spun": [
+      "process/spun.png",
+      "4c1574c7e3e9c865afbb26dd4e5d64d3dc09dce7bbe08fcecbff30453f03f038"
+    ],
+    "stand1": [
+      "process/stand1.png",
+      "cd0bbb542f3f33e5f77bff1b458243d837cb9f4a0437cdad1ac5f0c2cd3fa6a8"
+    ],
+    "stand2": [
+      "process/stand2.png",
+      "87a69a8681f4ae9b772c6e13f7e067510ee96c3188ea2a5938b123ffa2943b3c"
+    ],
+    "tender": [
+      "process/tender.png",
+      "7f117c74e7fa57e63f619c751f8b2d13f6bdfd61603a347202b5c08704f50756"
+    ],
+    "turn3": [
+      "process/turn3.png",
+      "6ffa7f968c0df9f5da0bf2f55d0eed9faeea065dbc310b6d81bd5cc820ac1720"
+    ],
+    "turnguide": [
+      "process/turnguide.png",
+      "0937bcaeeb58c12ccbdf4d1aa7a3a29493d65a49fa82843dd290d87d74289284"
+    ],
+    "up3": [
+      "process/up3.png",
+      "ed539b528ec91d96263a01aaaf669ecb58f7fa78a3e9a2c3e828a435c34e919e"
+    ],
+    "upfree": [
+      "process/upfree.png",
+      "bc34e60fd8d8a299be5e4fa18af1477f89b5d23a5a9b77f3e865003a5eaab664"
+    ]
+  }
+}
