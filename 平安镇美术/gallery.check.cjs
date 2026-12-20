@@ -79,6 +79,31 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v46/index.html')
+  const left = page.locator('#pair select').first()
+  await left.selectOption('45')
+  assert.match(await page.locator('#pair img').first().getAttribute('src'), /rest-45.png$/)
+  await page.locator('#phone').click()
+  assert.equal(await page.locator('.frame').first().evaluate(el => el.clientWidth), Math.min(390, width))
+  for (const pose of ['rest','stand','side','up']) {
+    await page.locator(`[data-pose="${pose}"]`).click()
+    await page.locator('#focus button').nth(1).click()
+    for (const key of ['A','B','C','D']) {
+      await left.selectOption(key)
+      const same = await page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll('#pair img')]
+        await Promise.all(imgs.map(img => img.decode()))
+        return imgs.every(img => img.naturalWidth === 2160 && img.naturalHeight === 1620 &&
+          img.style.transform === imgs[0].style.transform && img.style.transform.includes('scale(4)'))
+      })
+      assert.ok(same)
+      assert.match(await page.locator('#pair img').first().getAttribute('src'), new RegExp(pose+'-'+key+'.png$'))
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  assert.equal(await page.locator('#plates img').count(), 16)
+  await page.locator('header a').first().click()
+  await page.locator('.hero a[href="book/v45/index.html"]').click()
   await page.waitForURL('**/v45/index.html')
   await page.waitForFunction(() => document.querySelector('#rest').currentTime > 0.1)
   assert.deepEqual(await page.locator('#rest').evaluate(v => [v.videoWidth, v.videoHeight, v.duration]), [1920, 1080, 12])
@@ -194,7 +219,7 @@ async function check(browser, width) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：V4.5 陪伴与同帧对照、V4.4 入口与高清片、V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
+  console.log(width, 'px：V4.6 四姿四稿同步放大、V4.5 陪伴与同帧对照、V4.4 入口与高清片、V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })
