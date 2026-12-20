@@ -79,6 +79,15 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   await page.locator('.hero .premiere').click()
+  await page.waitForURL('**/v47/index.html')
+  await page.waitForFunction(() => document.querySelector('#rest').currentTime > 0.1)
+  assert.equal(await page.locator('#rest').evaluate(v => v.videoWidth), 1920)
+  await page.locator('header .back').click()
+  await page.locator('.hero a[href="book/v47/index.html#pair"]').click()
+  await page.waitForURL('**/v47/index.html#pair')
+  await page.waitForFunction(() => ['#polished', '#previous'].every(sel => document.querySelector(sel+' video').currentTime > 0.1))
+  await page.locator('header .back').click()
+  await page.locator('.hero a[href="book/v46/index.html"]').click()
   await page.waitForURL('**/v46/index.html')
   const left = page.locator('#pair select').first()
   await left.selectOption('45')
@@ -219,7 +228,7 @@ async function check(browser, width) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(width, 'px：V4.6 四姿四稿同步放大、V4.5 陪伴与同帧对照、V4.4 入口与高清片、V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
+  console.log(width, 'px：V4.7 穿戴与陪伴入口、V4.6 四姿四稿同步放大、V4.5 陪伴与同帧对照、V4.4 入口与高清片、V4.3 播放与逐帧、V4.2 金绣设定、V4.1 原画与局部、首开、画册原图、时令、路线、步进、重播与 V3.3 昼夜四案通过')
 }
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' })

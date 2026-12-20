@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>金绣 · 如意新衣 ｜ 平安镇 V4.7</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="petal" d="M0 0C-12-3-10-21 0-16C10-21 12-3 0 0"/>
+    <g id="plum">
+      <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      <circle r="5" fill="#ffdc8a"/><circle r="2" fill="#a42f20"/>
+      <path d="M0 0V-10 M0 0L9-3 M0 0L6 8 M0 0L-6 8 M0 0L-9-3" stroke="#ffecb4" stroke-width="1.4"/>
+    </g>
+    <g id="bough">
+      <path d="M4 65Q66 64 107 36Q134 32 165 7Q141 33 118 37Q163 37 193 29Q176 36 159 38L107 42Q66 70 4 65" fill="#b98946"/>
+      <path d="M43 63Q57 45 77 43L111 14 M67 44Q73 32 68 23 M115 39Q154 45 173 69 M136 45L163 48" stroke="#ba8a4e" stroke-width="2" fill="none"/>
+      <g fill="#ae3523"><use href="#plum" transform="translate(86 38) rotate(24) scale(.63)"/><use href="#plum" transform="translate(147 19) scale(.75)"/></g>
+      <g fill="#d36b50"><use href="#plum" transform="translate(165 58) scale(.5)"/><use href="#plum" transform="translate(115 42) scale(.38)"/></g>
+      <g fill="#bc3922"><ellipse cx="69" cy="23" rx="3.5" ry="5"/><ellipse cx="110" cy="14" rx="3.5" ry="4.6"/><ellipse cx="190" cy="30" rx="5" ry="3.5"/></g>
+      <path d="M51 77q-6 5-10 2t10-2 M190 56q2 11-5 10t5-10" fill="#cf7859"/>
+    </g>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6 M6 6h12v12"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="M5 5 15 12 5 19Z M19 5v14"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 5v6h6 M3.5 11a8.5 8.5 0 1 1 2 7"/></symbol>
+    <symbol id="mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="gift" viewBox="0 0 32 32">
+      <path d="M15 12Q3-1 3 8T15 12Q9 16 6 26L11 23L13 29L17 12Q20 19 27 21L24 25L29 25Q25 13 17 12Q32 15 29 7T17 12Z" fill="#c05b40" stroke="#882b22" stroke-width="1.2"/>
+      <path d="M5 9L15 12L27 8M9 21L15 13M17 13L23 20" stroke="#ffdf92" stroke-width="1.3"/>
+      <circle cx="16" cy="12" r="3" fill="#ffc768" stroke="#832818"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  </defs>
+</svg>
+<header>
+  <a href="../../平安镇画册.html" class="back"><span class="seal">平安</span>平安镇画册</a>
+  <span class="rule"></span><span class="issue">动态卷　V4.7</span>
+  <a href="#art">穿戴对照</a><a href="#keys">分层与局部</a>
+</header>
+<main>
+  <div class="heading">
+    <svg viewBox="0 0 210 88" aria-hidden="true"><use href="#bough"/></svg>
+    <h1><span>金绣</span> · 如意新衣</h1>
+    <svg viewBox="0 0 210 88" aria-hidden="true"><use href="#bough"/></svg>
+  </div>
+  <section id="player" aria-label="金绣与我">
+    <div id="stage">
+      <div id="visit" class="screen">
+        <video id="rest" muted playsinline preload="auto" loop src="idle.mp4" aria-label="金绣闭眼休息"></video>
+        <video id="reply" muted playsinline preload="auto" hidden></video>
+        <svg id="zones" viewBox="0 0 1920 1080" aria-label="轻触金绣" role="group" hidden>
+          <path data-action="02" tabindex="0" role="button" aria-label="摸耳朵" d="M703 343Q698 258 742 239Q758 268 817 279Q864 284 895 336L807 368Q771 382 770 443Q711 418 703 343Z"/>
+          <path data-action="02" aria-hidden="true" d="M1168 319Q1191 280 1238 266L1276 226Q1330 256 1327 356L1276 329L1217 353Z"/>
+          <path data-action="04" tabindex="0" role="button" aria-label="碰爪子" d="M1256 819L1316 772Q1368 772 1384 785L1407 787Q1432 821 1401 837Q1387 848 1358 849Q1284 849 1256 819Z"/>
+          <path data-action="04" aria-hidden="true" d="M1032 869L1050 849L1113 881L1173 849Q1180 900 1100 897Q1045 898 1032 869Z M417 814Q458 797 525 826L526 854Q507 876 448 866Q416 861 417 814Z"/>
+          <path data-action="05" tabindex="0" role="button" aria-label="揉肚皮" d="M679 833Q742 834 807 810Q859 803 891 779L916 789Q930 817 964 829L965 845Q916 880 846 879Q762 879 679 833Z"/>
+          <path data-action="07" tabindex="0" role="button" aria-label="摸脸颊" d="M818 424Q961 396 1082 348Q1324 363 1321 494L1303 691Q1155 711 911 716Q750 695 818 424Z"/>
+        </svg>
+      </div>
+      <div id="pictures" hidden>
+        <figure id="previous" hidden><div class="screen"><video muted playsinline preload="auto"></video></div><figcaption>V4.5　乳白层绒</figcaption></figure>
+        <figure id="polished"><div class="screen"><video muted playsinline preload="auto"></video></div><figcaption>V4.7　如意新衣</figcaption></figure>
+      </div>
+      <p id="notice" role="alert" hidden></p>
+    </div>
+    <div class="under">
+      <div id="company">
+        <div class="saying"><span id="status" role="status">金绣睡得正香。</span><button id="inspect" hidden>逐帧看 ↗</button></div>
+        <div class="buttons">
+          <button id="quiet" aria-label="暂停陪伴"><svg class="icon"><use href="#pause-icon"/></svg></button>
+          <button id="hint" aria-controls="zones" aria-pressed="false" title="标出可以轻触的位置"><svg class="icon"><use href="#eye"/></svg>看触点</button>
+          <button id="gift-button" data-action="08" aria-label="模拟收到亲友彩带"><svg width="26" height="26" aria-hidden="true"><use href="#gift"/></svg>模拟收到彩带</button>
+        </div>
+      </div>
+      <div id="review" hidden>
+        <div class="options">
+          <strong id="title"></strong>
+          <div id="views" class="switches" role="group" aria-label="同机位对照">
+            <button data-view="old">V4.5</button><button data-view="pair" title="两路同帧，放大后可联动拖动">并排</button><button data-view="new">V4.7</button>
+          </div>
+          <a id="direct" href="home.mp4" target="_blank">原片<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="timeline">
+          <output id="frame" for="seek">F000</output>
+          <input type="range" id="seek" aria-label="定位到本片帧号" min="0" max="539" step="1" value="0">
+          <output id="time" for="seek" aria-label="本段时间及总长">00.00 / 18.00 秒</output>
+        </div>
+        <div class="actions">
+          <div class="buttons">
+            <button id="prev" title="上一帧（←）" aria-label="上一帧"><svg class="icon mirror"><use href="#step"/></svg></button>
+            <button id="play" aria-label="播放" title="播放（空格）"><svg class="icon"><use href="#play-icon"/></svg></button>
+            <button id="next" title="下一帧（→）" aria-label="下一帧"><svg class="icon"><use href="#step"/></svg></button>
+            <button id="replay" title="从头重播" aria-label="重播"><svg class="icon"><use href="#restart"/></svg></button>
+          </div>
+          <div class="rates switches" role="group" aria-label="播放速度">
+            <button data-speed="1" aria-pressed="true">原速</button>
+            <button data-speed="0.5" aria-pressed="false">0.5×</button>
+            <button data-speed="0.25" aria-pressed="false">0.25×</button>
+          </div>
+        </div>
+        <div class="optics">
+          <button id="phone" aria-pressed="false" title="每幅限宽 390 像素"><svg class="icon"><use href="#mobile"/></svg>手机尺寸</button>
+          <small>放大后可拖动</small>
+          <div class="switches" role="group" aria-label="画面放大">
+            <button data-belly title="同步放大胸腹和绣被边缘">看腹部</button>
+            <button data-zoom="1" aria-pressed="true">1×</button><button data-zoom="2" aria-pressed="false">2×</button><button data-zoom="4" aria-pressed="false">4×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav id="chapters" aria-label="陪伴与独立放映">
+      <div class="features">
+        <button id="together" aria-pressed="true"><svg viewBox="-24 -24 48 48" fill="currentColor"><use href="#plum"/></svg>互动陪伴</button>
+        <button data-film="listen">听见你<small>7 秒</small></button>
+        <button data-film="home">向你走来<small>18 秒</small></button>
+      </div>
+      <button id="compare">同帧对照 <small>V4.5 / V4.7</small></button>
+      <h2>日常八景 <button data-film="idle">安静呼吸</button></h2>
+      <div class="days">
+        <button data-film="01">安心打盹</button><button data-film="02">闻声好奇</button>
+        <button data-film="03">挠耳朵</button><button data-film="04">伸懒腰</button>
+        <button data-film="05">翻身露肚皮</button><button data-film="06">追自己的尾巴</button>
+        <button data-film="07">主动亲近主人</button><button data-film="08">收到亲友彩带</button>
+      </div>
+    </nav>
+  </section>
+  <section id="art" aria-labelledby="sketches">
+    <h2 id="sketches">穿戴对照 <span>点开任一姿势，同窗查看穿脱</span></h2>
+    <p>菱花扣压住白绒边，短短的如意云片搭在肋侧。脱下绣被，金纹也随衣而去，露出朱红软腹。侧卧、仰卧和翻身只穿短披，四肢不装护袖。斜前趴卧、站立、侧趴和仰卧还可与 V4.6 B 同姿比较。</p>
+    <div class="gallery" id="poses"></div>
+    <h2 id="keys">分层与局部</h2>
+    <div class="gallery duo" id="details"></div>
+  </section>
+  <footer><a href="../v46/index.html">上卷　V4.6</a><a href="#player">回到金绣 ↑</a></footer>
+</main>
+<dialog id="paper" aria-labelledby="sheet-title">
+  <div class="bar">
+    <strong id="sheet-title"></strong><a id="source" target="_blank">打开原图 ↗</a>
+    <button id="close" aria-label="关闭原画">×</button>
+  </div>
+  <div id="sheets">
+    <div class="screen" hidden><img id="reference" alt=""></div>
+    <div class="screen"><img id="sheet" alt=""></div>
+  </div>
+  <div class="bar">
+    <select id="against" aria-label="选择左侧或上方对照图"></select>
+    <div class="switches" role="group" aria-label="原画放大">
+      <button data-belly>看腹部</button>
+      <button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button>
+    </div>
+  </div>
+</dialog>
+<script src="book.js"></script>
+</body>
+</html>
