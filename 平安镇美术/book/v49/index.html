@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>金绣 · 回身与依偎 ｜ 平安镇 V4.9</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Paper and its warm contact shadow have a similar blue/red slope. -->
+    <filter id="silhouette" color-interpolation-filters="sRGB">
+      <feColorMatrix values="-453.9 0 255 0 227   0 0 255 0 -165   0 -255 255 0 20   0 0 0 1 0"/>
+      <feColorMatrix values="1 1 1 0 -2   1 1 1 0 -2   1 1 1 0 -2   0 0 0 1 0"/>
+      <feGaussianBlur stdDeviation="1.4"/>
+      <feColorMatrix values="255 0 0 0 -210   255 0 0 0 -210   255 0 0 0 -210   0 0 0 1 0"/>
+    </filter>
+    <path id="petal" d="M0 0C-12-3-10-21 0-16C10-21 12-3 0 0"/>
+    <g id="plum">
+      <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      <circle r="5" fill="#ffdc8a"/><circle r="2" fill="#a42f20"/>
+      <path d="M0 0V-10 M0 0L9-3 M0 0L6 8 M0 0L-6 8 M0 0L-9-3" stroke="#ffecb4" stroke-width="1.4"/>
+    </g>
+    <g id="bough">
+      <path d="M4 65Q66 64 107 36Q134 32 165 7Q141 33 118 37Q163 37 193 29Q176 36 159 38L107 42Q66 70 4 65" fill="#b98946"/>
+      <path d="M43 63Q57 45 77 43L111 14 M67 44Q73 32 68 23 M115 39Q154 45 173 69 M136 45L163 48" stroke="#ba8a4e" stroke-width="2" fill="none"/>
+      <g fill="#ae3523"><use href="#plum" transform="translate(86 38) rotate(24) scale(.63)"/><use href="#plum" transform="translate(147 19) scale(.75)"/></g>
+      <g fill="#d36b50"><use href="#plum" transform="translate(165 58) scale(.5)"/><use href="#plum" transform="translate(115 42) scale(.38)"/></g>
+      <g fill="#bc3922"><ellipse cx="69" cy="23" rx="3.5" ry="5"/><ellipse cx="110" cy="14" rx="3.5" ry="4.6"/><ellipse cx="190" cy="30" rx="5" ry="3.5"/></g>
+      <path d="M51 77q-6 5-10 2t10-2 M190 56q2 11-5 10t5-10" fill="#cf7859"/>
+    </g>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6 M6 6h12v12"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="M5 5 15 12 5 19Z M19 5v14"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 5v6h6 M3.5 11a8.5 8.5 0 1 1 2 7"/></symbol>
+    <symbol id="mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  </defs>
+</svg>
+<header>
+  <a href="../../平安镇画册.html" class="back"><span class="seal">平安</span>平安镇画册</a>
+  <span class="rule"></span><span class="issue">动态卷　V4.9</span>
+  <a href="#guide">审片说明</a><a href="#keys">高清图板</a>
+</header>
+<main>
+  <div class="heading">
+    <svg viewBox="0 0 210 88" aria-hidden="true"><use href="#bough"/></svg>
+    <h1><span>金绣</span> · 回身与依偎</h1>
+    <svg viewBox="0 0 210 88" aria-hidden="true"><use href="#bough"/></svg>
+  </div>
+  <section id="player" aria-label="动作放映">
+    <div class="options">
+      <nav id="chapters" aria-label="选择动作">
+        <button data-film="head">转面</button>
+        <button data-film="06">追尾</button>
+        <button data-film="roll">翻身</button>
+        <button data-film="rest">趴卧</button>
+      </nav>
+      <div id="views" class="switches" role="group" aria-label="同屏或单看"></div>
+    </div>
+    <div id="stage">
+      <div id="pictures"></div>
+      <p id="notice" role="alert" hidden></p>
+    </div>
+    <div id="review">
+      <div class="timeline">
+        <output id="frame" for="seek">F000</output>
+        <input type="range" id="seek" aria-label="定位到本片帧号" min="0" max="239" step="1" value="0">
+        <output id="time" for="seek" aria-label="本段时间及总长">00.00 / 08.00 秒</output>
+      </div>
+      <div class="actions">
+        <div class="buttons">
+          <button id="prev" title="上一帧（←）" aria-label="上一帧"><svg class="icon mirror"><use href="#step"/></svg></button>
+          <button id="play" aria-label="播放" title="播放（空格）"><svg class="icon"><use href="#play-icon"/></svg></button>
+          <button id="next" title="下一帧（→）" aria-label="下一帧"><svg class="icon"><use href="#step"/></svg></button>
+          <button id="replay" title="从头重播" aria-label="重播"><svg class="icon"><use href="#restart"/></svg></button>
+        </div>
+        <div class="rates switches" role="group" aria-label="播放速度">
+          <button data-speed="1" aria-pressed="true">原速</button>
+          <button data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button data-speed="0.25" aria-pressed="false">0.25×</button>
+        </div>
+      </div>
+      <div class="optics">
+        <button id="phone" aria-pressed="false" title="每幅限宽 390 像素"><svg class="icon"><use href="#mobile"/></svg>手机尺寸</button>
+        <button id="ink" aria-pressed="false" title="按纸面颜色分出黑白轮廓">仅看轮廓</button>
+        <button id="turn" aria-pressed="false" hidden title="向左旋转 90°">转正</button>
+        <div class="switches" role="group" aria-label="画面放大">
+          <button data-zoom="1" aria-pressed="true">1×</button><button data-zoom="2" aria-pressed="false">2×</button><button data-zoom="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+      <div class="align">
+        <label id="link" hidden>对位
+          <select id="sync" aria-label="对位方式">
+            <option value="time">按时间</option>
+            <option value="pose">按关键姿</option>
+          </select>
+        </label>
+        <small id="poses" hidden>按动作时段对照，只有新版转背。</small>
+        <label id="limit" hidden><input id="hold" type="checkbox" checked>旧片停在末帧</label>
+        <label id="jump" hidden>定位
+          <select id="key" aria-label="跳到关键姿"></select>
+        </label>
+      </div>
+    </div>
+    <details id="guide">
+      <summary>审片说明</summary>
+      <p>点画面或按空格暂停，左右键逐帧。每秒 30 帧，从 F000 起算。放大后拖动任一画面，其余窗口跟随。</p>
+      <p>同屏时进度条跟随新版。按时间看原节奏，按关键姿看追尾的对应时段，旧片在相邻姿势之间变速。新版转背时，旧版仍侧身盯尾。取消「旧片停在末帧」会在共同时段结束时停下。</p>
+      <p>翻身可向左转正看脸和四掌。轮廓按纸面颜色分成黑白，少量高光与接地影也会留下痕迹。点击片名可打开原片。</p>
+    </details>
+  </section>
+  <section aria-labelledby="keys">
+    <h2 id="keys">高清图板</h2>
+    <div class="gallery" id="details"></div>
+  </section>
+  <footer><a href="../v48/index.html">上卷　V4.8 转面与绣衣</a><a href="#player">回到放映 ↑</a></footer>
+</main>
+<dialog id="paper" aria-labelledby="sheet-title">
+  <div class="bar">
+    <strong id="sheet-title"></strong>
+    <a id="source" target="_blank" rel="noopener">打开原图 ↗</a>
+    <button id="close" aria-label="关闭原画">×</button>
+  </div>
+  <div id="sheets" class="screen"><img alt=""></div>
+  <div class="bar">
+    <div class="switches" role="group" aria-label="原画放大">
+      <button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button>
+    </div>
+  </div>
+</dialog>
+<script src="book.js"></script>
+</body>
+</html>

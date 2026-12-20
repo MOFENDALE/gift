@@ -83,9 +83,9 @@ class View:
         # Near and far eyes share their lower rim. Their arcs cross the
         # silhouette at different times, behind the temple and the nose.
         if near:
-            x = a(-177, -129, -52, 37, 117, 206, 256, 225, 208)
-            w = a(0.966, 1.035, 1.04, 1, 0.911, 0.76, 0.59, 0.43, 0.4)
-            y = a(0, 4, 7, 6, 0, -5, -11, -18, 0)
+            x = a(-177, -129, -52, 37, 117, 212, 277, 225, 208)
+            w = a(0.966, 1.035, 1.04, 1, 0.88, 0.51, 0.18, 0.16, 0.15)
+            y = a(0, 4, 7, 6, 0, -5, 12, 46, 48)
         else:
             x = a(177, 247, 290, 320, 220, 120, 0, 0, 0)
             w = a(0.966, 0.83, 0.484, 0.123, 0.08, 0, 0, 0, 0)
@@ -136,15 +136,30 @@ class View:
             width = a(0.69, 1.05, 1.43, 1.69, 1.75, 1.62, 1.38, 1.04, 0.69)
             y = 74
         piece = ink.money if k == -1 else ink.money2
-        self.put(self.outer(piece) if upper else piece, x * d, y, width, 1.57)
+        if upper:
+            # The lower rim turns around the temple with the upper rim.
+            tex, ma, pivot = piece
+            edge = max(0, 1 - min(self.a, 180 - self.a) / 23)
+            if edge:
+                v, u = np.indices(ma.shape, dtype="f")
+                out = k if self.a < 90 else -k
+                lateral = (u - pivot[0]) * out + 0.004 * (v - pivot[1]) ** 2
+                cut = 123 * ease(edge) - 60
+                piece = (
+                    tex,
+                    cv.min(ma, np.uint8(np.clip((lateral - cut) * 100, 0, 255))),
+                    pivot,
+                )
+        self.put(piece, x * d, y, width, 1.57)
 
     def outer(self, piece):
         tex, ma, pivot = piece
         exposure = min(ease(self.a / 26), ease((180 - self.a) / 23))
         if exposure > 0.999:
             return piece
-        y = np.arange(len(ma))[:, None]
-        return (tex, np.uint8(ma * np.clip((len(ma) * exposure - y) / 3, 0, 1)), pivot)
+        y, x = np.indices(ma.shape, dtype="f")
+        rim = (len(ma) + 35) * exposure - y - 0.005 * (x - pivot[0]) ** 2
+        return tex, np.uint8(ma * np.clip(rim / 4, 0, 1)), pivot
 
     def pinna(self, k, upper=False):
         p, d, a = self.p, self.dir, self.arc
@@ -300,7 +315,7 @@ class View:
         if not behind:
             return
         x = a(0, 39, 72, 104, 114, 108, 84, 43, 0)
-        y = a(-236, -236, -238, -244, -256, -269, -276, -281, -281)
+        y = a(-236, -236, -238, -244, -256, -269, -270, -270, -270)
 
         def tip(u, v):
             return u - np.minimum(0, v) * (0.46 - 0.49 * t), v
@@ -310,6 +325,10 @@ class View:
     def draw(self):
         d = self.dir
         a = self.arc
+        if self.a > 94:
+            for k in (-1, 1):
+                raised = ease((self.a - (94 if k == d else 132)) / 46)
+                self.put(ink.ruff, k * (157 + raised * 109), 112, k * 1.59, 1.5)
         for k in (-1, 1):
             self.pinna(k)
             self.drum(k)
@@ -388,7 +407,7 @@ class View:
             y, x = np.indices(ma.shape, dtype="f")
             u = (x - pivot[0]) * d
             v = y - pivot[1]
-            seam = -380 + 756 * ease((self.a - 79) / 56) - 0.0025 * v * v
+            seam = -380 + 756 * ease((self.a - 75) / 60) - 0.0025 * v * v
             occ = np.uint8(ma * np.clip((seam - u) / 3, 0, 1))
             self.put((tex, occ, pivot), 0, 0)
             self.pinna(-d, True)

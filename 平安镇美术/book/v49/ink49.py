@@ -107,6 +107,17 @@ def brain():
 
 shell = brain()
 
+# The soft cheek tuft directly below the rear ear coin in back7.
+ruff = rim(
+    cut(
+        back,
+        (383, 326),
+        """375 310 392 314 404 321 411 336 415 341 411 344 406 344
+        412 353 414 360 411 363 407 363 408 368 405 376 400 375
+        397 383 391 392 382 394 372 385 361 377 369 346""",
+    )
+)
+
 
 front = key("front3", 0, 0)
 whisk = rim(
