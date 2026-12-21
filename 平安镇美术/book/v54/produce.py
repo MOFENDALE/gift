@@ -78,6 +78,7 @@ def scores(out):
             "window." + k + "=" + json.dumps(v, separators=(",", ":")) + ";\n"
             for k, v in [
                 ("LionTracks", tracks),
+                ("GreetScale", [round(p.scale, 5) for p in clips["greet"]]),
                 ("LionBridge", {"starts": starts, "track": track(bridge)}),
             ]
         ),

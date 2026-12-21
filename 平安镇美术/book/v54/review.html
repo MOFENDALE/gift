@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金绣 · 眉睫与年信｜V5.4 审片</title>
+<link rel="stylesheet" href="review.css">
+<script defer src="review.js"></script>
+</head>
+<body>
+<header>
+  <a href="index.html">← 回到年信</a>
+  <h1><b>审</b> 金绣 · 眉睫与年信</h1>
+  <button id="phone" aria-pressed="false" aria-controls="film">
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+      <rect x="1.5" y="1" width="11" height="18" rx="2.5"/><path d="M5 16.5h4"/>
+    </svg>手机宽度
+  </button>
+</header>
+<main id="film">
+  <nav aria-label="选择片段">
+    <a href="#idle">常驻</a><a href="#tap">轻点</a><a href="#pet">摸头</a><a href="#gift">接礼</a>
+    <a href="#chase">追尾</a><a href="#bridge">回正</a><a href="#eyes">眉睫特写</a><a href="#greet">除夕</a>
+  </nav>
+  <section aria-label="逐帧审片">
+    <div class="group" id="screens" role="group" aria-label="选择放映画面">
+      <button data-view="new">V5.4 独看</button><button data-view="both">同帧并看</button><button data-view="old">V5.3 独看</button>
+    </div>
+    <div id="reels">
+      <figure>
+        <div class="screen"><video muted playsinline preload="auto" aria-label="V5.3"></video></div>
+        <figcaption><a target="_blank" rel="noopener">V5.3　原片 ↗</a><span></span></figcaption>
+      </figure>
+      <figure>
+        <div class="screen"><video muted playsinline preload="auto" aria-label="V5.4"></video></div>
+        <figcaption><a target="_blank" rel="noopener">V5.4　原片 ↗</a><span></span></figcaption>
+      </figure>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="time"><output id="frame" for="seek">F000</output><input id="seek" type="range" min="0" max="899" value="0" aria-label="定位帧"><output id="time" for="seek"></output></div>
+    <div id="controls">
+      <div class="group">
+        <button id="stepBack" title="上一帧（←）" aria-label="上一帧">◀│</button>
+        <button id="play">播放</button>
+        <button id="step" title="下一帧（→）" aria-label="下一帧">│▶</button>
+        <button id="again">重播</button>
+      </div>
+      <div class="group" role="group" aria-label="播放速度">
+        <button data-rate="1" aria-pressed="true">原速</button><button data-rate=".5">½ 速</button><button data-rate=".25">¼ 速</button>
+      </div>
+      <div class="group" role="group" aria-label="影片放大">
+        <button data-zoom="1" aria-pressed="true">全幅</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button><button data-zoom="4">4×</button>
+      </div>
+    </div>
+    <div id="stops" role="group" aria-label="快速定位"></div>
+    <p id="hint"></p>
+    <p class="help">每秒 30 帧 · 放大后可拖动，再点同倍率回到焦点<span> · 空格播放或暂停 · ← → 逐帧</span></p>
+  </section>
+</main>
+</body>
+</html>
