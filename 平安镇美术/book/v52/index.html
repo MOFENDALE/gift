@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金绣 · 八姿与追尾｜平安镇画册 V5.2</title>
+<link rel="stylesheet" href="book.css">
+<script defer src="book.js"></script>
+</head>
+<body>
+<header>
+  <a href="../../平安镇画册.html"><b>礼</b> 平安镇画册</a>
+  <span>醒狮小像　/　V5.2</span>
+  <a href="../v41/art/C.png" target="_blank" rel="noopener">C 款母版 ↗</a>
+</header>
+<main>
+  <div class="mast">
+    <h1>金绣</h1>
+    <nav aria-label="画册分卷">
+      <a href="#poses">八姿</a><a href="#print">单看</a><a href="#turn">八向</a><a href="#wear">穿脱</a>
+      <a href="#pair">版本对照</a><a href="#phone">手机宽</a><a href="#chase">追尾</a><a href="#keys">图板</a>
+    </nav>
+  </div>
+  <section id="art" aria-label="原画">
+    <div id="tools" hidden>
+      <div class="group">
+        <button id="prev" aria-label="上一张">←</button>
+        <select id="which" aria-label="选择画稿"></select>
+        <button id="next" aria-label="下一张">→</button>
+      </div>
+      <label id="reference" hidden>并看
+        <select id="ref" aria-label="选择参照">
+          <option value="">只看同姿</option>
+          <option value="01">V5.1 · 01 五官</option>
+          <option value="05">V5.1 · 05 材质</option>
+          <option value="07">V5.1 · 07 静姿</option>
+        </select>
+      </label>
+      <div id="actions" class="group"></div>
+    </div>
+    <div id="plates"></div>
+    <p id="hint"></p>
+  </section>
+  <section id="film" hidden aria-label="追尾放映">
+    <div class="group" id="screens" role="group" aria-label="选择放映画面">
+      <button data-view="new">V5.2 独看</button><button data-view="both">并排对照</button><button data-view="old">V4.9 独看</button>
+    </div>
+    <div id="reels">
+      <figure>
+        <div class="screen"><video muted playsinline preload="none" aria-label="V4.9 追尾"></video></div>
+        <figcaption><a href="../v49/06.mp4" target="_blank" rel="noopener">V4.9　原片 ↗</a><span></span></figcaption>
+      </figure>
+      <figure>
+        <div class="screen"><video muted playsinline preload="none" aria-label="V5.2 追尾"></video></div>
+        <figcaption><a href="chase.mp4" target="_blank" rel="noopener">V5.2　原片 ↗</a><span></span></figcaption>
+      </figure>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="time"><output id="frame" for="seek">F000</output><input id="seek" type="range" min="0" max="161" value="0" aria-label="定位帧"><output id="time" for="seek"></output></div>
+    <div id="controls">
+      <div class="group">
+        <button id="stepBack" title="上一帧（←）" aria-label="上一帧">◀│</button>
+        <button id="play">播放</button>
+        <button id="step" title="下一帧（→）" aria-label="下一帧">│▶</button>
+        <button id="again">重播</button>
+      </div>
+      <div class="group" role="group" aria-label="播放速度">
+        <button data-rate="1" aria-pressed="true">原速</button><button data-rate=".5">½ 速</button><button data-rate=".25">¼ 速</button>
+      </div>
+      <div class="group" role="group" aria-label="影片放大">
+        <button data-zoom="1" aria-pressed="true">全幅</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button>
+      </div>
+    </div>
+    <p id="sync"></p>
+  </section>
+  <footer><a href="../v51/index.html">上卷　V5.1 三幅小像</a><span>打开原图后，右键或长按保存</span><a href="README.md">制作记录 ↗</a></footer>
+</main>
+<dialog id="zoom" aria-labelledby="caption">
+  <div class="bar">
+    <strong id="caption"></strong>
+    <div class="group"><button data-size="0">全图</button><button data-size="1">原尺寸</button><button data-size="2">2×</button></div>
+    <a id="file" target="_blank" rel="noopener">打开原图 ↗</a>
+    <button id="close" aria-label="关闭">×</button>
+  </div>
+  <div id="scroll"><img id="big" alt=""></div>
+</dialog>
+</body>
+</html>
