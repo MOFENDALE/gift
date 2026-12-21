@@ -3,6 +3,8 @@
 import os
 import subprocess
 import sys
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2 as cv
@@ -15,6 +17,23 @@ import chart
 import paint
 
 cv.setNumThreads(1)
+
+
+def chase(f):
+    p = chart.Pose(f)
+    # The head commits to the jump while the gaze still follows the flame
+    # just to the left of the near wrist. Let the eyes catch up on landing.
+    if 82 < f < 111:
+        p.face[4:6] = chart.key(
+            f,
+            (82, -0.3, 1),
+            (89, -0.4, 1),
+            (94, -0.61, 1),
+            (100, -0.72, 0.98),
+            (106, -0.59, 1),
+            (111, -0.09, 0.93),
+        )
+    return p
 
 
 def render(p, width=1920, isolated=False):
@@ -55,7 +74,7 @@ def render(p, width=1920, isolated=False):
     return img
 
 
-def film(file, count, get, width=1920, isolated=False):
+def film(file, count, get, width=1920, isolated=False, gop=15):
     cmd = [
         os.getenv("FFMPEG", "ffmpeg"),
         "-loglevel",
@@ -83,7 +102,7 @@ def film(file, count, get, width=1920, isolated=False):
         "-pix_fmt",
         "yuv420p",
         "-g",
-        "15",
+        str(gop),
         "-bf",
         "0",
         "-sc_threshold",
@@ -93,8 +112,18 @@ def film(file, count, get, width=1920, isolated=False):
         str(file),
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
-        for f in range(count):
-            proc.stdin.write(render(get(f), width, isolated).tobytes())
+        # Warm shared plates once, then cap both queued RGB frames and RAM.
+        proc.stdin.write(memoryview(render(get(0), width, isolated)))
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            queue = deque()
+            for f in range(1, count):
+                queue.append(pool.submit(render, get(f), width, isolated))
+                if len(queue) >= 5:
+                    proc.stdin.write(memoryview(queue.popleft().result()))
+                if f % 120 == 0:
+                    print(file, f, flush=True)
+            for frame in queue:
+                proc.stdin.write(memoryview(frame.result()))
         proc.stdin.close()
         if proc.wait():
             raise RuntimeError(file)
@@ -102,5 +131,9 @@ def film(file, count, get, width=1920, isolated=False):
 
 if __name__ == "__main__":
     film(
-        Path(sys.argv[1]), 162, chart.Pose, int(sys.argv[2]), "--tail-only" in sys.argv
+        Path(sys.argv[1]),
+        162,
+        chart.Pose if "--tail-only" in sys.argv else chase,
+        int(sys.argv[2]),
+        "--tail-only" in sys.argv,
     )

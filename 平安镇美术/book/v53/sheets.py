@@ -128,6 +128,76 @@ def measure():
     print("projected length min/max", min(projection), max(projection))
 
 
+def keys():
+    poses = [0, 17, 21, 31, 46, 63, 78, 91, 96, 101, 105, 110, 115, 127, 139, 161]
+    details = [31, 94, 115, 139]
+    old = clips(ROOT.parent / "v52/chase.mp4", details, 162)
+    new = clips(ROOT / "chase.mp4", poses + details, 162)
+    im = title(
+        3180, "02", "追不上自己的尾巴", "同一机位    /    每秒 30 格    /    从左向右读"
+    )
+    for i, f in enumerate(poses):
+        x, y = 90 + i % 4 * 660, 297 + i // 4 * 444
+        inset(im, new[f], x, y, 640)
+        label(im, x, y + 369, f"F{f:03}", 32, GOLD)
+    label(im, 90, 2092, "转头、起跳与扑空后的闭眼", 46, RED)
+    label(im, 2710, 2112, "上行 V5.2    /    下行 V5.3", 33, GOLD, "ra")
+    for i, f in enumerate(details):
+        x = 90 + i * 660
+        cx, cy = chart.Pose(f).face[:2]
+        box = (cx - 274, cy - 202, cx + 274, cy + 166)
+        label(im, x, 2190, f"F{f:03}", 33, GOLD)
+        for j, g in enumerate([old, new]):
+            inset(im, crop(g[f], box), x, 2250 + j * 449, 640)
+    im.save(ROOT / "keys.jpg", quality=95, subsampling=0)
+
+
+def lifeboard(out):
+    idle = clips(ROOT / "idle.mp4", [0, 152, 425], 900)
+    pet = clips(ROOT / "pet.mp4", [36], 90)
+    tap = clips(ROOT / "tap.mp4", [35], 75)
+    frames = [23, 32, 46, 75, 94, 119]
+    gift = clips(ROOT / "gift.mp4", frames, 120)
+
+    def worn(plain, name, f):
+        page = plain.copy()
+        with Image.open(out / f"{name}{f}.png") as layer:
+            assert layer.size == page.size and layer.getbbox()
+            page.paste(layer, (0, 0), layer)
+        return page
+
+    im = title(
+        2850, "03", "梅开如意", "画左耳钱下，梅扣系住两尾绣带    /    各段独立计帧"
+    )
+    for i, p in enumerate((idle[0], worn(idle[0], "idle", 0))):
+        x = 90 + i * 1320
+        label(im, x, 292, ["挂带前", "挂带后"][i] + "    ·    常驻 F000", 38, RED)
+        inset(im, p, x, 370, 1300)
+    for i, (p, name) in enumerate(
+        [
+            (idle[152], "望远  152"),
+            (worn(idle[425], "idle", 425), "看爪  425"),
+            (tap[35], "轻点  035"),
+            (worn(pet[36], "pet", 36), "轻抚  036"),
+        ]
+    ):
+        x = 90 + i * 660
+        inset(im, p, x, 1155, 640)
+        label(im, x, 1535, name, 34, GOLD)
+    label(im, 90, 1640, "送到耳边，低头看一眼，再抬头回应", 44, RED)
+    for i, f in enumerate(frames):
+        x, y = 90 + i % 3 * 880, 1740 + i // 3 * 541
+        p = worn(gift[f], "gift", f)
+        inset(im, crop(p, (260, 169, 1100, 624)), x, y, 860)
+        label(im, x, y + 468, f"F{f:03}", 30, GOLD)
+    im.save(ROOT / "life.jpg", quality=95, subsampling=0)
+
+
 if __name__ == "__main__":
-    measure()
-    tailboard(Path(sys.argv[1]))
+    if sys.argv[1] == "keys":
+        keys()
+    elif sys.argv[1] == "life":
+        lifeboard(Path(sys.argv[2]))
+    else:
+        measure()
+        tailboard(Path(sys.argv[1]))
