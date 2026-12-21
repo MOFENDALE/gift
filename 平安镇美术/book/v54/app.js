@@ -53,6 +53,7 @@ function home(state, gifts) {
     : '今夜，让'+name+'替你跑一趟，<br>把惦记送到那个人门前。')+'</p>'+
     (gifts.length ? button('ribbons','<b>❀</b><span>梅开如意 · '+gifts.length+' 份心意</span>'+(news.length?'有新回礼':'查看')+' ›','ribbon'):'')+
     button('new','写年信，派狮拜年')+
+    (window.EveShow ? button('show','看演出 · 金狮迎岁','alt') : '')+
     '<div class="row">'+button('name','给醒狮改名','link')+button('outbox','我的年信'+(state.letters.length?' · '+state.letters.length:''),'link')+'</div>'
   stage.show(news.length?'return':'idle',!!gifts.length,true)
 }
@@ -109,6 +110,20 @@ function render() {
   const version=++revision
   const [,view,id]=location.hash.match(/^#([a-z]+)(?:-(.+))?$/)||[]
   try {
+    if (window.EveShow) {
+      window.EveShow.route(view)
+      if (view==='show') {
+        identity('除夕 · 平安镇','金狮迎岁')
+        page.innerHTML='<h2>金狮迎岁，衔福入门</h2><p>一声鼓响，看看金绣怎样取下檐前的年信。</p>'+button('new','写一封年信')+back
+        stage.show('greet',Letters.state().letters.some(l=>l.reply),false,()=>{
+          if (revision===version) {
+            $('cue').textContent='接福啦'
+            page.insertAdjacentHTML('beforeend',button('show','再看一次','alt'))
+          }
+        })
+        return
+      }
+    }
     if (['card','play','read','give','thanks'].includes(view)) {
       visitor(Letters.get(id),view,version)
       return

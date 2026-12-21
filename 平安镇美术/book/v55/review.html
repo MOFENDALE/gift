@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金狮迎岁，衔福入门 · 审片册</title>
+<link rel="stylesheet" href="review.css">
+<script defer src="review.js"></script>
+</head>
+<body>
+<header>
+  <a href="index.html">← 回到年信</a>
+  <h1><b>审</b>金狮迎岁，衔福入门</h1>
+  <button id="phone" aria-pressed="false" aria-controls="film">手机宽度</button>
+</header>
+<main id="film">
+  <nav aria-label="审看方式">
+    <a href="#greet">新版独看</a>
+    <a href="#compare">新旧对照</a>
+    <a href="#old">旧版独看</a>
+    <a href="#lab">遮头看身</a>
+    <a href="#boards">原画图板 ↓</a>
+  </nav>
+  <div id="sync" hidden>
+    <div class="group" role="group" aria-label="对照方式">
+      <button data-sync="time" aria-pressed="true">同时间</button>
+      <button data-sync="ratio" aria-pressed="false">按片长</button>
+    </div>
+    <span id="mapping"></span>
+  </div>
+  <div id="desk">
+    <section aria-label="逐帧审片">
+      <div id="reels">
+        <figure hidden>
+          <div class="screen"><video id="prior" playsinline muted preload="auto" aria-label="旧版拜年"></video></div>
+          <figcaption><a href="../v54/greet.mp4" target="_blank" rel="noopener">V5.4 · 第一封年信 ↗</a><span></span></figcaption>
+        </figure>
+        <figure>
+          <div class="screen"><video id="current" playsinline preload="auto" aria-label="新版拜年"></video></div>
+          <figcaption><a href="greet.mp4" target="_blank" rel="noopener">V5.5 · 衔福入门 ↗</a><span></span></figcaption>
+        </figure>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div class="time">
+        <output id="frame" for="seek">F000</output>
+        <input id="seek" type="range" min="0" max="599" value="0" aria-label="定位帧">
+        <output id="time" for="seek"></output>
+      </div>
+      <div id="controls">
+        <div class="group" role="group" aria-label="播放">
+          <button id="back" title="上一帧（←）" aria-label="上一帧">◀│</button>
+          <button id="play">播放</button>
+          <button id="next" title="下一帧（→）" aria-label="下一帧">│▶</button>
+          <button id="again">重播</button>
+        </div>
+        <button id="audio" aria-pressed="true">有声</button>
+        <div class="group" role="group" aria-label="播放速度">
+          <button data-rate="1" aria-pressed="true">原速</button><button data-rate=".5">½ 速</button><button data-rate=".25">¼ 速</button>
+        </div>
+        <div class="group" role="group" aria-label="联动放大">
+          <button data-zoom="1" aria-pressed="true">全幅</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button><button data-zoom="4">4×</button>
+          <button id="feet" aria-pressed="false">看足部</button>
+        </div>
+      </div>
+      <div id="markers" role="group" aria-label="关键姿"></div>
+      <p class="help">每秒 30 帧 · 放大后拖动画面<span> · 空格播放或暂停 · ← → 逐帧</span></p>
+    </section>
+    <aside aria-label="九类动作循环">
+      <div class="title"><h2>动作试验</h2><button id="whole" aria-pressed="true">全片</button></div>
+      <div id="segments"></div>
+      <p id="hint">点选一段循环审看</p>
+    </aside>
+  </div>
+  <section id="boards" aria-label="原画图板">
+    <div class="title"><h2>原画图板</h2><a href="#film">回到审片 ↑</a></div>
+    <div class="prints">
+      <a href="steps.jpg" target="_blank" rel="noopener"><img src="steps.jpg" loading="lazy" alt="步法图板">壹　步法九试 ↗</a>
+      <a href="keys.jpg" target="_blank" rel="noopener"><img src="keys.jpg" loading="lazy" alt="关键姿图板">贰　八幕十六姿 ↗</a>
+      <a href="detail.jpg" target="_blank" rel="noopener"><img src="detail.jpg" loading="lazy" alt="局部图板">叁　掌、颌与受力 ↗</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

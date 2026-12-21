@@ -3,7 +3,8 @@ const {chromium} = require('playwright')
 const {pathToFileURL} = require('node:url')
 const {resolve} = require('node:path')
 const assert = require('node:assert/strict')
-const url = pathToFileURL(resolve(__dirname,'index.html')).href
+const full=process.env.EVE_VERSION==='55'
+const url = pathToFileURL(resolve(__dirname,full?'../v55':'','index.html')).href
 
 async function journey(browser,width) {
   const mobile=width<700
@@ -88,11 +89,23 @@ async function journey(browser,width) {
   await save('card')
   assert.equal((await p.evaluate(()=>Letters.state())).letters.length,1)
   await act('play-')
-  await clip('greet',158)
+  if(full){
+    await clip('greet',5)
+    await p.click('#sound')
+    assert(await p.locator('video.actor').evaluate(v=>v.muted))
+    await p.click('#sound')
+    assert(!await p.locator('video.actor').evaluate(v=>v.muted))
+  }
+  await clip('greet',full?243:158)
   await save('bow')
-  await clip('greet',209)
+  await clip('greet',full?322:209)
   await save('bless')
   await p.waitForURL('**#read-*')
+  if(full){
+    await p.locator('.sign').evaluate(node=>Promise.all(node.getAnimations().map(a=>a.finished)))
+    assert.equal(await p.textContent('.letter'),'初三，老地方见。\n<梅花> & 岁岁平安！')
+    assert.equal(await p.textContent('.sign'),'阿宁　敬上')
+  }
   await save('read')
   await act('give-')
   await p.fill('#message','我坐早班车回来。')
@@ -121,6 +134,13 @@ async function journey(browser,width) {
   await act('play-')
   await clip('greet',37)
   await save('worn')
+  if(full){
+    for(const n of [74,165,242,320,345,397,477,522]){
+      await clip('greet',n)
+      assert(await p.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>128)))
+      await save('wear-'+n)
+    }
+  }
   await act('read-')
   await p.waitForURL('**#read-*')
   assert.doesNotMatch(await p.textContent('body'),/早班车|老地方|阿梅/)

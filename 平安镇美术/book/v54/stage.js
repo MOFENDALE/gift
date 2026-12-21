@@ -13,12 +13,14 @@ function lionStage(canvas, onRibbon, report) {
       v.muted = true
       v.playsInline = true
       v.preload = 'auto'
-      v.src = 'mobile/' + name + '.webm'
+      const root = name==='greet' ? 'mobile/' : canvas.dataset.library || 'mobile/'
+      v.src = root + name + '.webm'
       videos.set(name, v)
     }
     return videos.get(name)
   }
   function paint(source, name, f) {
+    if (name==='greet' && source.tagName==='VIDEO') window.EveShow?.cue(f)
     frame = f
     canvas.dataset.frame = f
     canvas.dataset.clip = name
@@ -135,7 +137,8 @@ function lionStage(canvas, onRibbon, report) {
       setTimeout(start,750)
     } else {
       schedule()
-      v.play().catch(failed)
+      if (name==='greet' && window.EveShow) window.EveShow.play(v,failed)
+      else v.play().catch(failed)
     }
   }
   function show(name, ribbon, active, done) {
