@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金绣 · 三幅小像｜平安镇原画册 V5.1</title>
+<link rel="stylesheet" href="book.css">
+<script defer src="book.js"></script>
+</head>
+<body>
+<header>
+  <a href="../../平安镇画册.html"><b>礼</b> 平安镇画册</a>
+  <span>金绣　/　原画精修　 V5.1</span>
+  <a href="../v41/art/C.png" target="_blank" rel="noopener">C 款母版 ↗</a>
+</header>
+<main>
+  <nav aria-label="审看方式">
+    <a href="#print">原画</a><a href="#pair">前后对照</a><a href="#detail">局部</a>
+    <a href="#three">三幅并看</a><a href="#phone">手机与壁纸</a><a href="#palette">色板</a>
+  </nav>
+  <section id="work">
+    <aside>
+      <small>岁时小像　·　送审稿</small>
+      <h1>金绣</h1>
+      <div id="thumbs" role="group" aria-label="选择原画"></div>
+      <h2 id="name"></h2>
+      <p id="copy"></p>
+      <div class="links"><a class="red" id="png" target="_blank" rel="noopener">查看高清原图 ↗</a>
+      <a href="art/" target="_blank" rel="noopener">原图目录 ↗</a></div>
+    </aside>
+    <div id="view">
+      <div id="parts" role="group" aria-label="选择看图位置" hidden></div>
+      <div id="plates"></div>
+      <p id="hint"></p>
+    </div>
+  </section>
+  <section hidden id="colors">
+    <small>V5.1　/　候选画法</small>
+    <h1>朱红与暖金</h1>
+    <p>取《弯身蓄势》的尾焰、绣面和白眉为准。主光从左上方落下，掌下收暗，白绒底缘留一点桃色反光。</p>
+    <div id="swatches"></div>
+  </section>
+  <footer><a href="../v50/index.html">V5.0 设定集 ↗</a><span>方图 2048 × 2048，沿用 V5.0 超分底图，在成品尺寸局部修绘。</span><a href="README.md">制作记录 ↗</a></footer>
+</main>
+<dialog id="zoom" aria-label="细看原画">
+  <div class="bar"><span id="caption"></span><button id="px">原尺寸</button><button id="twice">2×</button><button id="fit">全图</button><button id="close">关闭</button></div>
+  <div id="scroll"><img id="big" alt=""></div>
+</dialog>
+</body>
+</html>
