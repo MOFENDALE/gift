@@ -14,7 +14,9 @@ const shots={
   chase: [162, [31,63,94,101,115,139], '从回望到扑空，留意侧转时的眉梢与眼帘。'],
   bridge:[203, [0,14,49,98,147,196], ''],
   eyes:  [0,   [], '特写已放慢一半。画内标原镜帧号，进度条按本片计帧。'],
-  greet: [300, [12,113,153,169,179,211,261], '除夕 · 第一封年信']
+  greet: [300, [12,113,153,169,179,211,261], '除夕 · 第一封年信'],
+  return:[75, [15,36,49,60], '回家回应 · 梅扣由年信页实时叠加。', ['看梅扣','凑近','垂首','回看']],
+  release:[77, Array.from({length:11},(_,i)=>i*7), '']
 }
 let clip
 const videos=all('#reels video'), [old,latest]=videos, seek=$('seek')
@@ -27,6 +29,10 @@ function display(f) {
   frame=f
   seek.value=f
   if (clip==='bridge') $('hint').textContent='回正 · 第 '+(1+Math.floor(f/7))+' / 29 组，每组 7 帧。'
+  if (clip==='release') {
+    const i=Math.floor(f/7)
+    $('hint').textContent=`第 ${i+1} / 11 组 · 第 ${f%7+1} / 7 帧 · 从摸头 ${label(20+i*4)} 松手，接回 F069。各组独立。`
+  }
   $('frame').textContent=label(f)
   $('time').textContent=`${(f/fps).toFixed(2)} / ${(master.count/fps).toFixed(2)} 秒`
   for (const v of active) {
@@ -104,15 +110,15 @@ function stops(points,names) {
 function choose() {
   const key=location.hash.slice(1)
   clip=Object.hasOwn(shots,key)?key:'idle'
-  const [n,points,note]=shots[clip]
+  const [n,points,note,names]=shots[clip]
   for (const a of all('nav a')) {
     if (a.hash==='#'+clip) a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   }
-  const single=clip==='eyes'||clip==='greet'
+  const single=['eyes','greet','return','release'].includes(clip)
   $('screens').hidden=single
   $('hint').textContent=note
-  stops(points)
+  stops(points,names)
   $('reels').style.removeProperty('--ratio')
   for (const v of videos) {
     v.count=n
@@ -180,7 +186,7 @@ function pan(x,y) {
 function eyeCentre() {
   if (clip==='eyes') return [964,353]
   if (clip==='greet') return [frame<70?648:745,frame>=154&&frame<=185?368:266]
-  if (clip!=='chase') return [718,clip==='pet'?290:270]
+  if (clip!=='chase') return [718,clip==='pet'||clip==='release'?290:270]
   // Approximate gaze centres for the V5.3 chase, in 1280 × 720 stage coordinates.
   const points=[[0,718,270],[31,658,279],[63,530,295],[94,700,326],[101,870,217],
     [115,986,358],[139,964,342],[161,917,291]]

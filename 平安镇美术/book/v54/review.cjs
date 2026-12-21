@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const {resolve}=require('node:path')
 const {pathToFileURL}=require('node:url')
 const url=pathToFileURL(resolve(process.argv[2]||__dirname,'review.html')).href
-const films={idle:900,tap:75,pet:90,gift:120,chase:162,bridge:203,eyes:null,greet:300}
+const films={idle:900,tap:75,pet:90,gift:120,chase:162,bridge:203,eyes:null,greet:300,return:75,release:77}
 const visible='#reels figure:not([hidden]) video'
 
 async function review(browser,width) {
@@ -42,7 +42,7 @@ async function review(browser,width) {
   await page.goto(url)
   assert.equal(await at('header a').getAttribute('href'),'index.html')
   for (const [name,n] of Object.entries(films)) {
-    const count=['eyes','greet'].includes(name)?1:2
+    const count=['eyes','greet','return','release'].includes(name)?1:2
     if(name!=='idle')await press(`[href="#${name}"]`)
     await at(`[href="#${name}"][aria-current]`).waitFor()
     await still(0,count)
@@ -67,7 +67,20 @@ async function review(browser,width) {
       await press('#stops button')
       await still(+((await key.innerText()).slice(1)))
     }
-    const check={idle:44,tap:54,pet:36,gift:92,bridge:19,chase:115,eyes:Math.floor(total/2),greet:150}[name]
+    if(name==='return'||name==='release'){
+      const points=name==='return'?[15,36,49,60]:[0,7,14,21,28,35,42,49,56,63,70]
+      for(const [i,f] of points.entries()){
+        await press(`#stops button:nth-child(${i+1})`)
+        await still(f,1)
+        if(name==='release'){
+          assert((await at('#hint').innerText()).includes(`摸头 F0${20+i*4} 松手，接回 F069`))
+          await seek(f+6)
+          await still(f+6,1)
+          assert((await at('#hint').innerText()).includes('第 7 / 7 帧'))
+        }
+      }
+    }
+    const check={idle:44,tap:54,pet:36,gift:92,bridge:19,chase:115,eyes:Math.floor(total/2),greet:150,return:49,release:38}[name]
     await seek(check)
     await still(check,count)
     if(name==='eyes'&&total===340) {
@@ -113,7 +126,7 @@ async function review(browser,width) {
       await shot('zoom')
       await press('[data-zoom="1"]')
     }
-    if(['eyes','greet','chase'].includes(name))await shot(name)
+    if(['eyes','greet','chase','return','release'].includes(name))await shot(name)
     if(name==='chase'){
       await press('[data-zoom="4"]')
       await shot('chase4')

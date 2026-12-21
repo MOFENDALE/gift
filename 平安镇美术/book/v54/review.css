@@ -50,7 +50,7 @@ p{text-align:center;color:#754831;margin-top:9px}
   header a{width:auto}
 }
 @container(max-width:780px){
-  nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0 6px;margin:6px 0 12px;font-size:14px}
+  nav{display:grid;grid-template-columns:repeat(5,1fr);gap:0 4px;margin:6px 0 12px;font-size:clamp(12px,4.1cqw,14px)}
   nav a{padding:6px 1px}
   #screens{margin-bottom:10px}
   #controls{gap:9px}

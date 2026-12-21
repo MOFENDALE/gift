@@ -12,6 +12,8 @@ PAPER = np.float32([255, 248, 237])
 COUNT = {
     "idle": 900,
     "tap": 75,
+    "return": 75,
+    "release": 77,
     "pet": 90,
     "gift": 120,
     "bridge": 203,

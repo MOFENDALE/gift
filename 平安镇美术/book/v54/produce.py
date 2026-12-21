@@ -49,6 +49,47 @@ def pose(name, f):
     return p
 
 
+def returning(f):
+    # Look at the plum knot, lean in, nod once then look back at the sender.
+    p = pose("tap", f)
+    dx, dy, angle, gx, gy, jaw, ear = life.key(
+        f,
+        (0, 0, 0, 0, 0, 0, 0.91, 0),
+        (6, 0, 0, 0, -0.9, 0.64, 0.78, 5),
+        (15, -10, 8, 3, -0.89, 0.96, 0.53, 3),
+        (22, -12, 10, 4, -0.75, 0.88, 0.54, 0),
+        (28, -8, 7, 1, 0, -0.26, 0.77, 3),
+        (36, 3, -8, -5, 0.02, -0.22, 0.97, 6),
+        (45, 8, 10, -3, 0, 0, 1, -4),
+        (49, 9, 12, -3, 0, 0, 1, -6),
+        (60, 6, -2, -2, 0.04, -0.11, 0.96, 2),
+        (74, 0, 0, 0, 0, 0, 0.91, 0),
+    )
+    p.face[:] = (698 + dx, 301 + dy, 1, angle, gx, gy, jaw)
+    p.ear = ear
+    p.lid = life.key(f, (0, 0), (38, 0), (44, 1), (50, 1), (57, 0))[0]
+    p.mood = "thanks"
+    return p
+
+
+def release(poses):
+    # Independent seven-frame relaxations. The tuft lags the root.
+    end = poses[69]
+    for k in range(20, 61, 4):
+        src = poses[k]
+        for j in range(1, 8):
+            p = pose("pet", 69)
+            for key in ("face", "hip", "chest", "fan", "wag", "ear", "hem"):
+                t = j / 7
+                if key == "fan":
+                    lag = np.linspace(0, 1.5, 5)
+                    t = np.maximum(j - lag, 0) / (7 - lag)
+                a, b = getattr(src, key), getattr(end, key)
+                setattr(p, key, a + (b - a) * t * t * (3 - 2 * t))
+            yield p
+        assert np.allclose(companions.features(p), companions.features(end))
+
+
 def scores(out):
     import greet
 
@@ -63,6 +104,8 @@ def scores(out):
     assert np.allclose(
         companions.features(clips["pet"][24]), companions.features(clips["pet"][60])
     )
+    clips["return"] = [returning(i) for i in range(75)]
+    clips["release"] = list(release(clips["pet"]))
     clips["greet"] = [greet.pose(i) for i in range(300)]
 
     def track(seq, fn=life.anchor):
@@ -215,7 +258,7 @@ def encoder(path, step=15, width=1920):
 def bake(out, name, seq, face, cache=None):
     mobile = out / "mobile"
     mobile.mkdir(exist_ok=True)
-    gop = 7 if name == "bridge" else 15
+    gop = 7 if name in ("bridge", "release") else 15
     if name == "chase":
         hd = encoder(out / "chase.mp4")
         try:

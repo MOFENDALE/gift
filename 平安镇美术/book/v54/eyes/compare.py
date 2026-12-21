@@ -11,9 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import produce  # isort: skip
-import face53
-
 import eyes
+import face53
 
 # 名称，标题，首帧，末帧（含），固定裁窗左上角。保留追尾的头部下沉。
 CUTS = [
