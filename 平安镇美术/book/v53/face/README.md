@@ -19,8 +19,9 @@ import face53
 import numpy as np
 
 for n in ("01", "front"):
-    assert np.array_equal(face53.expression(n, 1, -.5, 1),
-                          face53.expression(n, -1, 1, 1))
+    assert np.array_equal(
+        face53.expression(n, 1, -0.5, 1), face53.expression(n, -1, 1, 1)
+    )
 for f in range(162):
     p = movie.chase(f)
     before = p.face.copy()

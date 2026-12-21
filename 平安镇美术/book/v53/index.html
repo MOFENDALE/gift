@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金绣 · 在你身边｜平安镇画册 V5.3</title>
+<link rel="stylesheet" href="book.css">
+<script defer src="tracks.js"></script>
+<script defer src="ribbon.js"></script>
+<script defer src="book.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <defs>
+    <g id="plum">
+      <path fill="currentColor" d="M0-8C-21-14-9-34 1-23C11-36 24-12 5-8C10-28 35-15 22-7C35 3 17 16 8 1C33-1 27 23 14 19C9 34-8 19 1 6C9 23-13 35-15 20C-30 24-31 1-8 2C-21 16-34 0-23-6C-34-20-8-28 0-8"/>
+      <g fill="#ffdf9a"><circle r="3"/><circle cy="-8" r="1.7"/><circle cx="-7" cy="-3" r="1.7"/><circle cx="7" cy="-3" r="1.7"/><circle cx="-5" cy="6" r="1.7"/><circle cx="5" cy="6" r="1.7"/></g>
+    </g>
+  </defs>
+</svg>
+<header>
+  <a class="seal" href="../../平安镇画册.html"><b>礼</b>平安镇画册</a>
+  <nav aria-label="本卷">
+    <a href="#home">陪伴</a><a href="#chase">追尾</a><a href="#keys">图板</a>
+  </nav>
+  <button id="phone" aria-pressed="false" aria-controls="visit film">
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+      <rect x="1.5" y="1" width="11" height="18" rx="2.5"/><path d="M5 16.5h4"/>
+    </svg>手机宽度
+  </button>
+  <span id="volume" hidden>金绣　/　V5.3</span>
+</header>
+<main>
+  <section id="visit" aria-label="与金绣相伴">
+    <div class="paper">
+      <div id="stage" role="group" aria-label="点金绣的脸或身子，或在头顶来回轻抚" aria-describedby="guide">
+        <video muted playsinline loop preload="none" data-name="idle" aria-hidden="true"></video>
+        <video muted playsinline preload="none" data-name="tap" aria-hidden="true"></video>
+        <video muted playsinline preload="none" data-name="pet" aria-hidden="true"></video>
+        <video muted playsinline preload="none" data-name="gift" aria-hidden="true"></video>
+        <video muted playsinline preload="none" data-name="bridge" aria-hidden="true"></video>
+        <canvas id="silk" width="1920" height="1080" aria-hidden="true"></canvas>
+      </div>
+      <div class="note">
+        <p id="reply" role="status" aria-live="polite">金绣在等你。</p>
+        <button id="quiet">暂停</button>
+      </div>
+    </div>
+    <aside>
+      <div class="title">
+        <span class="small">平安镇　·　小醒狮</span>
+        <h1>金绣</h1>
+        <svg class="sprig" viewBox="0 0 125 100" aria-hidden="true">
+          <path d="M5 94 Q38 54 70 50 L97 35 M39 63 L46 34 41 23 M58 53 L82 56 107 50" fill="none" stroke="#a3774d" stroke-width="2.2" stroke-linecap="round"/>
+          <use href="#plum" transform="translate(49 39) rotate(-20) scale(.56)"/>
+          <use href="#plum" transform="translate(91 32) rotate(16) scale(.83)"/>
+          <use href="#plum" transform="translate(81 60) rotate(33) scale(.42)"/>
+          <path fill="#b64a34" d="M42 25q-13-5-6-13 10 1 6 13 M103 51q3-12 13-7-1 9-13 7"/>
+        </svg>
+      </div>
+      <p id="guide">点点脸或身子，它会凑近你。<br>在头顶来回轻抚，松手让它歇一会儿。</p>
+      <div class="actions">
+        <button id="tap">点一点</button>
+        <button id="pet">按住摸头</button>
+      </div>
+      <div id="giftArea">
+        <p class="blessing"><span>梅开如意</span> <span id="offer">首条免费</span></p>
+        <button id="gift"><svg viewBox="-32 -32 64 64" aria-hidden="true"><use href="#plum"/></svg>挂上祝福彩带</button>
+        <div id="worn" hidden>
+          <button id="compare">看佩戴前</button>
+          <button id="reset">重置体验</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+  <section id="film" hidden aria-label="追尾放映">
+    <div class="group" id="screens" role="group" aria-label="选择放映画面">
+      <button data-view="new">V5.3 独看</button><button data-view="both">同帧并看</button><button data-view="old">V5.2 独看</button>
+    </div>
+    <div id="reels">
+      <figure>
+        <div class="screen"><video muted playsinline preload="none" aria-label="V5.2 追尾"></video></div>
+        <figcaption><a href="../v52/chase.mp4" target="_blank" rel="noopener">V5.2　原片 ↗</a><span></span></figcaption>
+      </figure>
+      <figure>
+        <div class="screen"><video muted playsinline preload="none" aria-label="V5.3 追尾"></video></div>
+        <figcaption><a href="chase.mp4" target="_blank" rel="noopener">V5.3　原片 ↗</a><span></span></figcaption>
+      </figure>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="time"><output id="frame" for="seek">F000</output><input id="seek" type="range" min="0" max="161" value="0" aria-label="定位帧"><output id="time" for="seek"></output></div>
+    <div id="controls">
+      <div class="group">
+        <button id="stepBack" title="上一帧（←）" aria-label="上一帧">◀│</button>
+        <button id="play">播放</button>
+        <button id="step" title="下一帧（→）" aria-label="下一帧">│▶</button>
+        <button id="again">重播</button>
+      </div>
+      <div class="group" role="group" aria-label="播放速度">
+        <button data-rate="1" aria-pressed="true">原速</button><button data-rate=".5">½ 速</button><button data-rate=".25">¼ 速</button>
+      </div>
+      <div class="group" role="group" aria-label="影片放大">
+        <button data-zoom="1" aria-pressed="true">全幅</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button>
+      </div>
+    </div>
+    <p id="sync"></p>
+  </section>
+  <section id="boards" aria-label="画稿与动作图板" hidden>
+    <div id="plates"></div>
+    <p>点图看原尺寸，拖动细看。打开原图后可右键或长按保存。</p>
+  </section>
+  <footer><a href="../v52/index.html">上卷　金绣 · 八姿与追尾</a><a href="README.md">制作记录 ↗</a></footer>
+</main>
+<dialog id="zoom" aria-labelledby="caption">
+  <div class="bar">
+    <strong id="caption"></strong>
+    <div class="group"><button data-size="0">全图</button><button data-size="1">原尺寸</button><button data-size="2">2×</button></div>
+    <a id="file" target="_blank" rel="noopener">打开原图 ↗</a>
+    <button id="close" aria-label="关闭">×</button>
+  </div>
+  <div id="scroll"><img id="big" alt=""></div>
+</dialog>
+</body>
+</html>
