@@ -172,6 +172,10 @@ def render(p, face, width=1920):
     # The red channel of the paper is 255. Its difference from black gives transmittance.
     black = layer(p, width, 0, face)
     white = layer(p, width, 255, face)
+    return composite(black, white)
+
+
+def composite(black, white):
     inv = cv.subtract(cv.extractChannel(white, 0), cv.extractChannel(black, 0))
     paper = cv.add(
         black, cv.merge([cv.convertScaleAbs(inv, alpha=v / 255) for v in PAPER])
