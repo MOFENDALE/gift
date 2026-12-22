@@ -1,0 +1,88 @@
+@font-face{font-family:Song;src:url(fonts/Song.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#213b39;background:#f5f0e5;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header,.title,nav,#settings,#settings>div,.caption,#frames,.palette,.tools{display:flex;align-items:center}
+header,main,footer{margin:auto;width:min(96%,1480px)}
+header{justify-content:space-between;padding:12px 0;border-bottom:1px solid #c9bfaa}
+.title{gap:16px;font:22px Song,serif;letter-spacing:.08em}
+.title strong{font-weight:400;color:#942f22;font-size:27px}
+.title small,small,footer{font:13px/1.6 system-ui;color:#695e4b;letter-spacing:.04em}
+nav,#settings{gap:13px}
+a,button,select{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+nav a,a:hover,.caption a,footer a,#guide button{color:#903622}
+nav a{color:#4d5b55;padding:5px 2px;border-bottom:2px solid transparent}
+nav a.current{border-color:#a03622;color:#a03622}
+#settings{flex-wrap:wrap;justify-content:center;gap:9px 20px;margin:12px 0}
+#settings>div{gap:3px}
+#settings button,select{min-height:37px;padding:3px 9px;font-size:14px}
+#settings button[aria-pressed=true]{background:#214944;color:#fff2cf}
+#settings button:hover{box-shadow:inset 0 -2px #9c412c}
+.modes label{font-size:13px;color:#685d49;white-space:nowrap}
+select{border-bottom:1px solid #bfad8a;color:#253f3c}
+#frames{justify-content:center;align-items:start;gap:24px}
+article{flex:none}
+.caption{margin:0 0 7px;gap:8px;white-space:nowrap}
+.caption b{font:16px Song,serif}
+.caption small{margin-left:auto}
+.caption a{font-size:14px}
+.phone{box-shadow:0 7px 25px #45381e22,0 1px 2px #4436244d;overflow:hidden}
+iframe{display:block;border:0;transform-origin:top left}
+footer{text-align:center;padding:18px 0}
+footer a:first-child{margin-left:14px}
+#guide,#editions,body:not([data-mode=compare]) #settings{display:none}
+body[data-mode=guide] #guide,body[data-mode=editions] #editions{display:block}
+h1,h2,h3{font-family:Song,serif;font-weight:400;margin:.7em 0}
+h1{font-size:clamp(25px,3vw,40px)}
+h2{font-size:22px}
+.series{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw}
+.series section{min-width:0}
+#guide p{max-width:56em}
+#guide a{color:#9c3927}
+.swatch{padding:28px;background:#ffefca;text-align:center}
+.swatch.A{background:#162c58}
+.swatch.C{background:#ffe4bb}
+.swatch img{width:63%}
+.palette,.tools{justify-content:space-between}
+.palette>div{width:24%;font-size:13px}
+.palette i{display:block;height:49px;border:1px solid #43322318}
+.ico{width:13%}
+.ico:is(.back,.close,.ok,.next){fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;width:9%}
+.openGift{width:210px;position:relative;text-align:center}
+.openGift span{position:absolute;top:47%;left:28%;width:44%;font:18px Song,serif;color:#fff0cf}
+section:nth-child(3)>.openGift span{color:#582d21;left:34%}
+#editions img{width:100%;display:block}
+#editions button{display:block;cursor:zoom-in}
+#editions a{display:block;font:16px Song,serif;padding:14px 0;text-align:center}
+#zoom{padding:0;border:0;max-height:96dvh;max-width:96vw;overflow:auto}
+#zoom form{position:sticky;top:0;left:0;height:0}
+#zoom button{background:#183a36;color:#fff4da;padding:12px 18px}
+#zoom img{display:block}
+dialog::backdrop{background:#142b2ae0}
+@media(max-width:1150px){#settings button{padding:3px 6px}.title small{display:none}}
+@media(max-width:809px){
+ header,main,footer{width:100%}
+ header{padding:9px 12px;flex-direction:column}
+ .title{font-size:18px}.title strong{font-size:21px}
+ nav{gap:11px;font-size:14px}
+ #settings{margin:7px auto;gap:4px}
+ #settings>div{overflow-x:auto;max-width:100%;white-space:nowrap}
+ #settings #styles{order:1}#settings .modes{order:2}
+ #settings #pages{padding:0 6px}
+ #settings button,select{min-height:40px;padding:3px 7px}
+ .modes label{font-size:0}
+ #frames{overflow:auto;justify-content:safe center;scroll-snap-type:x mandatory}
+ article{scroll-snap-align:center}
+ footer{padding:12px}
+ .series{grid-template-columns:auto}
+ #guide,#editions{padding:12px}
+}
+.full{font-size:14px;color:#903622}
+iframe:fullscreen{width:100vw!important;height:100dvh!important;transform:none!important;background:#162824}
+@media(max-width:1210px){
+ .caption{gap:4px}.caption b{font-size:14px}.caption a,.caption button{font-size:13px}
+ .caption small{font-size:0}
+}
+@media(max-width:809px){
+ .caption a,.caption button{font-size:15px;min-width:44px;line-height:36px}
+ #settings #pages{width:100%}
+}
