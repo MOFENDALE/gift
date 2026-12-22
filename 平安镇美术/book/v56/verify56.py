@@ -64,11 +64,30 @@ def timing():
         assert len(pts) == N
         delta = max(abs(p - i / 30) for i, p in enumerate(pts))
         print(name, "worst timestamp error (ms)", delta * 1000)
-        assert delta <= 0.00051
-        if name != "lab.mp4":
-            assert packets(HERE / name, "a") == packets(
-                HERE.parent / "v55" / name, "a"
-            ), name
+        assert delta <= 0.000021
+        if name == "lab.mp4":
+            continue
+        old = packets(HERE.parent / "v55" / name, "a")
+        new = packets(HERE / name, "a")
+        if name.endswith(".mp4"):
+            assert old == new
+            continue
+        # Opus CodecDelay (6.5 ms) was rounded to 7 ms on the old 1 ms grid.
+        assert tick == 333333 / 1e9
+        assert all(
+            int(r.split(",")[2]) == i * 100
+            for i, r in enumerate(r for r in rows if not r.startswith("#"))
+        )
+        for before, after in zip(old, new, strict=True):
+            if before.startswith("#tb "):
+                assert before.endswith("1/1000")
+            elif before.startswith("#"):
+                assert before == after
+            else:
+                a, b = before.split(","), after.split(",")
+                assert a[4:] == b[4:] and a[0] == b[0]
+                for j in (1, 2, 3):
+                    assert abs(int(a[j]) / 1000 - int(b[j]) * tick) <= 0.00035
 
 
 def verify():

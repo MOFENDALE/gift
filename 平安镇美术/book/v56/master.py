@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from clock56 import refine
 from festival import N, head56, layer, produce, screen, sight
 from letter56 import pin, placement
 
@@ -86,6 +87,8 @@ def mux(out):
             ],
             check=True,
         )
+
+    refine(out / "mobile/greet.webm")
 
 
 if __name__ == "__main__":

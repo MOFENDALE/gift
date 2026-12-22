@@ -3,8 +3,9 @@ const {chromium} = require('playwright')
 const {pathToFileURL} = require('node:url')
 const {resolve} = require('node:path')
 const assert = require('node:assert/strict')
-const full=process.env.EVE_VERSION==='55'
-const url = pathToFileURL(resolve(__dirname,full?'../v55':'','index.html')).href
+const version=process.env.EVE_VERSION
+const full=['55','56'].includes(version)
+const url = pathToFileURL(resolve(__dirname,full?'../v'+version:'','index.html')).href
 
 async function journey(browser,width) {
   const mobile=width<700
@@ -137,12 +138,33 @@ async function journey(browser,width) {
   if(full){
     for(const n of [74,165,242,320,345,397,477,522]){
       await clip('greet',n)
-      assert(await p.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>128)))
+      assert(await p.locator('canvas').evaluate(c=>{
+        const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        // No remnants of the previous knot when the head moves.
+        const [x,y]=LionTracks.greet[+c.dataset.frame]
+        let visible=false
+        for(let i=3;i<data.length;i+=4){
+          if(data[i]<8)continue
+          if(Math.abs((i>>2)%c.width*1280/c.width-x)>185 ||
+              Math.abs(Math.floor((i>>2)/c.width)*720/c.height-y-65)>135)return false
+          if(data[i]>128)visible=true
+        }
+        return visible
+      }))
       await save('wear-'+n)
     }
   }
   await act('read-')
   await p.waitForURL('**#read-*')
+  if(version==='56'){
+    // A queued play must never restart after a jump to the letter.
+    await act('card-')
+    await act('play-')
+    await act('read-')
+    await p.waitForURL('**#read-*')
+    await clip('idle',8)
+    assert.equal(await p.locator('video.actor').evaluate(v=>v.src.endsWith('/idle.webm')),true)
+  }
   assert.doesNotMatch(await p.textContent('body'),/早班车|老地方|阿梅/)
   await act('home')
   await act('outbox')
