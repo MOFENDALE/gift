@@ -1,0 +1,8 @@
+{
+  "pages": ["pages/stage"],
+  "window": {
+    "navigationBarTitleText": "金绣 · 方向试样",
+    "navigationBarBackgroundColor": "#fff4dc",
+    "backgroundColor": "#fff4dc"
+  }
+}

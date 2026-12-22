@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="seal">平 安 镇</view>
+  <view class="title">金绣迎春</view>
+  <canvas id="stage" type="2d" bindtouchstart="touch" aria-label="轻点金绣"></canvas>
+  <view class="hint">{{hint}}</view>
+  <view class="row">
+    <button data-dir="-1" bindtap="turn">向左</button>
+    <button data-dir="1" bindtap="turn">向右</button>
+  </view>
+  <view class="row">
+    <button wx:for="{{choices}}" wx:key="*this" data-count="{{index}}" bindtap="dress" class="{{index === count ? 'selected' : ''}}">{{item}}</button>
+  </view>
+</view>

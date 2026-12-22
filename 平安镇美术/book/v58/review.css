@@ -1,0 +1,77 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#482d23;--red:#992d1a;--line:#ddc8a7;--paper:#fff8ed;--serif:"Songti SC",SimSun,serif}
+body{margin:0;background:#f7efe0;color:var(--ink);font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select,a{font:inherit;border:0;background:none;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{padding:5px 11px;min-height:37px}
+:disabled{opacity:.44;cursor:default}
+:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+a:hover,button:hover:enabled{color:var(--red);text-decoration:underline}
+a,#frame,#error{color:var(--red)}
+figure,h1,h2,p{margin:0}
+header,main{width:min(94%,1540px);margin:auto}
+header,.bar,.caption,figcaption,.time,.select,.group,#tools{display:flex;align-items:center}
+header,.caption,figcaption{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--line)}
+h1,h2{font:700 23px var(--serif);letter-spacing:.09em}
+h1 b{display:inline-block;vertical-align:2px;padding:5px 6px;background:var(--red);border-radius:5px;transform:rotate(-4deg);font:17px var(--serif);color:var(--paper);margin-right:14px}
+h2{font-size:18px}
+.bar,#tools{justify-content:center;flex-wrap:wrap;gap:10px 18px;margin:15px auto}
+.select,.group{border:1px solid var(--line);border-radius:7px}
+.select{background:var(--paper);max-width:100%}
+select{width:170px;font-weight:600;min-width:0}
+.select button{font:24px/1 var(--serif);color:var(--red);width:44px}
+[aria-pressed=true],#play{background:var(--red);color:white!important;border-radius:5px}
+#compare{font-weight:600;padding:6px 9px;color:var(--red)}
+#desk{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:32px;max-width:max(1120px,calc(178vh - 265px));margin:auto}
+#desk.pair{display:block;max-width:none}
+.pair #reels,.prints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.screen{aspect-ratio:16/9;background:var(--paper);overflow:hidden;border-radius:7px;box-shadow:0 0 0 1px #b989491f}
+.screen.pan{touch-action:none;cursor:grab}
+.screen.pan:active{cursor:grabbing}
+.screen div{position:relative;height:100%;pointer-events:none}
+.screen video,.screen canvas{width:100%;height:100%;position:absolute;inset:0}
+figcaption{padding:6px 2px;font-size:13px}
+.time{gap:12px;max-width:1050px;margin:auto}
+#seek{flex:1;min-width:20px;margin:0;accent-color:var(--red);height:26px;cursor:pointer}
+#tools{margin:8px auto}
+#note{font-size:13px;color:#7c5f4e}
+p{text-align:center}
+aside{border-left:1px solid var(--line);padding-left:20px}
+#clips{overflow:auto;max-height:calc(100dvh - 206px);margin-top:8px;scrollbar-width:thin}
+#clips button{display:flex;justify-content:space-between;text-align:left;gap:4px;align-items:center;width:100%;padding:9px 8px;border-bottom:1px solid var(--line)}
+small{font-size:12px;white-space:nowrap;opacity:.8}
+.pair aside,#boards{padding:20px 0 0;border:0;border-top:1px solid var(--line);margin:26px auto}
+.pair #clips{display:grid;grid-template-columns:repeat(5,1fr);column-gap:18px;max-height:none}
+.prints{text-align:center;margin:18px 0 38px}
+.prints img{display:block;width:100%;margin-bottom:10px;border-radius:6px}
+@media(max-width:1080px){
+  #desk{display:block}
+  aside{display:none}
+  .bar,#tools{gap:7px 9px}
+  button{padding:5px 8px}
+}
+@media(max-width:740px){
+  header{height:56px;font-size:12px}
+  h1{font-size:16px;letter-spacing:.02em}
+  h1 b{font-size:13px;margin-right:6px}
+  .bar,#tools{font-size:13px;gap:6px;margin:9px auto}
+  .bar{display:grid;grid-template-columns:1fr auto}
+  .select,.group{justify-content:center}
+  .select button{width:32px}
+  select{width:100%;max-width:185px}
+  .group button{flex:auto;padding:5px clamp(3px,1.5vw,12px)}
+  #tools .group:first-child{flex:1}
+  #tools .group:last-child{flex-basis:100%}
+  #compare{text-align:center;padding:8px 4px}
+  #wear[hidden]+#compare{grid-column:1/-1;justify-self:center;padding:5px 14px}
+  .pair #reels,.prints{grid-template-columns:1fr;gap:6px}
+  figcaption,.time,#note{font-size:12px}
+  figcaption{padding:3px 0}
+  .time{gap:6px}
+  #tools [data-rate]{min-width:34px}
+  #tools [data-rate="1"]{min-width:42px}
+  #boards{margin:20px auto}
+}
+@media(max-width:390px){.bar{grid-template-columns:minmax(0,1fr) auto}.bar .group button{padding:5px 4px}header a{font-size:11px}}
+@media(max-width:345px){#tools .group:first-child button{padding-inline:3px}}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金绣 · 动作审片册</title>
+<link rel="stylesheet" href="review.css">
+<script defer src="library.js"></script>
+<script defer src="ribbons.js"></script>
+<script defer src="review.js"></script>
+</head>
+<body>
+<header><a href="index.html">← 回到陪伴</a><h1><b>金绣</b>动作审片册</h1><a href="#boards">原画图板 ↓</a></header>
+<main>
+  <div class="bar">
+    <div class="select">
+      <button id="prev" aria-label="上一段">‹</button>
+      <select id="key" aria-label="动作"></select>
+      <button id="next" aria-label="下一段">›</button>
+    </div>
+    <div class="group" role="group" aria-label="片源">
+      <button data-mode="mobile">透明片</button><button data-mode="hd">高清</button><button data-mode="lab">去头</button>
+    </div>
+    <div class="group" id="wear" role="group" aria-label="佩戴数量">
+      <button data-wear="0">无</button><button data-wear="1">一件</button><button data-wear="2">两件</button><button data-wear="3">三件</button>
+    </div>
+    <button id="compare">单掌新旧对照</button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <div id="desk">
+    <section aria-label="审片台">
+      <div id="reels">
+        <figure hidden>
+          <div class="screen"><div><video muted playsinline preload="auto" id="old"></video></div></div>
+          <figcaption><a target="_blank" rel="noopener"></a><span></span></figcaption>
+        </figure>
+        <figure>
+          <div class="screen"><div><video muted playsinline preload="auto" id="movie"></video><canvas width="1280" height="720"></canvas></div></div>
+          <figcaption><a target="_blank" rel="noopener"></a><span></span></figcaption>
+        </figure>
+      </div>
+      <div class="time"><output for="seek" id="frame">F000</output>
+        <input id="seek" type="range" aria-label="逐帧定位" min="0" value="0"><output id="time"></output>
+      </div>
+      <div id="tools">
+        <div class="group">
+          <button id="back" aria-label="上一帧">│◀</button><button id="play">播放</button><button id="step" aria-label="下一帧">▶│</button>
+          <button id="again">重播</button><button id="loop" aria-pressed="false">循环</button>
+        </div>
+        <div class="group" role="group" aria-label="速度">
+          <button data-rate="1" aria-pressed="true">原速</button><button data-rate="0.5">½</button><button data-rate="0.25">¼</button>
+        </div>
+        <div class="group" role="group" aria-label="放大与跟随">
+          <button data-size="1">全幅</button><button data-size="2">2×</button><button data-size="4">4×</button>
+          <button data-focus="head">跟头部</button><button data-focus="feet">跟足部</button>
+        </div>
+      </div>
+      <p id="note"></p>
+    </section>
+    <aside>
+      <div class="caption"><h2>动作目录</h2><small id="count"></small></div>
+      <div id="clips"></div>
+    </aside>
+  </div>
+  <section id="boards">
+    <div class="caption"><h2>原画图板</h2><a href="#desk">回到审片 ↑</a></div>
+    <div class="prints">
+      <a href="directions.jpg" target="_blank" rel="noopener"><img loading="lazy" src="directions.jpg" alt="方向原画">壹　转面与方向 ↗</a>
+      <a href="steps.jpg" target="_blank" rel="noopener"><img loading="lazy" src="steps.jpg" alt="步法原画">贰　步法与支撑 ↗</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

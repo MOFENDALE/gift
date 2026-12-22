@@ -1,0 +1,9 @@
+page{background:#fff4dc;color:#5a251b}
+.page{text-align:center;padding:8vh 0 4vh;background:linear-gradient(#f9daa5,#fff6e4 56%,#fff4dc)}
+.seal{color:#a54223;font-size:28rpx}
+.title{font:600 56rpx/1.8 serif;letter-spacing:6rpx}
+canvas{width:100vw;height:72.7273vw}
+.hint{font-size:28rpx;margin:24rpx auto 36rpx}
+.row{display:flex;margin:14rpx 24rpx}
+button{flex:1;margin:0 6rpx;color:#74321b;background:#fffaef;font-size:30rpx;line-height:88rpx;padding:0}
+.selected{color:#fff8ea;background:#982e1e}
