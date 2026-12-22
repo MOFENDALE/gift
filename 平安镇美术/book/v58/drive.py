@@ -33,7 +33,7 @@ ROUTES = {
     "back": (96, "away", "distant"),
     "seek": (62, "distant", "far"),
     "approach": (102, "far", "front"),
-    "quiet": (243,"front","front"),
+    "quiet": (243, "front", "front"),
     "watch": (186, "front", "front"),
     "sniff": (84, "front", "front"),
     "hello": (66, "front", "front"),
@@ -89,8 +89,10 @@ def swings(key, n):
         for i, (a, b) in enumerate([(20, 37), (16, 32), (21, 36), (14, 31)]):
             slots[i].append((a, b))
     elif key == "lantern":
-        for i, a in zip((1, 2, 3, 0, 1, 3, 0, 1, 2, 3), (6, 13, 21, 28, 35, 59, 66, 75, 82, 89)):
-            slots[i].append((a,a+11))
+        for i, a in zip(
+            (1, 2, 3, 0, 1, 3, 0, 1, 2, 3), (6, 13, 21, 28, 35, 59, 66, 75, 82, 89)
+        ):
+            slots[i].append((a, a + 11))
     elif key == "run":
         for j in range(5):
             a = 2 + 7 * j
@@ -122,14 +124,14 @@ def plan(key):
         h = a[0] + (b[0] - a[0]) * ease((f - 3) / (n - 21))
         pelvis = a[0] + (b[0] - a[0]) * ease((f - 10) / (n - 16))
         shoulder = a[0] + (b[0] - a[0]) * ease((f - 5) / (n - 16))
-        if key=="lantern":
-            p.yaw+=1.07*bell(f,7,49,100)
-            h+=1.19*bell(f,3,42,93)
-            pelvis+=1.08*bell(f,12,55,101)
-            shoulder+=1.1*bell(f,6,49,98)
-            p.dx+=87*bell(f,6,50,102)
-            p.dy-=12*bell(f,6,50,102)
-            p.scale-=.081*bell(f,6,50,102)
+        if key == "lantern":
+            p.yaw += 1.07 * bell(f, 7, 49, 100)
+            h += 1.19 * bell(f, 3, 42, 93)
+            pelvis += 1.08 * bell(f, 12, 55, 101)
+            shoulder += 1.1 * bell(f, 6, 49, 98)
+            p.dx += 87 * bell(f, 6, 50, 102)
+            p.dy -= 12 * bell(f, 6, 50, 102)
+            p.scale -= 0.081 * bell(f, 6, 50, 102)
         p.turn = min(p.yaw, 2)
         p.hip = shape(pelvis)[:2]
         p.chest = shape(shoulder)[2:4]
@@ -152,9 +154,13 @@ def plan(key):
                 xy = local(p, foot)
                 p.feet[i] = (xy, 0.0)
                 p.ground[i] = xy[1]
+                # The short terminal stance has to finish unloading before
+                # the next clip takes over, with the toes still planted.
+                release = min(5, b - a) if b == n - 1 else 5
+                push = min(4, b - a) if a == 0 and key in ("run", "walk") else 4
                 p.contact[i] = [
-                    max(0, 1 - (b - f) / 4) if b < n - 1 else 0,
-                    max(0, 1 - (f - a) / 5) if a > 0 else 0,
+                    max(0, 1 - (b - f) / push) if b < n - 1 else 0,
+                    max(0, 1 - (f - a) / release) if a > 0 else 0,
                 ]
         for a, b in steps:
             lo, hi = [project(frames[t], frames[t].feet[i][0]) for t in [a, b]]
@@ -213,7 +219,7 @@ def plan(key):
                 q[0] += (-1 if i < 2 else 1) * lift * 26
             p.lid = bell(f, 32, 35, 40)
             p.mood = "impact"
-        if key in ("quiet","watch", "sniff", "hello", "nose", "petface"):
+        if key in ("quiet", "watch", "sniff", "hello", "nose", "petface"):
             expression(p, key, f, n)
         else:
             p.face[4] = (
@@ -242,19 +248,29 @@ def plan(key):
 
 def expression(p, key, t, n):
     look, ear, lean, low, eye, smile = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-    if key=="quiet":
+    if key == "quiet":
         # A faint intake underneath an almost stationary gaze. The second
         # exhalation takes longer and the head follows the shoulder late.
-        p.chest[1]-=6*bell(t,0,29,72)+5*bell(t,83,109,165)+7*bell(t,175,205,240)
-        p.chest[0]+=4*bell(t,21,58,137)
-        p.hip[0]-=4*bell(t,34,65,152)
-        low=-2.6*bell(t,6,31,76)+3.2*bell(t,95,132,162)-2.2*bell(t,182,208,242)
-        eye=bell(t,44,47,52)+bell(t,136,139,145)+.7*bell(t,148,150,154)
-        look=.34*bell(t,69,78,111)-.48*bell(t,164,172,210)
-        ear=-6*bell(t,62,67,73)+3.5*bell(t,71,75,82)
-        lean=2.7*bell(t,168,188,225)
-        p.face[6]-=.17*bell(t,74,100,158)
-        p.face[5]=-.2*bell(t,66,74,94)
+        p.chest[1] -= (
+            6 * bell(t, 0, 29, 72)
+            + 5 * bell(t, 83, 109, 165)
+            + 7 * bell(t, 175, 205, 240)
+        )
+        p.chest[0] += 4 * bell(t, 21, 58, 137)
+        p.hip[0] -= 4 * bell(t, 34, 65, 152)
+        low = (
+            -2.6 * bell(t, 6, 31, 76)
+            + 3.2 * bell(t, 95, 132, 162)
+            - 2.2 * bell(t, 182, 208, 242)
+        )
+        eye = (
+            bell(t, 44, 47, 52) + bell(t, 136, 139, 145) + 0.7 * bell(t, 148, 150, 154)
+        )
+        look = 0.34 * bell(t, 69, 78, 111) - 0.48 * bell(t, 164, 172, 210)
+        ear = -6 * bell(t, 62, 67, 73) + 3.5 * bell(t, 71, 75, 82)
+        lean = 2.7 * bell(t, 168, 188, 225)
+        p.face[6] -= 0.17 * bell(t, 74, 100, 158)
+        p.face[5] = -0.2 * bell(t, 66, 74, 94)
     if key == "watch":
         look = -bell(t, 28, 41, 80) + 0.8 * bell(t, 86, 108, 163)
         ear = 12 * bell(t, 15, 21, 32) - 7 * bell(t, 76, 80, 90)
@@ -304,10 +320,10 @@ def expression(p, key, t, n):
 
 def pose(key, f):
     p = deepcopy(plan(LEFT.get(key, key))[f])
-    p.sign = -1 if key in LEFT or key=="lantern" else 1
-    if key=="lantern":
-        p.ear+=13*bell(f,37,44,57)
-        p.face[1]-=16*bell(f,36,50,69)
-        p.face[3]-=6*bell(f,37,47,60)
-        p.face[4]=.82*bell(f,0,7,30)-.9*bell(f,48,56,85)
+    p.sign = -1 if key in LEFT or key == "lantern" else 1
+    if key == "lantern":
+        p.ear += 13 * bell(f, 37, 44, 57)
+        p.face[1] -= 16 * bell(f, 36, 50, 69)
+        p.face[3] -= 6 * bell(f, 37, 47, 60)
+        p.face[4] = 0.82 * bell(f, 0, 7, 30) - 0.9 * bell(f, 48, 56, 85)
     return p

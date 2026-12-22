@@ -137,7 +137,8 @@ def frame(key, p, w, bg, lab=False):
         return img
     if key in OLD:
         import companion
-        return companion.layer(companion.standing(p),w,bg)
+
+        return companion.layer(companion.standing(p), w, bg)
     import eyes
 
     return produce.layer(p, w, bg, stage.blank if lab else eyes.face)
