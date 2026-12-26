@@ -1,0 +1,4 @@
+# Keep generated text and its templates reproducible across Windows checkouts.
+web.tmpl text eol=lf
+sample/** text=auto eol=lf
+sample/app/assets/* -text !eol

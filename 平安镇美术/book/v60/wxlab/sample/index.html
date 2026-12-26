@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>平安镇 · 六狮迎春画布试样</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--px:min(.133333333vw,.72px);background:#263934}
+body{max-width:540px;margin:auto;font-family:"KaiTi","STKaiti",serif;min-height:100vh}
+button{cursor:pointer;font-family:inherit}
+.court,.strip{user-select:none}
+button:focus-visible{outline:2px solid #16564c}
+canvas{touch-action:manipulation}
+</style>
+<body>
+<div class="page">
+  <div class="mast"><img class="mark" src="app/assets/town.png" mode="scaleToFill" /><text>丁未 · 六狮迎春</text></div>
+  <div class="row tabs">
+    <button wx:for="{{family}}" wx:key="id" class="{{lion===item.id?'chosen':''}}" data-kind="lion" data-value="{{item.id}}" bindtap="act">{{item.name}} · {{item.short}}</button>
+  </div>
+  <div class="court">
+    <img src="app/assets/yard.jpg" mode="scaleToFill" class="yard" />
+    <canvas type="2d" id="stage" bindtouchstart="touch" bindtouchend="release" bindtouchcancel="cancel" aria-label="轻点醒狮打招呼"></canvas>
+  </div>
+  <div class="notice" bindtap="retry" aria-live="polite">{{hint}}</div>
+  <div class="row moves">
+    <button data-kind="turn" bindtap="act">向左转</button>
+    <button data-kind="tap" bindtap="act">打招呼</button>
+    <button data-kind="right" bindtap="act">向右转</button>
+  </div>
+  <div class="caption">挑一件新春挂饰</div>
+  <div class="choices">
+    <button wx:for="{{names}}" wx:key="*this" data-kind="index" data-value="{{index}}" bindtap="act" class="{{index===dataIndex?'chosen':''}}">
+      <div class="crop"><img mode="scaleToFill" class="strip" style="left:-{{index*2.25}}em" src="app/assets/thumbs.png" /></div>{{item}}
+    </button>
+  </div>
+  <div class="row places">
+    <button wx:for="{{slots}}" wx:key="*this" class="{{index===slot?'chosen':''}}" data-kind="slot" data-value="{{index}}" bindtap="act">{{item}}<text>{{wear[index]===-1?'未佩戴':names[wear[index]]}}</text></button>
+  </div>
+  <div class="row actions">
+    <button data-kind="remove" bindtap="act">取下</button>
+    <button class="give" data-kind="give" bindtap="act">试赠 · {{names[dataIndex]}}</button>
+  </div>
+  <div class="foot">本机体验 · 礼物仅作试戴</div>
+</div>
+
+<script>window.module={}</script>
+<script src="app/frames.js"></script>
+<script src="browser.js"></script>
+<script src="app/pages/stage.js"></script>
+</body></html>

@@ -1,0 +1,8 @@
+{
+  "pages": ["pages/stage"],
+  "window": {
+    "navigationBarTitleText": "平安镇 · 六狮迎春试样",
+    "navigationBarBackgroundColor": "#fff1d3",
+    "backgroundColor": "#fff1d3"
+  }
+}

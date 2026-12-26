@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="mast"><image class="mark" src="/assets/town.png" mode="scaleToFill" /><text>丁未 · 六狮迎春</text></view>
+  <view class="row tabs">
+    <button wx:for="{{family}}" wx:key="id" class="{{lion===item.id?'chosen':''}}" data-kind="lion" data-value="{{item.id}}" bindtap="act">{{item.name}} · {{item.short}}</button>
+  </view>
+  <view class="court">
+    <image src="/assets/yard.jpg" mode="scaleToFill" class="yard" />
+    <canvas type="2d" id="stage" bindtouchstart="touch" bindtouchend="release" bindtouchcancel="cancel" aria-label="轻点醒狮打招呼"></canvas>
+  </view>
+  <view class="notice" bindtap="retry" aria-live="polite">{{hint}}</view>
+  <view class="row moves">
+    <button data-kind="turn" bindtap="act">向左转</button>
+    <button data-kind="tap" bindtap="act">打招呼</button>
+    <button data-kind="right" bindtap="act">向右转</button>
+  </view>
+  <view class="caption">挑一件新春挂饰</view>
+  <view class="choices">
+    <button wx:for="{{names}}" wx:key="*this" data-kind="index" data-value="{{index}}" bindtap="act" class="{{index===dataIndex?'chosen':''}}">
+      <view class="crop"><image mode="scaleToFill" class="strip" style="left:-{{index*2.25}}em" src="/assets/thumbs.png" /></view>{{item}}
+    </button>
+  </view>
+  <view class="row places">
+    <button wx:for="{{slots}}" wx:key="*this" class="{{index===slot?'chosen':''}}" data-kind="slot" data-value="{{index}}" bindtap="act">{{item}}<text>{{wear[index]===-1?'未佩戴':names[wear[index]]}}</text></button>
+  </view>
+  <view class="row actions">
+    <button data-kind="remove" bindtap="act">取下</button>
+    <button class="give" data-kind="give" bindtap="act">试赠 · {{names[dataIndex]}}</button>
+  </view>
+  <view class="foot">本机体验 · 礼物仅作试戴</view>
+</view>

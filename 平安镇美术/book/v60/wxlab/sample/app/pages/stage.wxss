@@ -1,0 +1,36 @@
+page{background:#fff1d3;color:#622f25;font-family:serif}
+.page{margin:0 auto;text-align:center;max-width:540px;padding:0 0 12rpx;background:#fff1d3}
+.mast,.row,.choices{display:flex;align-items:center}
+.mast{justify-content:space-between;text-align:left;letter-spacing:4rpx;color:#85431d;font-size:25rpx;height:70rpx;margin:0 36rpx}
+.mark{width:157rpx;height:49rpx}
+.row,.choices{margin:0 24rpx}
+button{font-family:inherit;font-size:28rpx;line-height:1.3;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;background:#fff8e6;color:#662f1b;padding:0;margin:0 6rpx;border-radius:14rpx;border:2rpx solid #daae73;overflow:hidden;height:84rpx}
+button::after{border:0}
+.chosen{color:#89271a;font-weight:bold;background:#ffebc0;border-color:#b75229}
+.tabs{margin:0;position:relative;z-index:1}
+.tabs button{border:none;margin:0;border-radius:0;height:74rpx;background:transparent;font-size:31rpx;letter-spacing:2rpx}
+.tabs .chosen{background:#94331d;color:#fff5d7}
+.court{height:80vw;max-height:432px;position:relative;overflow:hidden}
+.yard{width:100%;height:90vw;max-height:486px;position:absolute;left:0;bottom:0}
+#stage{width:112%;height:63vw;max-height:340.2px;position:absolute;left:-5%;bottom:7.2vw}
+.notice{height:64rpx;line-height:64rpx;font-size:27rpx;letter-spacing:1rpx;color:#72452c}
+.moves button{height:80rpx;background:transparent;color:#275c53;border-color:#84aa95}
+.caption{font-size:29rpx;letter-spacing:5rpx;color:#784726;height:86rpx;line-height:86rpx}
+.caption::before,.caption::after{content:"";display:inline-block;vertical-align:middle;width:84rpx;border-top:2rpx solid #d2a061;margin:0 20rpx}
+.choices{flex-wrap:wrap;justify-content:space-between;margin:0 30rpx}
+.choices button{margin:0 0 12rpx;flex:none;width:23.7%;height:142rpx;font-size:24rpx}
+.crop{width:2.25em;height:3.62em;position:relative;overflow:hidden;margin:0 auto 2rpx}
+.strip{position:absolute;top:-.18em;width:18em;height:3.9375em}
+.places{margin:6rpx 24rpx 20rpx}
+.places button{height:97rpx;font-size:27rpx}
+.places text{display:block;font-size:22rpx;font-weight:400;color:#875535}
+.actions .give{flex:2;background:#982d1c;border-color:#982d1c;color:#fff5d7}
+.foot{font-size:23rpx;padding:16rpx 0;color:#825a39}
+@media (max-width:540px) and (min-aspect-ratio: 1/2){
+  .court{height:72vw}
+  #stage{bottom:4vw}
+  .caption{height:60rpx;line-height:60rpx}
+}
+@media (min-width:541px){
+  #stage{bottom:39px}
+}

@@ -1,0 +1,171 @@
+{
+  "packaged": 1816248,
+  "drawn": 120,
+  "visibility": {
+    "exposed": 96,
+    "hidden": 40,
+    "partial": 8
+  },
+  "limits": [
+    41,
+    9,
+    278,
+    160
+  ],
+  "cold": 5517312,
+  "liveBytes": 8282112,
+  "canvas": 921600,
+  "timing": [
+    [
+      "/assets/bands.png",
+      7.38
+    ],
+    [
+      "/assets/red-idle.png",
+      2.61
+    ],
+    [
+      "/assets/red-tap.png",
+      2.6
+    ],
+    [
+      "/assets/red-gift.png",
+      3.16
+    ],
+    [
+      "/assets/red-gift.png",
+      2.35
+    ],
+    [
+      "/assets/red-gift.png",
+      3.15
+    ],
+    [
+      "/assets/red-turn.png",
+      2.84
+    ],
+    [
+      "/assets/red-right.png",
+      3.3
+    ],
+    [
+      "/assets/red-gift.png",
+      3.14
+    ],
+    [
+      "/assets/red-gift.png",
+      3.18
+    ],
+    [
+      "/assets/red-gift.png",
+      3.35
+    ],
+    [
+      "/assets/red-gift.png",
+      2.97
+    ],
+    [
+      "/assets/red-gift.png",
+      2.36
+    ],
+    [
+      "/assets/red-gift.png",
+      2.49
+    ],
+    [
+      "/assets/red-gift.png",
+      3.25
+    ],
+    [
+      "/assets/red-gift.png",
+      3
+    ],
+    [
+      "/assets/red-gift.png",
+      2.63
+    ],
+    [
+      "/assets/pink-idle.png",
+      3
+    ],
+    [
+      "/assets/pink-tap.png",
+      3.04
+    ],
+    [
+      "/assets/pink-gift.png",
+      4.33
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.38
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.19
+    ],
+    [
+      "/assets/pink-turn.png",
+      3.13
+    ],
+    [
+      "/assets/pink-right.png",
+      2.77
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.03
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.03
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.2
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.38
+    ],
+    [
+      "/assets/pink-gift.png",
+      2.93
+    ],
+    [
+      "/assets/pink-gift.png",
+      2.75
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.12
+    ],
+    [
+      "/assets/pink-gift.png",
+      2.89
+    ],
+    [
+      "/assets/pink-gift.png",
+      2.66
+    ],
+    [
+      "/assets/pink-idle.png",
+      2.51
+    ],
+    [
+      "/assets/pink-gift.png",
+      3.13
+    ],
+    [
+      "/assets/pink-tap.png",
+      2.72
+    ]
+  ],
+  "rgbaEstimate": {
+    "ui": 1964424,
+    "idle": 8403336,
+    "action": 11168136,
+    "all": 33286536
+  },
+  "same": true
+}

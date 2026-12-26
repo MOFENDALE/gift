@@ -1,0 +1,8 @@
+{
+  "projectname": "pingan-2027-wxlab",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "app/",
+  "libVersion": "3.8.0",
+  "setting": { "es6": true }
+}

@@ -1,0 +1,1138 @@
+{
+  "screens": [
+    {
+      "width": 390,
+      "height": 844,
+      "first": 295,
+      "initial": [
+        "town.png",
+        "yard.jpg",
+        "thumbs.png",
+        "bands.png",
+        "red-idle.png"
+      ],
+      "measure": {
+        "width": 390,
+        "height": 844,
+        "ratio": 1.7778555075044518,
+        "buttons": true
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "first": 46,
+      "initial": [
+        "town.png",
+        "yard.jpg",
+        "thumbs.png",
+        "bands.png",
+        "red-idle.png"
+      ],
+      "measure": {
+        "width": 320,
+        "height": 627,
+        "ratio": 1.777786389707022,
+        "buttons": true
+      }
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "first": 29,
+      "initial": [
+        "town.png",
+        "yard.jpg",
+        "thumbs.png",
+        "bands.png",
+        "red-idle.png"
+      ],
+      "measure": {
+        "width": 430,
+        "height": 932,
+        "ratio": 1.7778162311818653,
+        "buttons": true
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "first": 34,
+      "initial": [
+        "town.png",
+        "yard.jpg",
+        "thumbs.png",
+        "bands.png",
+        "red-idle.png"
+      ],
+      "measure": {
+        "width": 844,
+        "height": 1122,
+        "ratio": 1.777833915120338,
+        "buttons": true
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "first": 30,
+      "initial": [
+        "town.png",
+        "yard.jpg",
+        "thumbs.png",
+        "bands.png",
+        "red-idle.png"
+      ],
+      "measure": {
+        "width": 1366,
+        "height": 1122,
+        "ratio": 1.777833915120338,
+        "buttons": true
+      }
+    }
+  ],
+  "version": "153.0.8010.12",
+  "engine": "Chromium headless shell, single-process",
+  "frames": [
+    {
+      "key": "idle",
+      "lion": "red",
+      "i": 0,
+      "t": 295,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 467,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 1,
+      "t": 882,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 0,
+      "t": 984,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 1,
+      "t": 1232,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 2,
+      "t": 1499,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 3,
+      "t": 1666,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 4,
+      "t": 1883,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 5,
+      "t": 2165,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 6,
+      "t": 2399,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 7,
+      "t": 2632,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 8,
+      "t": 2767,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 9,
+      "t": 2932,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 10,
+      "t": 3199,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "tap",
+      "lion": "pink",
+      "i": 11,
+      "t": 3466,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 3499,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 0,
+      "t": 3667,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 1,
+      "t": 4082,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 2,
+      "t": 4415,
+      "wear": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 3,
+      "t": 4449,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 4,
+      "t": 4816,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 5,
+      "t": 5215,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 6,
+      "t": 5682,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 7,
+      "t": 6182,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 8,
+      "t": 6515,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 9,
+      "t": 6816,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 10,
+      "t": 7166,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 11,
+      "t": 7649,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 7682,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 0,
+      "t": 7849,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 1,
+      "t": 8265,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 2,
+      "t": 8599,
+      "wear": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 3,
+      "t": 8632,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 4,
+      "t": 8999,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 5,
+      "t": 9399,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 6,
+      "t": 9865,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 7,
+      "t": 10365,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 8,
+      "t": 10699,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 9,
+      "t": 10999,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 10,
+      "t": 11365,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 11,
+      "t": 11832,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 11865,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 0,
+      "t": 12033,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 1,
+      "t": 12432,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 2,
+      "t": 12782,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 3,
+      "t": 12816,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 4,
+      "t": 13182,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 5,
+      "t": 13582,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 6,
+      "t": 14049,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 7,
+      "t": 14533,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 8,
+      "t": 14882,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 9,
+      "t": 15182,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 10,
+      "t": 15532,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "gift",
+      "lion": "pink",
+      "i": 11,
+      "t": 16016,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 16032,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 0,
+      "t": 16100,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 1,
+      "t": 16381,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 2,
+      "t": 16649,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 3,
+      "t": 16915,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 4,
+      "t": 17114,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 5,
+      "t": 17248,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 6,
+      "t": 17315,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 7,
+      "t": 17381,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 8,
+      "t": 17415,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 9,
+      "t": 17549,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 10,
+      "t": 17948,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "turn",
+      "lion": "pink",
+      "i": 11,
+      "t": 18382,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 18415,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 0,
+      "t": 18483,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 1,
+      "t": 18765,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 2,
+      "t": 19032,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 3,
+      "t": 19298,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 4,
+      "t": 19498,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 5,
+      "t": 19632,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 6,
+      "t": 19698,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 7,
+      "t": 19765,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 8,
+      "t": 19799,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 9,
+      "t": 19931,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 10,
+      "t": 20331,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "right",
+      "lion": "pink",
+      "i": 11,
+      "t": 20765,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "pink",
+      "i": 0,
+      "t": 20798,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "red",
+      "i": 0,
+      "t": 20866,
+      "wear": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "idle",
+      "lion": "red",
+      "i": 0,
+      "t": 20966,
+      "wear": [
+        7,
+        1,
+        -1
+      ]
+    }
+  ],
+  "inputs": [
+    [
+      "stage",
+      "",
+      401
+    ],
+    [
+      "lion",
+      "pink",
+      452
+    ],
+    [
+      "index",
+      "0",
+      567
+    ],
+    [
+      "index",
+      "1",
+      618
+    ],
+    [
+      "index",
+      "2",
+      667
+    ],
+    [
+      "index",
+      "3",
+      717
+    ],
+    [
+      "index",
+      "4",
+      767
+    ],
+    [
+      "index",
+      "5",
+      817
+    ],
+    [
+      "index",
+      "6",
+      866
+    ],
+    [
+      "index",
+      "7",
+      917
+    ],
+    [
+      "stage",
+      "",
+      967
+    ],
+    [
+      "right",
+      "",
+      1017
+    ],
+    [
+      "slot",
+      "0",
+      3550
+    ],
+    [
+      "index",
+      "7",
+      3600
+    ],
+    [
+      "give",
+      "",
+      3650
+    ],
+    [
+      "slot",
+      "1",
+      7734
+    ],
+    [
+      "index",
+      "1",
+      7783
+    ],
+    [
+      "give",
+      "",
+      7833
+    ],
+    [
+      "slot",
+      "2",
+      11916
+    ],
+    [
+      "index",
+      "2",
+      11966
+    ],
+    [
+      "give",
+      "",
+      12017
+    ],
+    [
+      "turn",
+      "",
+      16083
+    ],
+    [
+      "right",
+      "",
+      18467
+    ],
+    [
+      "lion",
+      "red",
+      20850
+    ],
+    [
+      "remove",
+      "",
+      20966
+    ]
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "lion": "red",
+    "clip": "idle",
+    "video": {
+      "bytes": 13251116,
+      "sha256": "7f1a4af5bbb2f9f0339f6eb7db785e75187751a897acae9d2675804a8b456010"
+    },
+    "atlas": {
+      "bytes": 156855,
+      "sha256": "84da0852e692a4a3008994f193fa900695b3278360688a7020dff16ce2565dda"
+    }
+  },
+  {
+    "lion": "red",
+    "clip": "tap",
+    "video": {
+      "bytes": 1444903,
+      "sha256": "39a2bc4194f3df52fba94b67dbe4fa37f315faa4656ea01079b2caf9443437d8"
+    },
+    "atlas": {
+      "bytes": 167360,
+      "sha256": "716d5e464715e3180c51336f139a19a6d8646b6f65940d44034f92190afe523b"
+    }
+  },
+  {
+    "lion": "red",
+    "clip": "turn",
+    "video": {
+      "bytes": 1437150,
+      "sha256": "c7d42eba46d063bf4166121539e685925d0b4d11a7a4f5ead2f240f968b2bdcd"
+    },
+    "atlas": {
+      "bytes": 145828,
+      "sha256": "f133e78b71dd63243fa27262dafde741d371851802a5fe3bfb714d212a96fb53"
+    }
+  },
+  {
+    "lion": "red",
+    "clip": "right",
+    "video": {
+      "bytes": 1429057,
+      "sha256": "057d3bd89d18533e7448c6ba04003dc17284aecb7b5f7f095bb28964b580b9cd"
+    },
+    "atlas": {
+      "bytes": 146119,
+      "sha256": "d3e069ccb2542040d30fdae8c3aa7222cb19d0fc37b7c15a25801fab1ae960b7"
+    }
+  },
+  {
+    "lion": "red",
+    "clip": "gift",
+    "video": {
+      "bytes": 2281570,
+      "sha256": "385450547c1ce11c0b1e2635f589d1227e2b9fbe015a1e066ecd403d8bba381c"
+    },
+    "atlas": {
+      "bytes": 163485,
+      "sha256": "fda34ea72dc8be028389dd72d7a5546b1ac6169b01afc76e5859c6b271316d8e"
+    }
+  },
+  {
+    "lion": "pink",
+    "clip": "idle",
+    "video": {
+      "bytes": 13132203,
+      "sha256": "fda11d81761420d9fb138bc3359d58dd0181b29c0b5987c5db71a26dab2cf529"
+    },
+    "atlas": {
+      "bytes": 165430,
+      "sha256": "332faf9680df9ab18f335a91fbfa513e2e74d2c37053acf749fe0726725446cd"
+    }
+  },
+  {
+    "lion": "pink",
+    "clip": "tap",
+    "video": {
+      "bytes": 1470413,
+      "sha256": "5b97c865d7e2ed1d19ba812d824768b890138d2f6b3111cddc51a35663e23dd1"
+    },
+    "atlas": {
+      "bytes": 175425,
+      "sha256": "a21641c4ebb0c261555e416b3ebaf5612b1a8eb37e8339a08f479c221e19a94e"
+    }
+  },
+  {
+    "lion": "pink",
+    "clip": "turn",
+    "video": {
+      "bytes": 1367841,
+      "sha256": "15aa3a4b9e6182c1c57b55b6d4828498a9364580775a6325e3a1ba617d6fb555"
+    },
+    "atlas": {
+      "bytes": 150202,
+      "sha256": "4c8b9ef3fd4f6537d73203e0fdf63ea3f4a431e6de8b868931c0f02b75758d22"
+    }
+  },
+  {
+    "lion": "pink",
+    "clip": "right",
+    "video": {
+      "bytes": 1368032,
+      "sha256": "6425ed8d085d74e52ff99c7787e0579e6ed73993bd91eab70ddd844cdce08ff0"
+    },
+    "atlas": {
+      "bytes": 150663,
+      "sha256": "9f034b6031ecd8336f2ccbf6d0448176987b956633a0cab9eb8396a08dd2b6ae"
+    }
+  },
+  {
+    "lion": "pink",
+    "clip": "gift",
+    "video": {
+      "bytes": 2343313,
+      "sha256": "860c08e554f36bbd00a734ad0328a9d4d08b77239ddaf44e3a38e7d02d9a8543"
+    },
+    "atlas": {
+      "bytes": 168839,
+      "sha256": "f9b1e15d4cc4f5bdb635a5a0495eec9bda0dc88d6aeb2fa173e23541608a0909"
+    }
+  }
+]

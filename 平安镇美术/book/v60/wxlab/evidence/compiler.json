@@ -1,0 +1,25 @@
+{
+    "tool":  "WeChat DevTools 2.02.2612010",
+    "day":  "2026-12-26",
+    "target":  "individual template and stylesheet",
+    "results":  [
+                    {
+                        "compiler":  "wcc",
+                        "version":  "v0.5vv_20211229_syb_scopedata",
+                        "input":  "./pages/stage.wxml",
+                        "sha256":  "71456B90CE874EF1CFCA30AC365C4F9B172F2443484818A8190EC2981911BA32",
+                        "exit":  0,
+                        "outputBytes":  43872,
+                        "outputSha256":  "B3C503016CD566235B7F689344201DE19B73D35E097711149D2C300B045398E0"
+                    },
+                    {
+                        "compiler":  "wcsc",
+                        "version":  "v0.4me_20200724_db",
+                        "input":  "./pages/stage.wxss",
+                        "sha256":  "E480729A500693CC4C4FA583DC7E1DE479BBD6C6801B0D4E9D815D8BF9E63DA4",
+                        "exit":  0,
+                        "outputBytes":  3209,
+                        "outputSha256":  "FEDE25615E8016F8581B9C7CA2865BADF8F716884651DBEACC39663FA6179052"
+                    }
+                ]
+}
