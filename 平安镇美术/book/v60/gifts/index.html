@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c40">
+<title>平安镇 · 春绣八珍</title>
+<link rel="stylesheet" href="gifts.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html" aria-label="回到平安镇"><img src="../../v57/marks/B.svg" alt="平安镇"></a>
+  <nav aria-label="画册章节"><a href="#items">八件绣饰</a><a href="#cards">两封春信</a><a href="../index.html#home">去小院</a></nav>
+</header>
+<main>
+  <section id="items" aria-labelledby="catalog">
+    <div class="intro"><div><small>丁未新春　·　醒狮佩饰谱</small><h1 id="catalog">春绣八珍</h1></div>
+      <p>从下方选一件，看它的长饰与小扣。<br>点一下扣头，试试穗子怎样摆动。</p></div>
+    <div id="case" aria-label="八款挂饰"></div>
+    <div class="specimen">
+      <button id="pendant" aria-label="轻碰长饰，看穗子回摆"><canvas width="460" height="558"></canvas></button>
+      <div class="caption" aria-live="polite"><small id="number"></small><h2 id="name"></h2><p id="craft"></p><p id="wish"></p></div>
+      <figure><canvas id="brooch" width="240" height="240"></canvas><figcaption>福扣</figcaption></figure>
+      <button id="try">试在左带上</button>
+    </div>
+  </section>
+  <section id="cards" aria-labelledby="letters">
+    <div class="intro"><div><small>平安镇　·　微信消息预览</small><h2 id="letters">两封春信</h2></div>
+      <p>一张邀亲友系彩，一张请醒狮拜年。<br>只在这页试样，不会发送或改变小院里的装扮。</p></div>
+    <div class="proof">
+      <form autocomplete="off">
+        <label class="wide">选一头狮<select id="lion"></select></label>
+        <label>狮名<input id="nick" value="金绣" maxlength="12"></label>
+        <label>落款<input id="from" value="阿宁" maxlength="12"></label>
+        <label class="wide">拜年对象<input id="to" value="阿梅" maxlength="12"></label>
+        <div class="slots wide"><label>左带<select></select></label><label>右带<select></select></label><label>福扣<select></select></label></div>
+        <button type="button" id="empty">全部取下</button><button type="reset">恢复原样</button>
+      </form>
+      <div class="chat" aria-label="两类消息卡片">
+        <article><div id="invite"></div><button type="button" data-open="invite">放大邀请卡</button></article>
+        <article><div id="letter"></div><button type="button" data-open="letter">放大拜年卡</button></article>
+      </div>
+    </div>
+    <p id="warning" role="alert"></p>
+  </section>
+</main>
+<footer>平安镇 · 六狮迎春 <a href="#items">回到挂饰谱</a></footer>
+<dialog id="detail"><div><span id="detail-title"></span><button aria-label="关闭大图" id="close">关闭</button></div>
+  <img alt="" id="image"><a id="download">保存卡面原图</a>
+</dialog>
+<script src="../family.js"></script>
+<script src="ornaments.js"></script>
+<script src="cards.js"></script>
+<script src="book.js"></script>
+</body>
+</html>
