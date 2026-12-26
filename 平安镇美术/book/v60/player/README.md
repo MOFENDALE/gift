@@ -20,6 +20,14 @@ const player = LionPlayer.mount(stage, {
 - `dress(wear)` 传三个整数，各为 0 至 7 或空位 −1。每次以 1280 × 720 原坐标和当前片的同帧轨迹调用画笔。帧号从零起，容器的 `data-lion`、`data-clip`、`data-frame` 供同页读取。`mute(true)` 静音，自动播放受限降为静音并发出 `lionmuted`。
 - 弹层用 `pause()`、`play()`，隐藏标签会停绘。离开页面调用 `destroy()`，取消触控、回调和定时器并卸下媒体。挂到同一容器会自动清旧实例。缺片事件 `lionmissing` 携带 `{lion,key}`。缺少回程时不进该转向，未交付的专场不借别款。
 
+## 拜年专场起播
+
+仅 `greet` 的 1280 × 720 挂饰画布向浏览器传 `willReadFrequently: true`，用于缓解远侧挂饰在 F028 首次完整露出时的停顿。视频、画幅和其余模式不变。Node 自检查五种模式的画布尺寸和参数。Edge 复测可用霜雪佩戴 142 组合或仅在右侧佩戴琉璃长明，观察 F028 前后的实际呈现间隔。
+
+在收信页可先选锣鼓，再点「迎狮入门」。`greet` 先显示本狮专场海报，首格解码后把暂停的视频和 F000 挂饰一起显示。等视频首帧回调、可继续解码且连续四次绘制稳定，才调用原片的 `play()`。挂饰继续按视频时间跟随。声音来自同一个 WebM，演出中途改为有声时，设备开启音频输出仍可能短暂停顿。
+
+若浏览器暂停时不回报首帧，累计约 250 毫秒绘制时间后仅检查画面稳定性。低刷新屏连续约 1 秒未达到条件时，交给浏览器起播。每次绘制间隔最多计 40 毫秒，首屏合成阻塞时实际等待可能更久。隐藏页面、弹层暂停会取消这次检查，回来再等稳定。已经开播的影片恢复时从暂停处继续。跳到读信页会销毁播放器，取消尚未开始的演出。
+
 ## 首段和接点
 
 `home` 优先取本狮的 `LionFilms.get(lion,'intro')`。它是静听的 F000–089，与 `idle` 共用前 90 个挂点，舞台仍记为 idle。无短片或无法打开时才读同狮整段。无触碰时在 F064 开始预备下一段，到 F080 附近的中性姿态接下一个站姿动作。开场互动优先，F044 正合眼时若抚头，先播至 F079 再转受抚。首次触碰可直接打断尚在加载的待机。
@@ -39,14 +47,16 @@ const player = LionPlayer.mount(stage, {
 
 ## 复验
 
-[check.cjs](check.cjs) 默认只用 Node。六狮三景推演 12,600 个动作接点，45 个日常动作均可到达，另 1 个探掌只供审片。[lifecycle.cjs](lifecycle.cjs) 用模拟媒体事件驱动正式播放器，核对短片预读、缺片回落、换人、销毁、降动效和佩戴时码，不解码影片。
+[check.cjs](check.cjs) 默认只用 Node。六狮三景推演 12,600 个动作接点，45 个日常动作均可到达，另 1 个探掌只供审片。[lifecycle.cjs](lifecycle.cjs) 模拟首屏长停、回调迟到、暂停、隐藏、跳读和自动播放被拒，另核短片预读、缺片回落、换人、销毁、降动效和佩戴时码，不解码影片。
 
 ```powershell
 node 平安镇美术/book/v60/player/check.cjs
-. E:/礼临时工作区/V44/start.ps1
+# 使用已安装的 Playwright。若未在当前工程安装，请将 NODE_PATH 指向其所在的 node_modules。
 $env:LION_PROOF = $env:TEMP = $env:TMP = (New-Item -ItemType Directory -Force E:/礼临时工作区/V60/player).FullName
 node 平安镇美术/book/v60/player/check.cjs --edge
 node 平安镇美术/book/v60/player/check.cjs --edge --touch
 ```
 
 浏览器检查用本机 Playwright，默认 Edge 离线单页。可选环境变量 `LION_SHELL` 指向本机已安装的 Chromium headless shell，改用低内存单进程，仅供小样，不等同于 Edge。截图目录 `LION_PROOF` 可省略。`--touch` 模拟 390 宽触屏，不带则 1366 桌面。`--quick` 只走红粉、演出开关声、点按抚头、谢礼跳看末段与销毁。正式版去掉它，另核所有已到款的试养、金绣原速末帧、私信中跳读后旧片卸载、回小院和换人。最终需另听设备外放并检查实体手机上的衔接。
+
+浏览器测静音试演和收信页预选锣鼓时，在挂载之前布置观察，检查 `requestVideoFrameCallback` 首个媒体帧号为 F000。这个回调有时早于 `loadeddata`，因此还要确认视频暂停时视频层和挂饰层都已显示，随后才收到 `play` 事件。自检计时从首帧回调到起播事件，不含等待首帧和音频设备就绪的总耗时。

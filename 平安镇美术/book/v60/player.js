@@ -81,13 +81,13 @@
     canvas.style.visibility='hidden'
     canvas.width=1280
     canvas.height=720
-    const ctx=canvas.getContext('2d')
+    const ctx=mode==='greet' ? canvas.getContext('2d',{willReadFrequently:true}) : canvas.getContext('2d')
     const missing=new Set()
     let mind=new Mind(scene)
     mind.position='stand'
     let current={key:'still',clip:idle,f:0}, next=null
     let dead=false, paused=false, waiting=true, stopped=false, painted=false
-    let pointer=null, timer=0, frameRequest=0, drift=0, width=1, offset=0
+    let pointer=null, timer=0, frameRequest=0, openingFrame=0, drift=0, width=1, offset=0
     const suspended=()=>dead||paused||document.hidden
     const automatic=()=>!reduced || mind.nextTouch || mind.tour.length
 
@@ -145,6 +145,10 @@
       return true
     }
     function stopClock() {
+      if (openingFrame) {
+        cancelAnimationFrame(openingFrame)
+        openingFrame=0
+      }
       const v=current.v
       if (!v) return
       v.pause()
@@ -159,6 +163,28 @@
       if (frameRequest || suspended() || waiting || stopped) return
       frameRequest=v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick)
     }
+    // 先把专场首姿、挂饰和庭院合到同一屏，再交给原片声画时钟。
+    function primeGreet(v) {
+      if (openingFrame) return
+      let previous, elapsed=0, stable=0
+      function paint(now) {
+        openingFrame=0
+        if (suspended() || stopped || v!==current.v) return
+        // 冷启时一次合成可能阻塞数秒，不能把这段停顿都算作首姿的展示时间。
+        const gap=now-(previous??now)
+        previous=now
+        elapsed+=Math.min(gap,40)
+        // 部分浏览器暂停时不回报视频帧，低刷新屏也可能一直达不到连续绘制条件。
+        const visible=current.presented || !v.requestVideoFrameCallback || elapsed>=250
+        const fresh=gap>0 && gap<45 && performance.now()-now<45
+        stable=visible && fresh && v.readyState>=3 && !v.seeking ? stable+1 : 0
+        if (stable>=4 || elapsed>=1000) {
+          current.started=true
+          resume()
+        } else openingFrame=requestAnimationFrame(paint)
+      }
+      openingFrame=requestAnimationFrame(paint)
+    }
     function resume() {
       if (suspended() || stopped) return
       if (waiting) {
@@ -168,6 +194,7 @@
       }
       const v=current.v
       if (!v) return
+      if (mode==='greet' && !current.started) return primeGreet(v)
       requestFrame()
       if (!v.paused) return
       v.play().catch(error=>{
@@ -234,6 +261,15 @@
         v.pause()
         if (v.currentTime) v.currentTime=0
         ready()
+      }
+      // 首格可能先于 loadeddata 抵达。直接在装片时观察，暂停时也能显示这一格。
+      if (mode==='greet' && v.requestVideoFrameCallback) {
+        const id=v.requestVideoFrameCallback((_,meta)=>{
+          if (dead || stopped) return
+          job.presented=Math.round(meta.mediaTime*30)===0
+          ready()
+        })
+        events.signal.addEventListener('abort',()=>v.cancelVideoFrameCallback(id),{once:true})
       }
     }
     function prepare() {

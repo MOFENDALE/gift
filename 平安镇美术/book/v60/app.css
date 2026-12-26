@@ -168,7 +168,7 @@ button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulati
 #page .paper{position:absolute;top:18.5%;bottom:18%;left:5%;width:90%;padding:3cqh 6.5cqw;text-align:left}
 #page .message{display:block;padding-top:1cqh}
 #page .message small{color:#8b462a}
-#page textarea{display:block;width:100%;resize:vertical;background:repeating-linear-gradient(transparent 0 1.78em,#b3754738 1.78em 1.84em);background-origin:content-box;line-height:1.84em}
+#page textarea{display:block;width:100%;resize:vertical;background:transparent;line-height:1.84em}
 #page .seal{display:flex;align-items:center;gap:.4em;min-height:44px;color:var(--red)}
 .giftHead{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .giftHead small{font-size:13px}
@@ -196,6 +196,8 @@ button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulati
   .giving .field{padding-block:1px}
   #page .giving .og-designs canvas{width:clamp(28px,12cqw,36px)}
 }
+@media(max-height:660px){#body{height:calc(4lh + 14px)}}
+@media(max-height:610px){#page #body{height:calc(3lh + 6px);padding-block:3px}}
 
 
 /* 信纸与年册 */
@@ -225,7 +227,8 @@ button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulati
 #page .showTitle .longname{font-size:min(4cqw,2.2cqh)}
 #page .showTitle p{font-size:min(4.3cqw,2.4cqh)}
 #phone[data-view=show] #stage{width:min(117cqw,66cqh);left:50%;top:68%}
-#stage.cord:after{content:"";position:absolute;bottom:99.6%;left:78.9%;width:.32%;height:calc(52cqh - 89%);background:linear-gradient(90deg,#c88743,#efb75e)}
+#phone[data-view=show] #stage:after{content:"";position:absolute;bottom:99.6%;left:78.9%;width:.32%;height:calc(52cqh - 89%);background:linear-gradient(90deg,#c88743,#efb75e);opacity:0;will-change:opacity}
+#phone[data-view=show] #stage.cord:after{opacity:1}
 #sound{padding:4px 7px}
 #page .album h2{margin:2cqh auto .5cqh;font:normal 4.6cqw var(--song);border-bottom:2px solid #ac643e;color:#842a1d;padding-bottom:6px}
 #page .album .line{margin-bottom:1.5cqh}

@@ -352,6 +352,17 @@ function sent(){
     cue('本机模拟，未向外发送')+
     foot(main('openAs','切到'+person(l.to)+'收信'),line(btn('home','回小院'),btn('album','查看年册'))),l,'still')
 }
+const soundText=()=>muted?'开锣鼓':'关锣鼓'
+const soundButton=css=>btn('sound',soundText(),css,`id="sound" aria-label="锣鼓" aria-pressed="${!muted}"`)
+function setMuted(value){
+  muted=value
+  if(view==='show')player?.mute(muted)
+  const button=$('sound')
+  if(button){
+    button.textContent=soundText()
+    button.setAttribute('aria-pressed',String(!muted))
+  }
+}
 function receive(){
   const l=S.letter(letterId)
   year=l.year
@@ -360,7 +371,7 @@ function receive(){
       <p>${esc(l.from)}请${esc(l.name)}来拜年</p></header>`+
     cue('有一封只写给你的年信')+
     foot(...(LionFilms.has(l.lion,'greet')?
-      [main('perform','迎狮入门'),btn('read',l.opened?'再读年信':'直接读信')]:
+      [main('perform','迎狮入门'),line(soundButton('sub'),btn('read',l.opened?'再读年信':'直接读信'))]:
       [main('read',l.opened?'再读年信':'直接读信'),'<p class="fine">这场演出还在准备中</p>'])),l,'still')
 }
 function show(){
@@ -368,7 +379,6 @@ function show(){
   const a=trialRun?S.trial(trial):playing==='preview'?preview:S.letter(letterId)
   const rec=playing==='receive'
   const leave=rec?'read':playing
-  const sound=()=>muted?'开锣鼓':'关锣鼓'
   const end=()=>{
     if(view!=='show')return
     $('showNext').textContent=rec?'展开年信':trialRun?'选这头狮':'回到信笺'
@@ -377,7 +387,7 @@ function show(){
       $('trialBack').hidden=false
     }
   }
-  scene('A',btn('sound',sound(),'top left','id="sound"')+
+  scene('A',soundButton('top left')+
     `<header class="showTitle"><h1>${rec?named(a.address)+'，新春好':named(a.name)+'来拜年'}</h1>
     <p>${rec?esc(a.from)+' 捎来的年信':'先睹为快 · '+Family[a.lion].title}</p></header>`+
     foot(btn(leave,rec?'直接读信':trialRun?'回到选狮':'回到信笺','primary','id="showNext"'),line(btn('replay','重播'),rec?btn(playing,'返回'):trialRun?btn('choose','回到选狮','sub','id="trialBack" hidden'):'')),a,'greet',end)
@@ -581,7 +591,7 @@ function dispatch(action){
     case 'replyView':return replyView()
     case 'audition':case 'perform':case 'rehearse':playing=view;return go('show')
     case 'replay':return go('show')
-    case 'sound':muted=!muted;player?.mute(muted);$('sound').textContent=muted?'开锣鼓':'关锣鼓';return
+    case 'sound':return setMuted(!muted)
     case 'public':history.replaceState(null,'','#public/'+year);return publicPage()
     case 'collection':return collection()
     case 'portrait':{
@@ -676,10 +686,7 @@ $('wardrobe').addEventListener('close',()=>view==='home'?refreshHome():refreshBo
 stage.addEventListener('lionmissing',e=>{
   if(['greet','gift','poster'].includes(e.detail.key))say(Family[e.detail.lion].name+'的画稿还在准备中')
 })
-stage.addEventListener('lionmuted',()=>{
-  muted=true
-  if($('sound'))$('sound').textContent='开锣鼓'
-})
+stage.addEventListener('lionmuted',()=>setMuted(true))
 window.addEventListener('storage',e=>{
   if(view==='public'){
     if(e.key===null||e.key==='pingan.v60:phase')publicPage()

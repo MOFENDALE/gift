@@ -1,6 +1,6 @@
 // 只驱动播放器的读片、到帧及销毁回调，不声称浏览器已实际解码。
 const assert = require('node:assert/strict')
-module.exports = function lifecycle(source,Mind) {
+module.exports = async function lifecycle(source,Mind) {
   class Element extends EventTarget {
     style = {}
     dataset = {}
@@ -14,7 +14,7 @@ module.exports = function lifecycle(source,Mind) {
     getAttribute(k) { return this[k] }
     removeAttribute(k) { delete this[k] }
     getBoundingClientRect() { return {width:1280,left:0,right:1280} }
-    getContext() { return {clearRect(){}} }
+    getContext(...args) { this.contextArgs=args; return {clearRect(){}} }
     requestVideoFrameCallback(f) { this.tick=f; return 1 }
     cancelVideoFrameCallback() { this.tick=null }
     frame(f) { const callback=this.tick;this.tick=null;callback(0,{mediaTime:f/30}) }
@@ -30,18 +30,33 @@ module.exports = function lifecycle(source,Mind) {
   let reduced=false, last, ends=0
   const api={}
   const pen={bands(_,track,wear) { last={track,wear} }}
-  new Function('window','document','ResizeObserver','Mind','matchMedia','Ornaments',source)(
-    api,document,Size,Mind,()=>({matches:reduced}),pen)
+  const frames=new Map()
+  let time=0, id=0
+  function paint(gap=16,lag=0) {
+    time+=gap
+    const pending=[...frames.values()]
+    frames.clear()
+    for (const fn of pending) fn(time-lag)
+  }
+  new Function('window','document','ResizeObserver','Mind','matchMedia','Ornaments',
+    'requestAnimationFrame','cancelAnimationFrame','performance',source)(
+    api,document,Size,Mind,()=>({matches:reduced}),pen,
+    fn=>{frames.set(++id,fn);return id},key=>frames.delete(key),{now:()=>time})
   const wear=[3,1,7]
   function mount(lion,mode) {
     const actor=api.LionPlayer.mount(host,{lion,mode,wear,muted:false,onEnd(){ends++}})
-    const videos=host.children.at(-1).children.slice(1,-1)
+    const layers=host.children.at(-1).children
+    const canvas=layers.at(-1)
+    assert.deepEqual([canvas.width,canvas.height],[1280,720])
+    assert.deepEqual(canvas.contextArgs,mode==='greet'?['2d',{willReadFrequently:true}]:['2d'])
+    const videos=layers.slice(1,-1)
     return {actor,videos}
   }
   function gone(v) {
     assert(v.paused && v.muted && !v.src && !v.tick && !v.onended && !v.onloadeddata)
   }
 
+  for (const mode of ['trial','still']) mount('red',mode).actor.destroy()
   const tested=[]
   for (const lion of Object.keys(Family)) {
     if (!LionFilms.has(lion,'intro')) continue
@@ -92,6 +107,33 @@ module.exports = function lifecycle(source,Mind) {
   assert.equal(show.videos.length,1)
   const only=show.videos[0]
   only.ready()
+  assert.equal(only.style.visibility,'visible')
+  assert.equal(+host.dataset.frame,0)
+  assert.deepEqual(last,{track:LionFilms.get('red','greet').track[0][4],wear})
+  only.readyState=4
+  show.actor.play()
+  assert.equal(frames.size,1)
+  for (let i=0;i<6;i++) paint()
+  assert(only.paused)
+  only.frame(0)
+  paint();paint();paint()
+  paint(80,64)
+  assert(only.paused)
+  paint(1800)
+  assert(only.paused)
+  show.actor.pause()
+  assert.equal(frames.size,0)
+  show.actor.play()
+  document.hidden=true
+  document.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(frames.size,0)
+  paint(2000)
+  assert(only.paused)
+  document.hidden=false
+  document.dispatchEvent(new Event('visibilitychange'))
+  for (let i=0;i<4;i++) paint()
+  assert(only.paused)
+  paint()
   only.frame(48)
   assert(!only.paused && !only.muted)
   show.actor.mute(true)
@@ -103,6 +145,36 @@ module.exports = function lifecycle(source,Mind) {
   savedEnd()
   assert.equal(ends,0)
   const late=loading.videos[0].onloadeddata
+  const skip=mount('pink','greet')
+  skip.videos[0].readyState=3
+  skip.videos[0].frame(0)
+  assert.equal(skip.videos[0].style.visibility,'visible')
+  const stale=[...frames.values()][0]
+  skip.actor.destroy()
+  assert.equal(frames.size,0)
+  stale(time)
+  gone(skip.videos[0])
+  assert.equal(ends,0)
+  // 暂停态无视频回调的设备仍能启动。有声播放被拒只静音重试一次。
+  const blocked=mount('pink','greet')
+  const v=blocked.videos[0], attempts=[]
+  let muted=0
+  host.addEventListener('lionmuted',()=>muted++)
+  v.play=()=>{
+    attempts.push(v.muted)
+    if (!v.muted) return Promise.reject(new DOMException('blocked','NotAllowedError'))
+    return Element.prototype.play.call(v)
+  }
+  v.ready()
+  v.readyState=4
+  for (let i=0;i<24;i++) paint()
+  await Promise.resolve()
+  assert.deepEqual(attempts,[false,true])
+  assert.equal(muted,1)
+  assert(!v.paused && v.muted)
+  blocked.actor.destroy()
+  gone(v)
+  assert.equal(frames.size,0)
   const gift=mount('pink','gift')
   late()
   loading.videos.forEach(gone)
@@ -126,5 +198,5 @@ module.exports = function lifecycle(source,Mind) {
   rest.actor.destroy()
   rest.videos.forEach(gone)
   assert.deepEqual(host.dataset,{})
-  console.log('短片接续',tested.join('，'),'按需预读、旧回调、换人停音拆片、降动效、挂礼时点通过')
+  console.log('短片接续',tested.join('，'),'按需预读、首姿停留、隐藏、快跳、静音重试、换人停音拆片、降动效、挂礼时点通过')
 }

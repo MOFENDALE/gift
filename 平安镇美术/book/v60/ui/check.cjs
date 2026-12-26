@@ -285,11 +285,38 @@ async function visit(p,width) {
     return {first,second,card}
   }
   async function letterFlow({first,second,card}){
+    async function scrollPaper(view,field){
+      for(const [i,tag] of ['top','mid','bottom'].entries()){
+        const clear=await $(field).evaluate((el,i)=>{
+          const max=el.scrollHeight-el.clientHeight
+          el.scrollTop=max*i/2
+          return max>0&&Math.abs(el.scrollTop-max*i/2)<=1&&getComputedStyle(el).backgroundImage==='none'
+        },i)
+        assert.ok(clear,field+' 长文须可滚动，输入区不画横线')
+        if(shots)await screen(view,view+'-'+tag)
+      }
+    }
+    async function drums(on,playing=false){
+      assert.equal(await $('#sound').innerText(),on?'关锣鼓':'开锣鼓')
+      assert.equal(await $('#sound').getAttribute('aria-pressed'),String(on))
+      if(playing){
+        await p.waitForFunction(()=>document.querySelector('#stage video')?.paused===false)
+        assert.equal(await $('#stage video').evaluate(v=>v.muted),!on)
+      }
+    }
     await act('write')
     await $('#address').fill(alias)
     await $('#signature').fill(author)
     await $('#body').fill(letter)
+    const fits=await $('.paper.letter').evaluate(paper=>{
+      const r=paper.getBoundingClientRect(),inset=r.height*15/480 // paper.svg 内框
+      const saved=paper.querySelector('#saved')
+      return saved.textContent.trim()&&paper.querySelector('.recipients').getBoundingClientRect().top>=r.top+inset&&
+        saved.getBoundingClientRect().bottom<=r.bottom-inset
+    })
+    assert.ok(fits,'写信时从收信人到保存提示应同时留在纸张金线内')
     await screen('write')
+    await scrollPaper('write','#body')
     await act('change')
     await act('try:pink')
     if(await p.evaluate(()=>LionFilms.has('pink','idle'))){
@@ -319,13 +346,19 @@ async function visit(p,width) {
     await act('openAs')
     await screen('receive')
     await assertsPrivate(letter,secret)
+    await drums(false)
+    await act('sound')
+    await drums(true)
+    await screen('receive','receive-on')
     await act('perform')
     await stage('red','greet')
+    await drums(true,true)
     await screen('show')
     await act('sound')
-    await act('sound')
+    await drums(false,true)
     await act('replay')
     await stage('red','greet')
+    await drums(false,true)
     if(extended){
       await p.waitForFunction(()=>document.querySelector('#showNext').textContent==='展开年信',null,{timeout:35000})
       assert.equal(await $('#stage').getAttribute('data-frame'),'599')
@@ -333,7 +366,8 @@ async function visit(p,width) {
     await act('read')
     await screen('read')
     assert.equal(await $('#page .body').textContent(),letter)
-    const measured=await $('.letterText').evaluate(text=>{
+    const measured=await $('.letterText').evaluate(async text=>{
+      await Promise.all([document.fonts.ready,...text.parentElement.getAnimations().map(a=>a.finished)])
       const box=text.getBoundingClientRect(),paper=text.parentElement.getBoundingClientRect()
       const top=text.previousElementSibling.getBoundingClientRect().bottom
       const first=text.firstElementChild.getBoundingClientRect().top
@@ -345,8 +379,11 @@ async function visit(p,width) {
     await screen('read','last')
     await act('reply')
     await hit($('.og-designs button').nth(7))
-    await $('#message').fill('初三见，记得穿暖。')
+    const reply='初三见，记得穿暖。\n'+'新年见喜，平安团圆。'.repeat(9)
+    await $('#message').fill(reply)
+    await scrollPaper('reply','#message')
     await act('tie')
+    assert.equal((await state()).given[0].msg,reply)
     assert.equal((await state()).given[0].letter,sent.id)
     await act('read')
     assert.equal(await $('[data-go="reply"]').count(),0)

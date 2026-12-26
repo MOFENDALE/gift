@@ -45,7 +45,6 @@ for (const [pose,key] of Object.entries(back)) {
 }
 for (const key of Object.keys(Library)) if (key!=='probe') assert(reached.has(key),key)
 console.log('六种试养开场、三景 12600 次接续，触达',reached.size,'个日常动作')
-require('./lifecycle.cjs')(read('player.js'),Mind)
 
 async function edge({page,open,snap,touch,quick}) {
   const click = sel=>touch?page.tap(sel):page.click(sel)
@@ -53,6 +52,41 @@ async function edge({page,open,snap,touch,quick}) {
     const s=document.getElementById('stage')
     return s.dataset.lion===id && s.dataset.clip===k && Number(s.dataset.frame)>0
   },[id,k])
+  async function greet(button,muted) {
+    // 先于挂载监听首个实际视频帧。data-frame 在海报阶段也为 0，不能只查它。
+    await page.evaluate(()=>{
+      const stage=document.getElementById('stage')
+      const proof=window.firstPose={}
+      const observer=new MutationObserver(()=>{
+        const v=stage.querySelector('video')
+        if (!v || stage.dataset.clip!=='greet') return
+        observer.disconnect()
+        v.requestVideoFrameCallback((_,m)=>{
+          proof.frame=Math.round(m.mediaTime*30)
+          proof.first=performance.now()
+          requestAnimationFrame(function paint(){
+            if (!v.paused || !v.isConnected) return
+            if (getComputedStyle(v).visibility==='visible' &&
+              getComputedStyle(stage.querySelector('canvas')).visibility==='visible')
+              proof.held=performance.now()
+            else requestAnimationFrame(paint)
+          })
+        })
+        v.addEventListener('play',()=>{
+          proof.start=performance.now()
+          proof.muted=v.muted
+        },{once:true})
+      })
+      observer.observe(stage,{childList:true,subtree:true})
+    })
+    await click(button)
+    await loaded('red','greet')
+    const proof=await page.evaluate(()=>window.firstPose)
+    assert.equal(proof.frame,0)
+    assert(proof.held>=proof.first && proof.start>proof.held,JSON.stringify(proof))
+    assert.equal(proof.muted,muted)
+    console.log('专场 F000 到起播',Math.round(proof.start-proof.first),'ms',muted?'静音':'预选锣鼓')
+  }
   await open('index.html')
   await click('[data-go="choose"]')
   for (const id of quick?['pink','red']:[...Object.keys(Family).reverse()]) {
@@ -65,8 +99,7 @@ async function edge({page,open,snap,touch,quick}) {
     assert.equal(path,LionFilms.get(id,key).src)
     await snap('try-'+id)
   }
-  await click('[data-go=audition]')
-  await loaded('red','greet')
+  await greet('[data-go=audition]',true)
   await click('#sound')
   await page.waitForFunction(()=>[...document.querySelectorAll('#stage video')].some(v=>!v.muted && !v.paused))
   await snap('greet')
@@ -132,9 +165,9 @@ async function edge({page,open,snap,touch,quick}) {
       s.choose('pink','single')
       location.hash='receive/'+letter.id
     })
-    await click('[data-go=perform]')
-    await loaded('red','greet')
-    await click('#sound')
+    await click('#phone[data-view=receive] #sound')
+    assert.equal(await page.getAttribute('#sound','aria-pressed'),'true')
+    await greet('[data-go=perform]',false)
     assert(await page.evaluate(()=>{
       window.oldShow=document.querySelector('#stage video')
       return !oldShow.paused && !oldShow.muted
@@ -159,4 +192,8 @@ async function edge({page,open,snap,touch,quick}) {
   assert.equal(await page.locator('#stage > *').count(),0)
   assert.equal(await page.getAttribute('#stage','data-lion'),null)
 }
-if (process.argv.includes('--edge')) require('./browser.cjs')('player',edge).catch(e=>{console.error(e);process.exitCode=1})
+async function check() {
+  await require('./lifecycle.cjs')(read('player.js'),Mind)
+  if (process.argv.includes('--edge')) await require('./browser.cjs')('player',edge)
+}
+check().catch(e=>{console.error(e);process.exitCode=1})
