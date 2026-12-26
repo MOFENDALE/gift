@@ -78,7 +78,16 @@ async function check(browser, width) {
   await page.click('#again')
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
-  await page.locator('.hero .premiere').click()
+  // 各期共用首映样式，按作品地址验证入口，保留原有历史画册回归。
+  for (const href of ['book/v58/album.html', 'book/v57/index.html']) {
+    assert(await page.locator(`.hero a[href="${href}"]`).isVisible(), href)
+  }
+  await page.locator('.hero a[href="book/v60/album.html"]').click()
+  await page.waitForURL('**/v60/album.html')
+  await page.locator('#portraits a').first().waitFor()
+  assert.equal(await page.locator('#portraits a').count(), 6)
+  await page.locator('#back').click()
+  await page.locator('.hero a[href="book/v49/index.html"]').click()
   await page.waitForURL('**/v49/index.html')
   await page.waitForFunction(() => {
     const video = document.querySelector('video[data-key="new"]')

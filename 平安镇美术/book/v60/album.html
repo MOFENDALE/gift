@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#143f3e">
+  <title>六狮迎春 · 平安镇画册</title>
+  <link rel="stylesheet" href="album/book.css">
+</head>
+<body>
+<main id="book">
+  <header>
+    <a id="back" href="../../平安镇画册.html" aria-label="返回平安镇总画册"><img src="../v57/marks/B.svg" alt="平安镇"></a>
+    <nav aria-label="画册篇目">
+      <a href="#gallery">六狮图</a>
+      <a href="#compare">日常</a>
+      <a href="#greet">拜年</a>
+    </nav>
+    <div class="entry">
+      <a href="index.html">请狮回家</a>
+      <button id="phone" aria-pressed="false">手机宽度</button>
+    </div>
+  </header>
+  <section id="gallery" aria-label="六狮同尺原画">
+    <div class="frontispiece">
+      <div><small>丁未岁朝　·　平安镇珍藏绘卷</small>
+        <h1>六狮迎春<span class="seal">图录</span></h1>
+      </div>
+      <p>点开小像，细看眉眼、绣纹和四向设定。</p>
+    </div>
+    <div id="portraits"></div>
+  </section>
+  <section id="detail" hidden aria-label="原画细读">
+    <div id="folio">
+      <div id="window" tabindex="0" aria-label="原画。点击放大，拖动或用方向键移看。">
+        <img id="art" draggable="false" alt="">
+      </div>
+      <p id="noArt" role="status" hidden></p>
+      <span id="size"></span>
+    </div>
+    <aside>
+      <a href="#gallery" class="all">回六狮图</a>
+      <div id="caption">
+        <h2 id="name"></h2>
+        <strong id="title"></strong>
+        <p id="trait"></p>
+      </div>
+      <div class="group" id="views">
+        <button data-kind="art">小像</button>
+        <button data-kind="turn">四向设定</button>
+      </div>
+      <div id="zooms" class="group">
+        <button id="fit">全幅</button>
+        <button id="actual">原大</button>
+        <button data-detail="eye">眉眼</button>
+        <button data-detail="silk">披绣</button>
+        <button data-detail="ear">耳饰</button>
+      </div>
+      <div class="group">
+        <a id="save" class="primary" download target="_blank" rel="noopener">保存原图</a>
+        <a id="watch">看动作</a>
+        <a id="show">看拜年</a>
+      </div>
+      <small>若打开原图，请长按或右键另存。</small>
+      <div class="group browse">
+        <button id="prevLion">上一狮</button>
+        <output id="number"></output>
+        <button id="nextLion">下一狮</button>
+      </div>
+    </aside>
+  </section>
+  <section id="review" hidden aria-label="动态同窗">
+    <div class="toolbar">
+      <h2 id="chapter"></h2>
+      <select id="action" aria-label="选择动作"></select>
+      <div class="group">
+        <button id="solo">单看</button>
+        <button id="pair">双狮</button>
+        <button id="dress" aria-pressed="false">挂饰 · 无</button>
+      </div>
+    </div>
+    <div id="screens"></div>
+    <div id="transport">
+      <div class="time">
+        <output id="frame" for="scrub"></output>
+        <input id="scrub" aria-label="定位帧" type="range" min="0" max="0" value="0">
+        <span id="elapsed"></span>
+      </div>
+      <div class="commands">
+        <div class="group">
+          <button id="prev">上一帧</button>
+          <button id="play" class="primary">播放</button>
+          <button id="next">下一帧</button>
+          <button id="replay">重看</button>
+        </div>
+        <div class="group">
+          <button data-rate="1" aria-pressed="true">原速</button>
+          <button data-rate=".5" aria-pressed="false">半速</button>
+          <button data-rate=".25" aria-pressed="false">¼ 速</button>
+          <button id="audio" aria-pressed="false">开声音</button>
+        </div>
+      </div>
+      <p id="note" role="status"></p>
+    </div>
+  </section>
+  <footer>
+    <a href="index.html">请狮回家</a>
+    <a href="gifts/index.html#items">八件挂饰</a>
+    <a href="gifts/index.html#cards">分享卡</a>
+    <a href="wxlab/README.md">微信试验</a>
+    <a href="README.md">制作记</a>
+  </footer>
+</main>
+<template id="screen">
+  <figure>
+    <figcaption>
+      <select aria-label="选择醒狮"></select>
+      <a class="role"></a>
+      <output></output>
+    </figcaption>
+    <div class="stage">
+      <video muted playsinline preload="auto" disablepictureinpicture></video>
+      <canvas width="1280" height="720" aria-hidden="true"></canvas>
+      <p class="notice" hidden></p>
+    </div>
+  </figure>
+</template>
+<script src="family.js"></script>
+<script src="../v58/library.js"></script>
+<script src="motion/films.js"></script>
+<script src="gifts/ornaments.js"></script>
+<script src="album/compare.js"></script>
+<script src="album/book.js"></script>
+</body>
+</html>
