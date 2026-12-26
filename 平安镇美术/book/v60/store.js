@@ -70,15 +70,15 @@
     } catch {}
     throw new Error(damaged)
   }
-  function write(key, value, expected = null) {
-    check(JSON.stringify(read(key)) === JSON.stringify(expected), changed)
+  function write(key, value, expected = null, verify = check) {
+    verify(JSON.stringify(read(key)) === JSON.stringify(expected), changed)
     const raw = JSON.stringify(value)
     access(() => {
       if (value === null) return disk ? disk.removeItem(prefix + key) : memory.delete(key)
       if (disk) disk.setItem(prefix + key, raw)
       else memory.set(key, raw)
     })
-    check(JSON.stringify(read(key)) === raw, changed)
+    verify(JSON.stringify(read(key)) === raw, changed)
   }
   function as(id) {
     check(person(id), '请选择一位模拟人物。')
@@ -334,23 +334,42 @@
     return {to, body:text(body,'年信',300,false,editing), from:text(from,'落款',12,false,editing),
       address:text(address,'称呼',12,false,editing), token:key}
   }
-  function draft(to, data) {
+  function checkDraft(ok) {
+    if (!ok) throw Object.assign(new Error('另一页已改过草稿，请重新载入。'), {code:'DRAFT_CHANGED'})
+  }
+  function draftView(b, year, to, raw, expected) {
+    // 已送出的收据隐藏原稿。token 在同一封信内不变，须核对上次读取的完整内容。
+    let current = null
+    if (raw !== null && !b.requests.has(me + '/' + raw.token)) {
+      check(raw.to === to)
+      current = {year, sender:me, ...message(year,to,raw,raw.token,true)}
+    }
+    if (expected !== undefined) checkDraft(current === null ? expected === null :
+      Object.keys(current).every(k => current[k] === expected?.[k]))
+    return current
+  }
+  function draft(to, data, expected) {
     check(person(to) && to !== me, '请选择一位收信的朋友。')
     const b = book(), key = draftKey(b.year, to)
     const old = read(key)
+    const current = draftView(b,b.year,to,old,expected)
     let value = null
     if (data !== null) {
-      const current = old && !b.requests.has(me + '/' + old.token)
-      value = {year:b.year, sender:me, ...message(b.year,to,data,data?.token ?? (current ? old.token : token()),true)}
+      value = {year:b.year, sender:me, ...message(b.year,to,data,data?.token ?? current?.token ?? token(),true)}
       check(!b.requests.has(me + '/' + value.token), '这份草稿已经送出，请另写一封。')
     }
     check(clock().phase === b.phase, changed)
-    write(key, value, old)
+    write(key, value, old, checkDraft)
     return value
   }
-  function send(data) {
+  function send(data, expected) {
     const b = book(), home = requireHome(b)
-    const {to, ...fields} = message(b.year, data?.to, data, data?.token ?? token(), false)
+    const {to, ...fields} = message(b.year, data?.to, data, data?.token ?? expected?.token ?? token(), false)
+    if (expected !== undefined && !b.requests.has(me + '/' + fields.token)) {
+      const current = draftView(b,b.year,to,read(draftKey(b.year,to)),expected)
+      if (current) checkDraft(current.token === fields.token &&
+        ['from','address','body'].every(k => current[k].trim() === fields[k]))
+    }
     const l = append(b, {kind:'letter', year:b.year, other:to, ...fields},
       {lion:home.lion, name:home.names[home.lion], wear:outfit(b,home), slots:home.slots})
     return letterView(b, l)
@@ -369,12 +388,8 @@
     const drafts = {}
     for (const to of Object.keys(people)) {
       if (to === me) continue
-      const d = read(draftKey(year,to))
-      // 送出记录本身就是草稿的收据，写完信后中断也不会复活旧稿。
-      if (d && !b.requests.has(me + '/' + d.token)) {
-        check(d.to === to)
-        drafts[to] = {year, sender:me, ...message(year,to,d,d.token,true)}
-      }
+      const d = draftView(b,year,to,read(draftKey(year,to)))
+      if (d) drafts[to] = d
     }
     const list = key => letters.filter(l => l.year === year && l[key] === me).map(l => letterView(b,l))
     return {me, year, phase:b.phase, season:year < b.year ? 'lantern' : b.season, archived:year < b.year, local:!!disk,

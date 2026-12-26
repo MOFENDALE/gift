@@ -9,7 +9,8 @@
 - `S.trial(lion)` 返回 `{lion,name,wear}`，只预览，取消直接离开。`S.choose(lion,plan='owned')` 免费或已有用 owned，模拟单款传 'single'、全集 'all'，`S.prices={single:688,all:1988}` 单位分。`S.rename(name)` 当前狮改名。as/calendar/choose/rename 及以下佩戴操作均返回最新 state。
 - `S.invite()` 主人取卡，`S.visit(id)` 任意身份按 id 看卡。卡 `{id,owner,year,lion,name,wear,mine}`，owner 为主人身份 id，mine 仅自己在此卡送的礼物数组。换狮仍是同一张卡。访客 `S.give(id,{index,from,msg='',sealed=false,token?})` 返回礼物。index 整数 0–7，from 为署名，sealed 表示除夕密语。空白不封。
 - 礼物 `{id,year,index,from,msg,sealed,hidden,seen,letter}`，id 为独立字符串，letter 为来信 id 或 null。未到期主人只见 hidden=true、msg=''。主人 `S.seen(id)` 仅标这件已读并返回该礼。佩戴 `S.wear(slot,id)`，卸下传 null。`S.lock(slot,true|false)`，slot 从 0 起。新礼不自动换戴。
-- `S.draft(to,{body,from,address,token?})` 存草稿，传 null 清除。to 为身份 id，address 为称呼、from 为落款，两者省略用角色名。返回草稿 `{year,sender,to,body,from,address,token}`。发送 `S.send(草稿对象)`，返回信并清对应草稿。请保留 year、sender 和 token，旧年或其他角色未发草稿不能串用。每次新建用新 token，直接发送也可传无 token 的同形对象。可用 `S.token()` 给每份礼或信生成重试标识，重试传原 token。
+- `S.draft(to,data,expected?)` 存草稿，data 为 `{body,from,address,token?}`。to 为身份 id，address 为称呼、from 为落款，两者省略用角色名。返回草稿 `{year,sender,to,body,from,address,token}`。`S.draft(to,null,expected)` 清空后返回 null。`S.send(预览对象,expected?)` 发送并返回信，已送出的草稿不再列出。每份礼或信可用 `S.token()` 生成一次重试标识，重试传原 token。直接发送也可省略 token。
+- **双页写信**　打开编辑器时取 `let base = S.state().drafts[to] ?? null`。每次保存或清空只在成功后更新 `base = S.draft(to,data,base)`，预览后用 `S.send(preview,base)`。base 保留七字段和原始空白，preview 可去首尾空白。另一页改动、删除或送出后，旧页改写、清空或首次发送会抛 `error.code === 'DRAFT_CHANGED'`。保留本页输入，等用户选择是否重载。明确传 null 表示期望尚无未发稿，省略或传 undefined 沿用旧调用，不比对页面快照。兼容联调时仅有 32 位随机 token 的草稿。
 - 信 `{id,year,sender,to,from,address,lion,name,wear,opened,reply}`，sender/to 是身份 id，reply 为礼物或 null。sent/inbox 和 `S.letter(id)` 仅当事双方可查，发件方另有 body，收件方拆后才有 body。收件方 `S.open(id)` 拆信返回含 body 的信，`S.reply(id,{index,from,msg,token?})` 免费回礼一次，返回礼物。来信按发送时快照，不随换狮变化。
 - 私人百福图用本人 state，`S.publicView(year?)` 净图仅 `{year,lion,wear,items}`，items 为全部挂饰款式整数数组，零份为空。揭晓由 phase 判断。元宵前可预览。所有 id 都是不透明字符串，分享只传卡或信 id。禁存储本页降为内存，显示 local=false，刷新不保留。
 
@@ -29,7 +30,7 @@
 
 **隐私边界**　只用虚构内容。模型按当前身份做字段投影，不能阻止本机操作者切换身份、调节演示节令、查看或改写浏览器明文存储。净图只使用 `publicView`，不把私人年册隐藏在公开页面里。模拟身份、署名与真实微信账户无关。双击文件时不同浏览器或文件路径可能分开存储，请用同一入口和浏览器。禁存储时仅当前页内存可用，切换身份仍可走完整流程。空间不足或记录损坏时报错，保留已有数据。
 
-**重试和并发**　新建礼物或年信时生成一次 token，同一操作重试沿用。已确认但中断的草稿按收据隐藏。新 token 可以同款再送，年信回礼每封至多一份。按人、按年绑定新 token，身份和年份变化后重新确认。每封信、每份礼单独追加，按记录 ID 顺序合并重复请求和同信回礼，持久化后双方重读同一份。空间、草稿和节令写前比对再读回。localStorage 没有跨页事务，同时点击可能短暂都显示成功，或同时改同一草稿、锁位时后写覆盖先写。真实服务需用事务、发起人和请求号的唯一约束、单信回礼唯一约束及空间版本校验。推送与分享另行确认送达。
+**重试和并发**　已确认但中断的草稿按收据隐藏。同一 token 携原内容重试返回原信，不清新稿。新 token 可以同款再送，年信回礼每封至多一份。按人、按年绑定新 token，身份和年份变化后重新确认。每封信、每份礼单独追加，按记录 ID 顺序合并重复请求和同信回礼，持久化后双方重读同一份。空间、草稿和节令写前比对再读回。草稿快照可以拦住已落盘的改动。localStorage 没有跨页事务，两个写入完全重叠时仍可能都显示成功或相互覆盖。真实服务需用事务、发起人和请求号的唯一约束、单信回礼唯一约束及空间和草稿版本校验。推送与分享另行确认送达。
 
 ## 复验
 
@@ -46,5 +47,6 @@ node 平安镇美术/book/v60/store/check.cjs --edge
 1. 阿宁试用桃夭后取消，免费请金绣、改名，取一张邀请卡。阿梅只挂件，小夏送同款并封密语。检查两份编号不同，访客只见自己，主人能分别找回且提前拆密语被拒绝。
 2. 固定一件，换狮、换下另一件，查看草稿和快照。私信寄给阿梅，小夏不能拆。阿梅免费拆信回礼，阿宁再送小夏，核对新旧信里各自的狮和装扮。
 3. 除夕、元宵及下一年补读，净图不含名字与原话。2028 用新卡再走一次密语、回拨与归档。另验三页并发、重试、错误署名与长度、禁存储、配额和坏记录。测试不代表真实投递、支付、服务端鉴权或真机验证。
+4. 两页同用阿宁写给阿梅，一页保存后另一页用旧快照修改、清空、发送均应失败。重新读取后可继续写。另查同 token 改动、另一页新建、跨年清空及重试已送出的信。
 
 [接口源码](../store.js) · [自检源码](check.cjs) · [首期产品约定](../../../../醒狮拜年交接/首期开发文档.md)
