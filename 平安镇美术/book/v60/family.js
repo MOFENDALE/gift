@@ -7,3 +7,4 @@ window.Family = {
   jade:  {id:'jade',  title:'翡翠青绿·赵云狮', name:'青岚', trait:'跑起来轻快，总爱追着风去探路', art:'art/jade.png'},
   pink:  {id:'pink',  title:'浪漫粉金·桃花狮', name:'桃夭', trait:'一见花开就歪头，等你来摸摸它', art:'art/pink.png'}
 }
+for (const lion of Object.values(window.Family)) lion.thumb = 'art/thumb/' + lion.id + '.webp'
