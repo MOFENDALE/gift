@@ -361,7 +361,7 @@
     if (year === undefined) year = b.year
     visibleYear(b,year)
     const h = space(b,year)
-    const gifts = [...b.gifts.values()].reverse().filter(g => g.other === me)
+    const gifts = [...b.gifts.values()].reverse().filter(g => g.other === me || g.actor === me)
     const letters = [...b.letters.values()].reverse().filter(l => l.actor === me || l.other === me)
     const years = [...new Set([b.year,2027])].filter(y => space(b,y) ||
       letters.some(l => l.year === y) || gifts.some(g => g.year === y) ||
@@ -381,7 +381,10 @@
       lion:h?.lion ?? null, name:h ? h.names[h.lion] : '', names:{...defaults,...h?.names},
       owned:h?.owned ?? ['red'], all:h?.all ?? false,
       wear:h ? outfit(b,h) : [-1,-1,-1], slots:h?.slots ?? [null,null,null], locks:h?.locks ?? [false,false,false],
-      gifts:gifts.filter(g => g.year === year).map(g => giftView(b,g)),
+      gifts:gifts.filter(g => g.year === year && g.other === me).map(g => giftView(b,g)),
+      given:gifts.filter(g => g.year === year && g.actor === me).map(g => ({
+        ...giftView(b,g), owner:g.other, card:g.letter ? null : space(b,year,g.other).card
+      })),
       sent:list('actor'), inbox:list('other'), drafts, years}
   }
   function publicView(year) {
