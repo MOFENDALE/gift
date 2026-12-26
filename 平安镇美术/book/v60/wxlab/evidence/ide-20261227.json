@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-27",
+  "zone": "Asia/Shanghai",
+  "platform": "Windows",
+  "devtools": "2.02.2612010",
+  "node": "v24.13.0",
+  "cli_entry_sha256": "41152bcdcb64750903c64e218b87ad6c7161eeb31bb0f66331de25dba334439f",
+  "scope": "独立库外游客副本。未使用真实业务 AppID，未启动浏览器。",
+  "sample": {
+    "files": 24,
+    "bytes": 1824887,
+    "app_bytes": 1816248,
+    "manifest_sha256": "ff30837879e86df4ef68d67e5d5269aa3ce3c9d12e06a118a4fc3469f0414c67",
+    "manifest_format": "按样包相对路径排序，每行小写 SHA256、两个空格、以 / 分隔的相对路径和 LF，UTF-8 无 BOM。",
+    "matches_before_and_after": true
+  },
+  "preflight": {
+    "time": "2026-12-27T00:55:50+08:00",
+    "free_commit_GiB": 18.83,
+    "install_processes": 0,
+    "mcp_version": "0.9.21",
+    "cli_exists": true,
+    "node_available": true,
+    "project_exists": true,
+    "service_port_enabled": true,
+    "project_window_open": null,
+    "lib_version": "3.8.0",
+    "official_mcp_available": false,
+    "cdp_port_kind": "none",
+    "has_ide_port_record": true,
+    "listener_check": "2026-12-27T00:56:57+08:00",
+    "recorded_port_listening": false
+  },
+  "offline": {
+    "wcc": {
+      "exit": 0,
+      "bytes": 43872,
+      "sha256": "b3c503016cd566235b7f689344201de19b73d35e097711149d2c300b045398e0",
+      "matches_previous": true
+    },
+    "wcsc": {
+      "exit": 0,
+      "bytes": 3209,
+      "sha256": "fede25615e8016f8581b9c7ca2865badf8f716884651dbeacc39663fa6179052",
+      "matches_previous": true
+    },
+    "stage_js_syntax_exit": 0,
+    "ide_cjs_syntax_exit": 0
+  },
+  "cli": {
+    "islogin": {
+      "started": "2026-12-27T00:57:35+08:00",
+      "finished": "2026-12-27T00:57:42+08:00",
+      "processes_before": 0,
+      "exit": 0,
+      "login": true
+    },
+    "sdk_external": "0.13.0",
+    "auto": {
+      "started": "2026-12-27T01:01:31+08:00",
+      "finished": "2026-12-27T01:01:37+08:00",
+      "exit": 0,
+      "error_observed": true,
+      "listener": false
+    },
+    "diagnostic_same_copy": {
+      "started": "2026-12-27T01:05:10+08:00",
+      "finished": "2026-12-27T01:05:15+08:00",
+      "exit": 0,
+      "listener": false,
+      "error_code": "APPID_ERROR",
+      "message_excerpt": "不存在此 AppID 请检查后重新输入"
+    },
+    "close_copy": {
+      "started": "2026-12-27T01:06:23+08:00",
+      "time": "2026-12-27T01:06:26+08:00",
+      "exit": 0,
+      "error_reported": false,
+      "sample_window_still_seen": false,
+      "global_quit": false
+    }
+  },
+  "screenshot": {
+    "file": "ide-20261227.png",
+    "time": "2026-12-27T01:04:16+08:00",
+    "sha256": "85b5b4efa6757f28a4a3d2690ebcdf0de86fb4dd270ea16ac371244f68640abd",
+    "width": 294,
+    "height": 544,
+    "scope": "仅截取样包模拟器窗口中部。标题栏下仍为空白底色。"
+  },
+  "result": {
+    "ide_cjs_connected": false,
+    "page_verified": false,
+    "device_tested": false,
+    "reason": "未建立独立自动化监听，未运行 ide.cjs 的交互用例。"
+  }
+}

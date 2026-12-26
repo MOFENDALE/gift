@@ -51,14 +51,22 @@ Windows，Playwright，Chromium Headless Shell 153.0.8010.12，单进程关闭 G
 
 [系上第一件](evidence/browser/390-ribbon.jpg) · [三件正面](evidence/browser/390-three.jpg) · [向左](evidence/browser/390-turn.jpg) · [向右](evidence/browser/390-right.jpg) · [回到金绣](evidence/browser/390-return.jpg)
 
-**微信模拟器与真机待验。** 共享主机当次浏览器退出、复建结束时，系统可提交余量约 453 MiB。按本次资源约定未启动 IDE 自动化。上述图片均来自本机软件画布或浏览器。
+12 月 26 日浏览器退出、复建结束时，系统可提交余量约 453 MiB，当天没有启动微信自动化。以上图像和时间均来自软件画布或浏览器。
+
+## 2026-12-27 微信工具复验
+
+**游客样包窗口已打开，自动化未连通。** Windows 上使用微信开发者工具 2.02.2612010、Node 24.13.0。[脱敏检查记录](evidence/ide-20261227.json)保留北京时间、返回值和摘要。CLI 报 `APPID_ERROR`，提示「不存在此 AppID 请检查后重新输入」。[模拟器窗口局部](evidence/ide-20261227.png)可见标题栏，内容区仍为空白底色。本次未能验证整包编译、Page 就绪、画布实绘、触摸或真机体验。结论仅适用于本次工具、配置和游客副本。
+
+1. 从仓内 [sample](sample/) 直接复制到全新库外目录，24 个文件共 1,824,887 字节。沿用 `touristappid` 和 `app/`，配置中基础库为 3.8.0，运行版本未取到。00:55 技能检查显示服务端口设置已开启，安装目录进程数为 0，记录的端口没有监听。当时系统可提交余量为 18.83 GiB。
+2. 在副本重跑 WCC、WCSC，输出字节数和 SHA256 均与[前次编译](evidence/compiler.json)一致。`stage.js` 与 `ide.cjs` 语法检查通过。库外独立安装的 `miniprogram-automator` 0.13.0 可解析。
+3. 00:57 经授权由官方 CLI 正常冷启动，`islogin` 返回 `true`。01:01 对副本调用 `auto`，01:05 在同一副本、同一独占端口复核。两次退出码均为 0，均无自动化监听，后一次确认上述错误。未运行 `ide.cjs` 交互用例。
+4. 01:06 只对该副本执行 `close --project`，窗口已关闭，24 个文件与仓内逐字节相同。未代登录、信任项目、更换 AppID、改服务端口、预览、上传、退出 IDE 或操作其他工程。下次先由负责人确认可用的独立测试身份与授权范围。
 
 ## 在仓库根目录复建
 
-本机 Node 24.13，sharp、@napi-rs/canvas、Playwright 来自本机既有环境，FFmpeg 9.0.2 需支持 libvpx-vp9。无新业务依赖。工作盘先检查余量。解码器逐段运行，管道只保留一张原幅填充当前图集，不落逐帧 PNG。以下依次运行，不与其他大任务并行。
+只复验微信工具时可直接复制随库样包，见[微信工具复查边界](#微信工具复查边界)。下列步骤用于重新生成图集。本机使用 Node 24.13，按本机安装位置让 Node 能解析 sharp、@napi-rs/canvas 和 Playwright。FFmpeg 9.0.2 需支持 libvpx-vp9，可通过 PATH 或当前进程的 `FFMPEG` 指定。工作盘先检查余量。解码器逐段运行，管道只保留一张原幅填充当前图集，不落逐帧 PNG。以下依次运行，不与其他大任务并行。
 
 ```powershell
-. E:/礼临时工作区/V44/start.ps1
 $w = '平安镇美术/book/v60/wxlab'
 $tmpLab = 'E:/礼临时工作区/V60/wxlab'
 New-Item -ItemType Directory -Force -Path $tmpLab | Out-Null
@@ -67,8 +75,7 @@ $env:VIPS_CONCURRENCY = $env:RAYON_NUM_THREADS = $env:UV_THREADPOOL_SIZE = '1'
 $out = Join-Path $tmpLab ('trial-' + (Get-Date -Format yyyyMMdd-HHmmss))
 node --expose-gc "$w/pack.cjs" $out
 node "$w/check.cjs" $out --match
-# 默认无头 Edge。低内存复验时可在当前进程指定已安装的 Chromium Headless Shell。
-# $env:WX_SAMPLE_SHELL = "$env:LOCALAPPDATA/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64/chrome-headless-shell.exe"
+# 仅在单独复验浏览器时运行。默认无头 Edge，也可用 WX_SAMPLE_SHELL 指向已安装的 Chromium Headless Shell。
 node "$w/browser.cjs" $out
 ```
 
@@ -78,11 +85,22 @@ node "$w/browser.cjs" $out
 
 ## 微信工具复查边界
 
-只用已获授权、已登录、处于空闲且不会影响其他工程的微信开发者工具。先核 CLI `islogin` 布尔值，未登录或提示授权时停下。不用启动/重启 IDE、更改服务端口、扫码、登录、预览、上传或访问业务后台。
+先用 `wechat_ide(status)` 核对安装、服务端口和工程目录，确认不影响其他工程。CLI `islogin` 可能启动 IDE。已获冷启动授权且确认无 IDE 进程时，可让官方 CLI 正常启动。已有 IDE 时只在空闲且能隔离副本时复验。只读登录布尔值，未登录、出现信任或授权要求、AppID 不被接受时停止。不得重启或终止 IDE、改系统设置、扫码登录、预览、上传或访问业务后台。
+
+在仓库根目录准备独立副本，配置保持原样。
+
+```powershell
+$w = '平安镇美术/book/v60/wxlab'
+$trial = Join-Path 'E:/礼临时工作区/V60/wxlab' ([guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $trial | Out-Null
+$env:TEMP = $env:TMP = $trial
+$out = Join-Path $trial 'sample'
+Copy-Item -LiteralPath "$w/sample" -Destination $out -Recurse
+```
 
 - 可单独用该 IDE 附带的 `wcc.exe`、`wcsc.exe` 编译生成副本的模板与样式。工作目录为 `$out/app`，使用 `wcc -o <库外输出> ./pages/stage.wxml` 和 `wcsc -lc -o <库外输出> ./pages/stage.wxss`。这一步不执行逻辑层和模拟器。
 - [官方 CLI](https://developers.weixin.qq.com/miniprogram/dev/devtools/cli.html) 的 `auto` 仅传新副本的绝对路径和本次独占的空闲 `--auto-port`，不提供账号参数。[微信自动化 SDK](https://developers.weixin.qq.com/miniprogram/dev/devtools/auto/quick-start.html) 仅测试时使用。本轮库外工具为 miniprogram-automator 0.13.0，需通过临时 NODE_PATH 解析，无须把依赖装进项目或样包。
-- 仅连接刚刚为该副本打开的端口，执行 `node "$w/ide.cjs" <独占端口> <库外取证目录>`。先验证页面标识与两狮身份，再操作试样按钮、逻辑层触点和局部截图。脚本只断开自身连接，结束后只关闭自己打开的那一个副本。禁止使用全局退出、清理缓存、枚举其他项目或读取用户信息。
+- 同时核对 CLI 消息和新端口监听，不能仅看退出码。确认无错误且监听属于本次副本后才执行 `node "$w/ide.cjs" <独占端口> <库外取证目录>`。先验证页面标识与两狮身份，再操作试样按钮、逻辑层触点和局部截图。脚本只断开自身连接，结束后只关闭自己打开的那一个副本。禁止使用全局退出、清理缓存、枚举其他项目或读取用户信息。
 
 ## 实机验收
 
