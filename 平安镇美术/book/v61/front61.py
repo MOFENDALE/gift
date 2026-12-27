@@ -296,6 +296,11 @@ def project(img, p):
                 )
                 phase += 0.021 * (smooth(x, 467, 575) - 0.5) * sockets
                 phase -= 0.058 * smooth(290 - x, 25, 82) * (1 - smooth(V, 330, 380))
+                # 左转时耳尖先于眉根，颊沿稍后。瞳光、睫线和牙弧仍按原窄窗交笔。
+                free = (1 - sockets) * (1 - smooth(V, 330, 380))
+                phase += free * 0.037 * (smooth(V, 212, 365) - 0.5)
+                band += free * (0.088 - band)
+                band = np.minimum(band, np.minimum(phase - 0.27, 0.67 - phase))
             weight = full(smooth(w, phase - band, phase + band))
             ink = rim(front, side, weight)
     finally:

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import acts
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+from tempo.weight import transfer
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(1, str(ROOT.parent / "v60/motion"))
@@ -89,17 +90,22 @@ def natural(body, i, pivot=False):
 
 
 @lru_cache(None)
-def build(id):
+def build(id, samples=1):
+    """Solve at full or half beats. All cues and delays stay in 30 Hz score time."""
+    assert samples in (1, 2)
     a = CAST[id]
     n = a["n"]
-    body = path(a["body"])(np.arange(n))
-    face = path(a["face"])(np.arange(n))
+    # The extra half beat at the end follows the settling tangent. Keep the
+    # full running time, including the last 800 stereo samples.
+    clock = np.arange(n * samples) / samples
+    body = path(a["body"])(clock)
+    face = path(a["face"])(clock)
     pivot = a["pivot"]
 
     # During turns the planted paw holds the last footprint, even though
     # the shoulders, and then the pelvis, pass through the frontal plane.
     def footprint(f, i):
-        return natural(body[f], i, f >= pivot)
+        return natural(body[f * samples], i, f >= pivot)
 
     sched = [[] for _ in range(4)]
     for first, order, g, duration, height in a["walk"]:
@@ -114,9 +120,9 @@ def build(id):
             sched[i].append((t, b, "air", ledge[i] if ledge else None, h))
     # Each line is the entire support history of a foot. The next landing
     # anticipates the middle of the next bearing interval, never the head.
-    soles = np.zeros((n, 4, 8))
+    soles = np.zeros((len(clock), 4, 8))
     prints = []
-    beat = np.zeros((n, 2))
+    beat = np.zeros((len(clock), 2))
     for i, steps in enumerate(sched):
         steps.sort()
         last = 0
@@ -154,9 +160,10 @@ def build(id):
                     # On descent both hind feet land in front of the bases.
                     dest[1] = max(dest[1], 612 if i == 0 else 619)
             prints.append((b, *dest, i))
-            soles[b:, i, :2] = dest
-            for f in range(max(t - 4, 0), min(n, b + 5)):
-                row = soles[f, i]
+            soles[b * samples :, i, :2] = dest
+            for tick in range(max(t - 4, 0) * samples, min(n, b + 5) * samples):
+                f = clock[tick]
+                row = soles[tick, i]
                 u = (f - t) / (b - t)
                 # In quick turns a paw may have only one beat on the ground.
                 # Its next push must not curl the wrist before the last landing.
@@ -190,16 +197,16 @@ def build(id):
                     if kind in ("air", "rear"):
                         row[6] = 310 if u < 0.34 else 320
                         if kind == "air" and i % 2:
-                            pt[0] += body[f, 2] * 24 * arc
+                            pt[0] += body[tick, 2] * 24 * arc
                             if id == "jade" and b in (100, 103):
                                 pt[0] -= 28 * arc * (1 - ease(u, 0.2, 0.55))
                 row[:4] = [*pt, min(1, arc * 1.47), u]
             if kind == "air" and i % 2 == 0:
-                soles[max(0, t - 4) : t + 2, i, 6] = 310
+                soles[max(0, t - 4) * samples : (t + 2) * samples, i, 6] = 310
             if kind == "step":
-                for f in range(max(0, t - 4), min(b + 8, n)):
-                    u = (f - t) / (b - t)
-                    beat[f, i % 2] += (
+                for tick in range(max(0, t - 4) * samples, min(b + 8, n) * samples):
+                    f = clock[tick]
+                    beat[tick, i % 2] += (
                         6 * bell(f, b + 2, 5, 0, 6)
                         - 5
                         * bell(f, t + (b - t) * 0.48, (b - t) * 0.53, 0, (b - t) * 0.58)
@@ -208,22 +215,22 @@ def build(id):
             last = b
     data = []
     _, catch, drop, _ = a["beats"]
-    for f, (bodyline, head) in enumerate(zip(body, face)):
+    for tick, (f, bodyline, head) in enumerate(zip(clock, body, face)):
         x, y, s, d, ha, sh, load, tail = bodyline
         k = min(abs(d), 1.0)
         hip = np.array(
             [
                 x - s * (117 + 127 * k + 52 * max(0, d - 1)),
-                y + s * (-205 + ha + beat[f, 0]),
+                y + s * (-205 + ha + beat[tick, 0]),
             ]
         )
-        chest = np.array([x, y + s * (-193 + sh + beat[f, 1])])
+        chest = np.array([x, y + s * (-193 + sh + beat[tick, 1])])
         if f >= pivot:
             hip[0] = x - s * span(d)
             hip[1] -= (1 - k) * 25 * s
             # A lifting paw unloads that shoulder. The haunch counters a
             # half step later. The contact anchors are never moved here.
-            shift = soles[f, :2, 2] - soles[f, 2:, 2]
+            shift = transfer(a, f, soles[tick])
             chest[0] -= s * 13 * shift[1]
             hip[0] -= s * 8 * shift[0]
 
@@ -231,12 +238,12 @@ def build(id):
             return (pt - C) / s + C
 
         eye = head[:7].copy()
-        eye[:2] = world(eye[:2] + [0, s * (beat[max(f - 2, 0), 1] * 0.6)])
+        eye[:2] = world(eye[:2] + [0, s * (beat[max(tick - 2 * samples, 0), 1] * 0.6)])
         if f >= pivot:
             eye[3] -= 3.1 * shift[1]
             eye[0] -= 7 * shift[1]
         lid = max(bell(f, *v) for v in a["lids"])
-        fan = [body[max(0, f - delay), 7] for delay in (0, 2, 4, 7, 10)]
+        fan = [body[max(0, tick - delay * samples), 7] for delay in (0, 2, 4, 7, 10)]
         p = SimpleNamespace(
             f=0,
             t=0,
@@ -248,24 +255,29 @@ def build(id):
             lid=lid,
             ear=head[7],
             load=load,
-            hem=1.4 * fan[2] + 0.2 * (sh - body[max(0, f - 4), 5]),
+            hem=1.4 * fan[2] + 0.2 * (sh - body[max(0, tick - 4 * samples), 5]),
             wag=tail,
             fan=fan,
             mood="thanks" if f > drop else "blink",
-            feet=[(world(v[:2]), v[2]) for v in soles[f]],
-            phase=soles[f, :, 3],
-            pressure=soles[f, :, 4:6],
-            modes=soles[f, :, 6],
+            feet=[(world(v[:2]), v[2]) for v in soles[tick]],
+            phase=soles[tick, :, 3],
+            pressure=soles[tick, :, 4:6],
+            modes=soles[tick, :, 6],
             grip=bell(f, catch + 3, 5, drop - catch - 4, 5),
         )
         if f >= pivot:
-            p.swing = float(np.clip(body[max(pivot, f - 6), 3] / 0.87, -1, 1))
+            p.swing = float(
+                np.clip(body[max(pivot * samples, tick - 6 * samples), 3] / 0.87, -1, 1)
+            )
         data.append(p)
     return data, sorted(prints)
 
 
 def pose(id, f):
-    return build(id)[0][f]
+    if f == int(f):
+        return build(id)[0][int(f)]
+    assert f % 1 == 0.5
+    return build(id, 2)[0][int(f * 2)]
 
 
 def screen(p, v):
@@ -338,10 +350,11 @@ def info(id, f):
     }
 
 
-def tracks(id):
+def tracks(id, samples=1):
     a = CAST[id]
     rows = []
-    for f, p in enumerate(build(id)[0]):
+    for tick, p in enumerate(build(id, samples)[0]):
+        f = tick / samples
         row = catalog.track("greet", p)
         # The brooch belongs to the mantle. Don't drag it through the chin
         # when the lion glances sideways. The letter hides the chest setting.
@@ -367,7 +380,8 @@ def tracks(id):
             previous = 1.0
             for row in order:
                 m = row[4][j]
-                previous = m[4] = round(min(previous + 0.21, m[4]), 2)
+                previous = min(previous + 0.21 / samples, m[4])
+                m[4] = round(previous, 2)
     return (
         dict(zip(["appear", "catch", "drop", "open"], a["beats"]))
         | {k: a[k] for k in ("n", "title", "keys")}

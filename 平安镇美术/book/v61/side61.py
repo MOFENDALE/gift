@@ -435,5 +435,17 @@ def profile(p, u, v, shift, full, paint):
     )
     amount = full(smooth(h, at - spread, at + spread))
     ink = mix(a, b, amount)
+    if 0.50 < h < 0.85:
+        from front61 import rim
+
+        # 先转耳尖再收耳根。用同一条移动轮廓接耳钱和须梢，眶内和牙床留原笔。
+        ear = 1 - smooth(v, 120, 190)
+        outside = np.maximum.reduce((ear, 1 - smooth(u, 149, 185), tip))
+        outside *= 1 - smooth(v, 332, 362)
+        centre = at + ear * 0.040 * (smooth(v, 68, 149) - 0.5)
+        width = 0.052 + 0.032 * ear + 0.015 * tip
+        width = np.minimum(width, np.minimum(centre - 0.50, 0.85 - centre))
+        sweep = full(smooth(h, centre - width, centre + width))
+        ink = mix(ink, rim(a, b, sweep), full(outside))
     ink = _smile(p, h, u, v, full, ink)
     return _eye(p, h, u, v, shift, full, ink)
