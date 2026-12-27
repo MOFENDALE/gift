@@ -3,7 +3,7 @@
 from struct import pack, unpack
 
 
-def refine(path):
+def refine(path, frames=600):
     # Segment-relative positions and encoded VP9, alpha and Opus bytes stay put.
     # Matroska element definitions: https://www.matroska.org/technical/elements.html
     data = bytearray(path.read_bytes())
@@ -57,5 +57,5 @@ def refine(path):
         assert pos == end
 
     walk(0, len(data))
-    assert count == 600 and scale_fields == 1
+    assert count == frames and scale_fields == 1
     path.write_bytes(data)
