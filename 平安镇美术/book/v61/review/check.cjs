@@ -29,6 +29,12 @@ async function review(p,{check,hit,touch,partial}){
   if(!partial)assert.equal(new Set(shows.map(s=>s.title)).size,6)
   // 不替换片源，在视频合成回调中读取浏览器实际呈现的媒体时间。
   await p.evaluate(()=>{
+    const create=document.createElement.bind(document)
+    document.createElement=(tag,...args)=>{
+      const el=create(tag,...args)
+      if(tag==='audio')window.lastVoice=el
+      return el
+    }
     for(const v of document.querySelectorAll('#frames video')){
       v.addEventListener('emptied',()=>v.decoded=-1)
       function observe(t,m){
@@ -57,6 +63,18 @@ async function review(p,{check,hit,touch,partial}){
         await exact(Math.max(info.n,info.oldN)-1)
       }
     }
+    // 桃夭正面额镜。片长和挂点沿用旧稿，两个窗口仍须分别解出新旧影片。
+    if(!partial)for(const [key,frames] of Object.entries({turn:[0],square:[62],halt:[69],watch:[32,33,55,85,86]})){
+      await $('#film').selectOption(key)
+      await p.waitForFunction(key=>
+        document.querySelector('#latest video').currentSrc.endsWith('/v61/films/pink/'+key+'.webm') &&
+        document.querySelector('#previous video').currentSrc.endsWith('/v60/films/pink/'+key+'.webm'),key)
+      for(const f of frames){
+        await seek(f)
+        await exact(f)
+        if(key==='watch'&&f===55)await check('pink-mirror',true)
+      }
+    }
     await select('daily')
     await p.waitForFunction(()=>document.querySelector('#stage').dataset.clip==='tap')
     await click('[data-touch=gift]')
@@ -77,8 +95,15 @@ async function review(p,{check,hit,touch,partial}){
     if(i===0){
       await check('all',true)
       await click('#audio')
+      await p.waitForFunction(()=>{
+        const v=document.querySelector('#latest video'), a=window.lastVoice
+        return v.muted && a && !a.paused && !a.muted && a.currentTime>0 && a.readyState>=2 &&
+          Math.abs(a.currentTime-v.currentTime)<.07
+      })
+    }else{
+      assert(!await $('#latest video').evaluate(v=>v.muted))
+      assert(await p.evaluate(()=>lastVoice.paused&&!lastVoice.hasAttribute('src')))
     }
-    assert(!await $('#latest video').evaluate(v=>v.muted))
     if(!full){
       await seek(shot.n-10)
       await exact(shot.n-10)
@@ -136,8 +161,16 @@ async function review(p,{check,hit,touch,partial}){
     const times=await $('#frames video').evaluateAll(vs=>vs.map(v=>[v.currentTime,v.playbackRate]))
     assert(times.every(t=>t[1]===+rate))
     assert(Math.abs(times[0][0]-times[1][0])<.15)
+    await click('#audio')
+    await p.waitForFunction(rate=>{
+      const v=document.querySelector('#latest video'), a=window.lastVoice
+      return v.muted && !a.paused && !a.muted && a.playbackRate===rate &&
+        a.readyState>=2 && Math.abs(a.currentTime-v.currentTime)<.075*rate
+    },+rate)
     await click('#play')
     await exact(+await $('#scrub').inputValue())
+    await p.waitForFunction(()=>lastVoice.paused)
+    await click('#audio')
   }
   await $('#film').selectOption('tap')
   await seek(30)

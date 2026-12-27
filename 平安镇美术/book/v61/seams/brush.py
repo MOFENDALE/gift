@@ -26,7 +26,7 @@ def repaint(pixels, p, lion, key):
         return pixels
     yaw, roll = p.face[2:4]
     sign = getattr(p, "sign", 1)
-    if lion == "pink" or not correct(p):
+    if not correct(p):
         return paint(pixels, p, lion, key)
 
     # Keep the near and far brows on the same sockets through full face.
@@ -36,8 +36,11 @@ def repaint(pixels, p, lion, key):
     c = math.cos(math.radians(angle)) * scale
     s = math.sin(math.radians(angle)) * scale
     front = 1 - smooth(abs(yaw), 0.0, 0.88)
-    parts = {id(plate(lion, name)): name for name in ["brow", "mirror"]}
-    parts[id(plate(lion, "lock"))] = "lock"
+    # The pink mirror has its own highlight. The petals keep their physical sides.
+    parts = {id(plate(lion, "mirror")): "mirror"}
+    if lion != "pink":
+        parts[id(plate(lion, "brow"))] = "brow"
+        parts[id(plate(lion, "lock"))] = "lock"
     if lion == "black":
         parts[id(plate(lion, "moustache"))] = "moustache"
 

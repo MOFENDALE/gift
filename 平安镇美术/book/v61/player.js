@@ -17,7 +17,8 @@
   const turns={
     idle:[[21,44],[92,112],[113,138],[139,166],[167,194],[195,218]],
     watch:[[31,55],[90,115],[116,143]],
-    quiet:[[167,190]]
+    quiet:[[167,190]],
+    chase:[[0,23]]
   }
   function returnCut(key,f){
     const cut=turns[key]?.find(([start,end])=>start<=f && f<=end)?.[1]
@@ -76,7 +77,7 @@
     let current={key:'still',clip:idle,f:0}, next=null
     let dead=false, paused=false, waiting=true, stopped=false, painted=false
     let clock=0, pointer=null, timer=0, frameRequest=0, openingFrame=0, drift=0, width=1, offset=0
-    let ripple
+    let ripple, voice
     const suspended=()=>dead||paused||document.hidden
     const automatic=()=>!reduced || mind.nextTouch || mind.tour.length
 
@@ -85,8 +86,13 @@
       const {key,clip,f}=current
       const exit=mobilePoses.has(clip.from), enter=mobilePoses.has(clip.to)
       let t=0
-      if (key==='chase') t=Math.min(1,f/25,(clip.n-1-f)/37)
-      else if (exit && enter) t=1
+      if (key==='chase' || key==='chase23') {
+        // 欢迎页取景最紧。F008 尾尖已到左缘，先让半步；F023 四掌未动，还能回望。
+        const lead=Math.min(.5,Math.max(0,(.8-width)*5))
+        if(key==='chase23')t=lead*(1-f/(clip.n-1))
+        else if(f<=23)t=lead*Math.sin(Math.PI/2*Math.min(1,f/9))
+        else t=Math.min(1,lead+(1-lead)*(f-23)/25,(clip.n-1-f)/37)
+      } else if (exit && enter) t=1
       else if (enter) t=Math.min(1,f/36)
       else if (exit) t=Math.min(1,(clip.n-1-f)/36)
       if (!t || width>=1) {
@@ -99,7 +105,8 @@
     function resize() {
       const r=container.getBoundingClientRect(), p=container.parentElement?.getBoundingClientRect()
       if (!r.width || !p) return
-      width=Math.min(1,p.width/r.width)
+      // 侧行时透明底左右各多留 1 CSS 像素。Edge 首次缩到刚好贴边时会漏送约两格。
+      width=Math.min(1,(p.width+2)/r.width)
       offset=((p.left+p.right-r.left-r.right)/2)/r.width*100
       frameStage()
     }
@@ -118,6 +125,7 @@
       current.f=frame
       container.dataset.frame=frame
       if(current.key==='greet'){
+        voice?.sync()
         // 夹住信后吊绳仍在回收，画外接线要保持到片内绳尾离开的末格。
         const {clip}=current
         const visible=frame>=clip.appear && frame<=(clip.endLine??clip.catch+25)
@@ -152,7 +160,9 @@
       const v=current.v
       if (!v) return
       v.pause()
-      if (frameRequest) {
+      voice?.sync()
+      // 暂停前已有一帧送去合成时，允许该帧最后一次更新挂饰。换片和销毁仍撤销回调。
+      if (frameRequest && (dead || !suspended() || !v.requestVideoFrameCallback)) {
         if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(frameRequest)
         else cancelAnimationFrame(frameRequest)
         frameRequest=0
@@ -208,7 +218,7 @@
       v.play().catch(error=>{
         if (token!==clock || suspended() || v!==current.v || waiting || error.name==='AbortError') return
         if (!v.muted && error.name==='NotAllowedError') {
-          muted=v.muted=true
+          mute(true)
           container.dispatchEvent(new Event('lionmuted'))
           resume()
         }
@@ -233,6 +243,12 @@
       canvas.style.visibility='visible'
       v.style.visibility='visible'
       v.muted=mode!=='greet'||muted
+      if(mode==='greet' && window.LionVoice && clip.src==='films/'+lion+'/greet.webm'){
+        voice=window.LionVoice.attach(v,'films/'+lion+'/voice.webm',{onBlocked(){
+          muted=true
+          container.dispatchEvent(new Event('lionmuted'))
+        }})
+      }
       const job=current
       job.tick=(time,meta)=>{ if (current===job) tick(time,meta) }
       v.onended=()=>{ if (current===job) finish() }
@@ -333,6 +349,12 @@
       if (dead || waiting || stopped) return
       stopClock()
       waiting=true
+      if(next?.via && current.f!==next.via.cut) {
+        // 最后一拍或 ended 直接越过了回正入口，原片已回到正常接点。
+        publish(current.clip.n-1)
+        prepare()
+        return
+      }
       if (!interactive) {
         publish(current.clip.n-1)
         stopped=true
@@ -347,9 +369,13 @@
     const free=()=>neutral(current.key,current.f)
     function tick(_,meta) {
       frameRequest=0
-      if (suspended() || waiting || stopped) return
+      if (dead || waiting || stopped) return
       const {v,clip,key}=current
       const frame=Math.min(clip.n-1,Math.round((meta?.mediaTime??v.currentTime)*30))
+      if (suspended()) {
+        if (meta && frame!==current.f) publish(frame)
+        return
+      }
       // 长抚回环的 F024 可能已提交但 seeked 尚未触发，视频回调的媒体时间优先。
       if ((meta || !v.seeking) && frame!==current.f) {
         // 日常首尾是同一落脚姿。预读到位时就在末姿交接，不把同姿再等一格。
@@ -457,10 +483,17 @@
     listen(document,'visibilitychange',()=>{ if (document.hidden) { release();stopClock() } else resume() })
     listen(window,'pagehide',()=>{release();stopClock()})
     listen(window,'pageshow',e=>{if(e.persisted)resume()})
+    function mute(value) {
+      muted=!!value
+      if(dead || !current.v || mode!=='greet')return
+      if(voice)voice.mute(muted)
+      else current.v.muted=muted
+    }
     function destroy() {
       if (dead) return
       dead=true
       pause()
+      voice?.destroy()
       clearTimeout(timer)
       events.abort()
       observer.disconnect()
@@ -478,7 +511,7 @@
       for (const k of ['clip','frame','lion','line']) delete container.dataset[k]
     }
     const api={destroy,react,pause,play(){paused=false;resume()},
-      mute(value){ muted=!!value; if (!dead && current.v && mode==='greet') current.v.muted=muted },
+      mute,
       dress(value){ if (!dead) { wear=outfit(value);draw() } }}
     mounted.set(container,api)
     container.dataset.lion=lion

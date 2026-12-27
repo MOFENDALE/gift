@@ -25,7 +25,8 @@ module.exports = async function lifecycle(source,Mind) {
   }
   const host = new Element()
   const document = new Element()
-  document.createElement=()=>new Element()
+  let audio
+  document.createElement=tag=>tag==='audio'?(audio=new Element()):new Element()
   class Size { observe() {} disconnect() {} }
   let reduced=false, last, ends=0
   const api=Object.assign(new EventTarget(),{Mind61})
@@ -138,8 +139,25 @@ module.exports = async function lifecycle(source,Mind) {
     }
   }
 
-  // 固定 choose 的第一段，从真实 idle 播放到 meet，再测试正面歪头时的请求。
+  // 390 宽小院首次转至侧面时，两侧透明边仍各在裁口外一像素。
   const choose=Mind61.prototype.choose
+  Mind61.prototype.choose=function() {return this.steps?'right':'meet'}
+  host.parentElement={getBoundingClientRect:()=>({left:0,right:390,width:390})}
+  const turn=mount('black','trial')
+  const [face,side]=turn.videos
+  start(face)
+  face.frame(38)
+  side.ready()
+  face.frame(50)
+  paint()
+  assert.equal(host.dataset.clip,'right')
+  side.frame(36)
+  const scale=Number(host.children.at(-1).style.transform.match(/scale\(([^)]+)\)/)[1])
+  assert.equal(1280*scale,392)
+  turn.actor.destroy()
+  delete host.parentElement
+
+  // 固定 choose 的第一段，从真实 idle 播放到 meet，再测试正面歪头时的请求。
   Mind61.prototype.choose=function(...args) {
     if(!this.nextTouch && this.steps<=2) return this.steps===1?'meet':'quiet'
     return choose.apply(this,args)
@@ -169,10 +187,10 @@ module.exports = async function lifecycle(source,Mind) {
   front.actor.destroy()
 
   // 每个出口测试按下、取消预读意图、等待解码、展示到末格，再接最新响应。
-  const cuts={idle:[44,112,138,166,194,218],quiet:[190],watch:[55,115,143]}
+  const cuts={idle:[44,112,138,166,194,218],quiet:[190],watch:[55,115,143],chase:[23]}
   for(const [key,points] of Object.entries(cuts))for(const cut of points){
     const name=(key==='idle'?'exit':key)+cut
-    const route=key==='idle'?['idle'] : ['meet',key]
+    const route=Library[key].from==='stand'?[key]:['meet',key]
     const ready=films.has('red',name)
     const pose=Library[key].from
     global.LionFilms={has:(l,k)=>k===name||films.has(l,k),
@@ -190,7 +208,7 @@ module.exports = async function lifecycle(source,Mind) {
     pre.ready()
     old.frame(85)
     paint()
-    if(key!=='idle'){
+    if(pose!=='stand'){
       pre.frame(38)
       old.ready()
       pre.frame(50)
@@ -210,11 +228,36 @@ module.exports = async function lifecycle(source,Mind) {
     pre.ready()
     old.frame(10)
     paint()
-    assert.equal(host.dataset.clip,key==='idle'?'pet':'petface')
+    assert.equal(host.dataset.clip,pose==='stand'?'pet':'petface')
     actor.destroy()
   }
   Mind61.prototype.choose=choose
   global.LionFilms=films
+
+  // 已准备好回正片，但错过 F044，不能从后面的姿势倒接；坏片则续播至自然出口。
+  if(films.has('red','exit44'))for(const missed of [45,89,'ended',null]){
+    const {actor,videos:[a,b]}=mount('red','home')
+    start(a)
+    a.frame(38)
+    actor.react('tap')
+    assert.equal(b.src,films.get('red','exit44').src)
+    if(missed===null){
+      a.frame(44)
+      assert(a.paused)
+      b.onerror()
+      assert(!a.paused)
+    }else{
+      b.ready()
+      if(missed==='ended')a.onended()
+      else a.frame(missed)
+    }
+    assert.equal(b.src,films.get('red','tap').src)
+    b.ready()
+    if(missed===45||missed===null)a.frame(79)
+    paint()
+    assert.equal(host.dataset.clip,'tap')
+    actor.destroy()
+  }
 
   const active=mount('red','home')
   const [intro,answer]=active.videos
@@ -269,12 +312,27 @@ module.exports = async function lifecycle(source,Mind) {
   paint()
   only.frame(48)
   assert(!only.paused && !only.muted)
+  assert(!audio,'预先选声直接使用视频原声')
   show.actor.mute(true)
   assert(only.muted)
   show.actor.mute(false)
+  if (api.LionVoice && only.src==='films/red/greet.webm') {
+    assert(only.muted && !audio.muted && !audio.paused)
+    assert.equal(audio.src,'films/red/voice.webm')
+    show.actor.pause()
+    assert(audio.muted && audio.paused)
+    only.frame(49)
+    assert.equal(+host.dataset.frame,49,'暂停前送去合成的最后一帧也要更新挂饰')
+    assert.deepEqual(last.track,LionFilms.get('red','greet').track[49][4])
+    assert(only.paused && !only.tick && audio.paused)
+    show.actor.play()
+    only.dispatchEvent(new Event('playing'))
+    assert(!audio.paused)
+  }
   const savedEnd=only.onended
   const loading=mount('pink','home')
   gone(only)
+  if(audio)gone(audio)
   savedEnd()
   assert.equal(ends,0)
   const late=loading.videos[0].onloadeddata
@@ -305,6 +363,18 @@ module.exports = async function lifecycle(source,Mind) {
   assert.deepEqual(attempts,[false,true])
   assert.equal(muted,1)
   assert(!v.paused && v.muted)
+  if(api.LionVoice && v.src==='films/pink/greet.webm'){
+    api.navigator={userActivation:{isActive:false}}
+    blocked.actor.mute(false)
+    assert.equal(muted,2)
+    assert(v.muted && !v.paused)
+    api.navigator.userActivation.isActive=true
+    blocked.actor.mute(false)
+    audio.onerror()
+    gone(audio)
+    assert.equal(muted,3)
+    assert(v.muted && !v.paused)
+  }
   blocked.actor.destroy()
   gone(v)
   assert.equal(frames.size,0)

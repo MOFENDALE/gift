@@ -112,6 +112,14 @@ async function visit(p,{hit,check,partial}){
   assert.equal(await $('#sound').getAttribute('aria-pressed'),'false')
   await check('receive',true)
   if(!dailyOnly){
+    await p.evaluate(()=>{
+      const create=document.createElement.bind(document)
+      document.createElement=(tag,...args)=>{
+        const node=create(tag,...args)
+        if(tag==='audio')window.testVoice=node
+        return node
+      }
+    })
     await act('sound')
     await act('perform')
     await stage('red','greet',5)
@@ -121,6 +129,18 @@ async function visit(p,{hit,check,partial}){
     await act('replay')
     await stage('red','greet',181)
     await tether('red')
+    assert(await p.evaluate(()=>!window.testVoice),'预开声与静音起播均无需另读声音')
+    const playing=()=>p.waitForFunction(()=>{
+      const a=window.testVoice, v=document.querySelector('#stage video')
+      return v.muted && a && a.src.endsWith('/red/voice.webm') &&
+        !a.paused && !a.muted && a.readyState>=2 && Math.abs(a.currentTime-v.currentTime)<.075
+    })
+    await act('sound')
+    await playing()
+    await act('sound')
+    assert(await p.evaluate(()=>testVoice.paused&&testVoice.muted))
+    await act('sound')
+    await playing()
     assert.equal(await $('#stage').evaluate(s=>getComputedStyle(s,'::after').content),'none','旧绳不能叠入新片')
     await check('welcome-show',true)
     if(process.argv.includes('--full')){
@@ -130,6 +150,7 @@ async function visit(p,{hit,check,partial}){
     }
   }
   await act('read')
+  if(!dailyOnly)assert(await p.evaluate(()=>testVoice.paused&&testVoice.muted&&!testVoice.hasAttribute('src')),'展开或跳读应卸载音轨')
   assert.equal(await $('#page .body').textContent(),body)
   assert.equal(await $('#stage video').count(),0)
   await act('reply')

@@ -29,7 +29,10 @@ window.ReviewFilms=(()=>{
   }
   function mute(value){
     sound=!value
-    for(const p of panels)p.v.muted=p.old||!sound||key!=='greet'
+    for(const p of panels){
+      if(p.voice)p.voice.mute(!sound)
+      else p.v.muted=true
+    }
     audio.textContent=sound?'关锣鼓':'开锣鼓'
     audio.setAttribute('aria-pressed',String(sound))
   }
@@ -63,6 +66,7 @@ window.ReviewFilms=(()=>{
   }
   function tick(p,f){
     if(!running||p.v.seeking||p.v.readyState<2)return
+    p.voice?.sync()
     mark(p,f,true)
     if(p!==master)return
     timeline(Math.min(f,last()))
@@ -117,7 +121,7 @@ window.ReviewFilms=(()=>{
     }
     launch()
   }
-  function attach(old,clip){
+  function attach(id,old,clip){
     const box=$(old?'previous':'latest')
     const v=box.querySelector('video')
     const p={old,clip,v,output:box.querySelector('output'),notice:box.querySelector('.notice'),
@@ -148,12 +152,16 @@ window.ReviewFilms=(()=>{
       p.request=v.requestVideoFrameCallback(paint)
     }
     v.src=clip.src
+    if(!old&&key==='greet'){
+      p.voice=LionVoice.attach(v,'films/'+id+'/voice.webm',{onBlocked:()=>mute(true)})
+    }
     mark(p,0)
   }
   function close(){
     pause()
     for(const p of panels){
       const v=p.v
+      p.voice?.destroy()
       v.onerror=v.onloadedmetadata=v.onended=null
       if(p.request!=null)v.cancelVideoFrameCallback(p.request)
       if(p.painted)p.ctx.clearRect(0,0,1280,720)
@@ -169,8 +177,8 @@ window.ReviewFilms=(()=>{
     frame=0
     $('previous').hidden=!pair
     $('frames').classList.toggle('paired',pair)
-    if(pair)attach(true,OldFilms.get(id,key))
-    attach(false,LionFilms.get(id,key))
+    if(pair)attach(id,true,OldFilms.get(id,key))
+    attach(id,false,LionFilms.get(id,key))
     master=panels.reduce((a,b)=>a.clip.n>b.clip.n?a:b)
     slider.max=last()
     play.disabled=$('replay').disabled=slider.disabled=false

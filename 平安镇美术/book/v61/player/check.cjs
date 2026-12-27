@@ -25,7 +25,7 @@ assert.equal(returnCut('quiet',190).key,'quiet190')
 let bridges=0
 
 // 每一扇出口都要对得上本狮下一段首格，同时核头心、足轴和露出的扣心。
-for(const [key,target] of [['idle','tap'],['quiet','hello'],['watch','petface']]){
+for(const [key,target] of [['idle','tap'],['quiet','hello'],['watch','petface'],['chase','tap']]){
   let max=0,anchor=0,count=0
   for(const id of Object.keys(Family)){
     const {track}=LionFilms.get(id,key)
@@ -43,10 +43,11 @@ for(const [key,target] of [['idle','tap'],['quiet','hello'],['watch','petface']]
       count++
     }
   }
-  assert(count>0 && max<=Math.sqrt(5) && anchor<=Math.sqrt(5),key+' '+max+' '+anchor)
+  assert((key==='chase' ? count===0 : count>0) && max<=Math.sqrt(5) && anchor<=Math.sqrt(5),key+' '+max+' '+anchor)
   console.log(key,count,'出口样本，头心最大',max.toFixed(2),'扣心最大',anchor.toFixed(2))
   const waits=[]
-  const n=key==='idle'?267:Library[key].n
+  const n=key==='idle'?267:key==='chase'?24:Library[key].n
+  if(key==='chase')assert.equal(returnCut(key,n),undefined)
   for(let f=0;f<n;f++){
     const via=returnCut(key,f)
     if(via){
@@ -73,17 +74,20 @@ for(const [key,target] of [['idle','tap'],['quiet','hello'],['watch','petface']]
   const high=Math.max(...waits)
   console.log('回程齐时按谱等待，最大',high,'格 @',waits.indexOf(high),'，超过30格',waits.filter(v=>v>30).length+'/'+n)
 }
-console.log('回正片实表与源姿验证',bridges+'/60')
+console.log('回正片实表与源姿验证',bridges+'/66')
 if(process.argv.includes('--final')){
-  assert.equal(bridges,60)
+  assert.equal(bridges,66)
   const times={red:[88,242],black:[154,252],gold:[85,194],white:[119,257],jade:[128,260],pink:[213,292]}
   for(const id of Object.keys(Family))for(const key of ['greet','tap','gift']){
     const c=LionFilms.get(id,key)
-    if(key==='greet')assert.deepEqual([c.appear,c.endLine],times[id],id+' 画外接线首末格')
+    if(key==='greet'){
+      assert.deepEqual([c.appear,c.endLine],times[id],id+' 画外接线首末格')
+      assert(fs.existsSync(path('films/'+id+'/voice.webm')),id+' 中途开声音轨')
+    }
     assert.equal(c.src,'films/'+id+'/'+key+'.webm')
     assert.equal(c.track.length,c.n)
     assert(fs.existsSync(path(c.src)))
     if(c.poster)assert(fs.existsSync(path(c.poster)))
   }
 }
-require('./lifecycle.cjs')(source,Mind).catch(error=>{console.error(error);process.exitCode=1})
+require('./lifecycle.cjs')(read('player/voice.js')+'\n'+source,Mind).catch(error=>{console.error(error);process.exitCode=1})

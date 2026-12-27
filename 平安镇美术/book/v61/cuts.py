@@ -1,4 +1,4 @@
-"""Interruptible exits for idle, quiet and watch. Render the gaze, ear, neck and tail on separate clocks."""
+"""Interrupt at planted poses. Render the gaze, ear, neck and tail on separate clocks."""
 
 import json
 import sys
@@ -12,12 +12,25 @@ import numpy as np
 from stage61 import atelier60, catalog, ease
 
 from seams.brush import repaint  # isort: skip
-from driver import produce  # isort: skip
+from driver import produce, tail  # isort: skip
 
-STOPS = {"idle": [44, 112, 138, 166, 194, 218], "watch": [55, 115, 143], "quiet": [190]}
+STOPS = {
+    "idle": [44, 112, 138, 166, 194, 218],
+    "watch": [55, 115, 143],
+    "quiet": [190],
+    "chase": [23],
+}
 
 
-def tween(source, target, f):
+def plume(f):
+    # The chase is keyed in absolute angles. Follow the same tip lag as tail.spine.
+    angles = tail.motion(f)[:5]
+    angles[3] = tail.motion(max(0, f - 0.85))[3]
+    angles[4] = tail.motion(max(0, f - 2.4))[4]
+    return angles
+
+
+def tween(source, target, f, action):
     if f == 0:
         return source
     if f == 10:
@@ -32,8 +45,21 @@ def tween(source, target, f):
     p.face[3] = pull(source.face[3], target.face[3], 1, 9)
     p.ear = pull(source.ear, target.ear, 0, 7) + 3 * np.sin(np.pi * f / 10)
     p.lid = pull(source.lid, target.lid, 0, 6)
-    for key in ("hip", "chest", "hem", "wag"):
+    for key in ("hip", "chest", "hem"):
         setattr(p, key, pull(getattr(source, key), getattr(target, key), 1, 10))
+    if action == "chase":
+        # Before the first paw lifts, bring the eyes back first. Keep all four soles
+        # anchored while the rump settles and the tuft follows its own arc.
+        p.load = pull(source.load, target.load, 2, 9)
+        p.f = pull(source.f, target.f, 1, 10)
+        p.wag = 0
+        angles = [
+            pull(a, b, i * 0.7, 8 + 0.5 * i)
+            for i, (a, b) in enumerate(zip(plume(source.f), plume(0)))
+        ]
+        p.fan = (plume(p.f) - angles) / np.array([9, 15, 23, 31, 39])
+        return p
+    p.wag = pull(source.wag, target.wag, 1, 10)
     p.fan = np.array(
         [
             pull(a, b, i * 0.6, 8 + 0.5 * i)
@@ -43,7 +69,7 @@ def tween(source, target, f):
     return p
 
 
-def bake(folder):
+def bake(folder, actions=()):
     lib = {}
     for action, points in STOPS.items():
         state = atelier60.LIB[action]["to"]
@@ -51,7 +77,7 @@ def bake(folder):
             key = ("exit" if action == "idle" else action) + str(start)
             a, b = [atelier60.bake.pose(action, k) for k in (start, 0)]
             assert all(np.allclose(p, q) for (p, _), (q, _) in zip(a.feet, b.feet))
-            models = [tween(a, b, i) for i in range(11)]
+            models = [tween(a, b, i, action) for i in range(11)]
             lib[key] = {
                 "n": 11,
                 "title": "回望",
@@ -59,6 +85,8 @@ def bake(folder):
                 "to": state,
                 "track": [catalog.track(action, p) for p in models],
             }
+            if actions and action not in actions:
+                continue
             frames = [
                 produce.composite(
                     *(atelier60.bake.frame(action, p, 1280, bg) for bg in (0, 255))
@@ -103,4 +131,4 @@ def bake(folder):
 
 
 if __name__ == "__main__":
-    bake(Path(sys.argv[1]))
+    bake(Path(sys.argv[1]), sys.argv[2:])

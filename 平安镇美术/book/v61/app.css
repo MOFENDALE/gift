@@ -3,6 +3,10 @@
 /* 六场各有道具，取消旧舞台固定在同一位置的信绳。 */
 #phone[data-view=show] #stage::after{content:none}
 
+/* 冷播中首次开锣时避免为按键单独启动亮度滤镜。 */
+#phone[data-view=show] #sound{filter:none;transition:none}
+#phone[data-view=show] #sound:active{opacity:.8}
+
 /* 霜雪的信角、曜阳的灯沿最远到原片 x899。让两场和上方提绳共用同一幅宽。 */
 #phone[data-view=show] #stage,
 #phone[data-view=show] #tether{--frame:min(117cqw,66cqh)}
