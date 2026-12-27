@@ -7,13 +7,12 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
+import stage61 as stage
 from PIL import Image, ImageDraw
 
-import stage61 as stage
-
 import festival, body56, tail, head58, envelope  # isort: skip
-from seams.eyes import costume  # isort: skip
-import turn61  # isort: skip
+from ornaments61 import costume  # isort: skip
+import front61, side61, turn61  # isort: skip
 from wrist61 import action, leg  # isort: skip
 
 cv.setNumThreads(1)
@@ -49,11 +48,13 @@ def lashes(eye, p, h, near):
     return out
 
 
-def portrait(img, p):
+def portrait(img, p, plate=None):
+    if 0 < p.face[2] < 1:
+        return front61.draw(img, p, plate)
     if p.face[2] > 0:
         p.accents = turn61.GLINTS
     p.turn_ink = turn61.front
-    p.profile_ink = turn61.profile
+    p.profile_ink = side61.profile
     head58.head56.face(img, p, lashes=lashes if p.lid else None)
 
 
@@ -72,8 +73,12 @@ def raw(id, f, w=1280, lab=False):
     mat = cv.getRotationMatrix2D((w / 2, w * 9 / 32), 0, p.scale)
     mat[:, 2] -= off * r * p.scale
     shadow = festival.shadow
+    # Both matte passes must use the same projected head. Clamp the jaw
+    # separately over each background after the face has been painted.
+    plate = None
 
     def flatten(bg):
+        nonlocal plate
         a = np.full((H, w, 3), bg, np.uint8)
         for i, (v, h) in enumerate(q.feet):
             if h < 0.94:
@@ -91,7 +96,7 @@ def raw(id, f, w=1280, lab=False):
         body56.trunk(a, q)
         leg(a, q, 3)
         if not lab:
-            portrait(a, q)
+            plate = portrait(a, q, plate)
         return cv.warpAffine(a, mat, (w, w * 9 // 16), borderValue=(bg, bg, bg))
 
     alpha = festival.produce.composite(flatten(0), flatten(255))[1]

@@ -17,6 +17,9 @@ def fingerprint(id):
             "stage61",
             "wrist61",
             "turn61",
+            "ink61",
+            "front61",
+            "side61",
             "../v53/face53",
             "../v56/head56",
             "../v58/portrait/angle",
@@ -25,7 +28,7 @@ def fingerprint(id):
     if id != "red":
         src.extend(
             stage.ROOT / f"{name}.py"
-            for name in ("seams/eyes", "seams/brush", "embroidery")
+            for name in ("seams/eyes", "seams/brush", "embroidery", "ornaments61")
         )
     keys = repr(stage.CAST[id]).encode()
     return hashlib.sha256(keys + b"".join(p.read_bytes() for p in src)).hexdigest()

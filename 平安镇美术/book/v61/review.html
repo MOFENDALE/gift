@@ -12,12 +12,13 @@
   <header>
     <a id="back" href="../../平安镇画册.html" aria-label="返回平安镇总画册"><img src="../v57/marks/B.svg" alt="平安镇"></a>
     <nav aria-label="审片方式">
-      <a href="#all">六场连映</a><a href="#solo">单看</a><a href="#compare">新旧同看</a><a href="#daily">日常互动</a><a href="#blind">盲认</a>
+      <a href="#all">六场连映</a><a href="#solo">单看</a><a href="#compare">新旧同看</a><a href="#turn" aria-label="转面对照">转面</a><a href="#daily">日常互动</a><a href="#blind">盲认</a>
     </nav>
     <div class="entry"><a href="index.html">请狮回家</a><button id="phone" aria-pressed="false">手机宽度</button></div>
   </header>
   <div id="heading">
     <h1><span id="headline"></span><span id="stamp" class="seal"></span></h1>
+    <div id="turns" role="group" aria-label="定位转面" hidden></div>
     <select id="film" aria-label="选择专场或日常动作"></select>
     <button id="reveal" hidden>揭晓</button>
   </div>
@@ -71,8 +72,10 @@
         </div>
         <select id="keys" aria-label="关键帧"></select>
         <button id="dress" aria-pressed="false">试挂三件</button>
-        <a id="detail" href="#compare">新旧同看</a>
-        <a id="repair" href="#repair" hidden>返修前后</a>
+        <span class="versions">
+          <a id="detail" href="#compare">新旧同看</a>
+          <a id="repair" href="#repair" hidden>返修前后</a>
+        </span>
       </div>
       <p id="note"></p>
     </section>
