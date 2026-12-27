@@ -55,6 +55,8 @@ async function visit(p,{hit,check,partial}){
     if(process.argv.includes('--shows')&&(!partial||existsSync(resolve(__dirname,'../films',id,'greet.webm')))){
       await act('audition')
       await screen('show')
+      const opacity=await $('#tether').evaluate(el=>Number(getComputedStyle(el).opacity))
+      assert(opacity>0&&opacity<1/255,id+' 显绳前应预绘且不可见')
       const film=await p.evaluate(id=>{
         const {src,n,catch:catchFrame}=LionFilms.get(id,'greet')
         return {src,n,catchFrame}

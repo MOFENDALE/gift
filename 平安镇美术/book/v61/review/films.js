@@ -200,13 +200,13 @@ window.ReviewFilms=(()=>{
     master=null
     panels=[]
   }
-  function open(id,action,pair,onEnd){
+  function open(id,action,previous,onEnd){
     key=action
     done=onEnd
     frame=0
-    $('previous').hidden=!pair
-    $('frames').classList.toggle('paired',pair)
-    if(pair)attach(id,true,OldFilms.get(id,key))
+    $('previous').hidden=!previous
+    $('frames').classList.toggle('paired',!!previous)
+    if(previous)attach(id,true,previous)
     attach(id,false,LionFilms.get(id,key))
     master=panels.reduce((a,b)=>a.clip.n>b.clip.n?a:b)
     slider.max=last()

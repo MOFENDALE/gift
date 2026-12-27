@@ -6,8 +6,19 @@
 |---|---|
 |[v60.csv](v60.csv)|V6.0 六款各 48 条，288 条 32,706 格。含短版入院 90 格，表内实际读取两次，独立动作数不重复计。|
 |[daily.csv](daily.csv)|V6.1 六款各 24 条，144 条 14,694 格。包含新增点按与收礼、十一条回正、[接缝补片](../seams/README.md)及关联对照。其他直引旧片见上一行。|
-|[shows.csv](shows.csv)|V6.1 六场正式透明片 2,760 格。按四款侧眼返修后的文件重读，见[闭眼前后](eyes.webp)。|
+|[shows.csv](shows.csv)|六场逐帧返修后的 2,760 格透明片。旧侧眼样张见[闭眼前后](eyes.webp)，六场同格比较见[返修前后](../review.html#repair/red)。|
 |[contacts.csv](../seams/contacts.csv)|五款各十组首尾或转向交接，另记脸窗像素变化。|
+
+## 六场逐帧返修
+
+`before/<id>.webm` 逐字节取自 `b4b604c` 的 `films/<id>/greet.webm`，合计 69,018,295 字节。两版时长、头心和可见挂点逐格一致，允许共用当前挂饰轨迹。脚位已修，查旧掌轴时须读旧提交的 `shows.js`。新旧双窗都取同一版挂件画笔，停帧看结构，连续放看惯性。
+
+|检查|方法与本机结果|
+|---|---|
+|转面|[turns.py](turns.py)固定其余参数，只把偏转值从阈值下 0.0002 改到阈值上 0.0002。0.431、0.493、0.765、1.64 四处，脸窗任一通道差超过 40 的像素依次由 646、1,051、1,319、2,595 减至 0、0、0、2。正面、斜前、侧面三个基准姿绘制不变。|
+|腕趾|[wrists.py](wrists.py)用同一足谱分别调用旧、新画笔。342 个起落交界的腕角变化峰值 24.401° → 5.778°，扣除趾轴移动后腕轴位移峰值 22.205 → 8.547 个成片像素。684 掌画稿的掌底误差至多 1 个工作像素。|
+|颈根|[verify61.py](../verify61.py)在无损原身上补颈后测。对 alpha ≥128 的头胸区域做距离变换，只留离边缘超过 16 像素的内部，再查头心与胸心是否连通。[scenery.check](../scenery/check.py) 对正式 VP9 的透明通道复测。此法能拦住断颈和只剩一线相连，轮廓内部的小孔仍需看放大图。|
+|落信|从放下前 16 帧至展开前一帧逐格单画信封。960 × 540 内最深纸角不得越过 y488，落定至展开前左右两边固定，防止锚点不动而纸角钻地或信封自行横移。|
 
 ## 如何复查
 
@@ -22,6 +33,11 @@ $env:PYTHONPATH="E:/礼临时工作区/V61/lib"
 $env:OMP_NUM_THREADS=$env:OPENBLAS_NUM_THREADS=$env:MKL_NUM_THREADS=$env:NUMEXPR_NUM_THREADS="1"
 New-Item -ItemType Directory -Path $u -Force | Out-Null
 $env:TEMP=$env:TMP=$u
+& $py -B "$v/audit/turns.py"
+& $py -B "$v/audit/wrists.py" --csv "$u/wrists.csv"
+& $py -B "$v/verify61.py"
+Push-Location $v
+try { & $py -B -m scenery.check --films } finally { Pop-Location }
 node "$v/audit/list.cjs" "$u/v60.json" v60
 node "$v/audit/list.cjs" "$u/v61.json" v61
 & $py -B "$v/audit/scan.py" "$u/v60.json" "$u/full" --same-show

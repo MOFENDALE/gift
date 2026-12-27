@@ -125,6 +125,26 @@ async function review(p,{check,hit,touch,partial}){
     })
     console.log('双窗往返',expected.length,'个帧位，抽查',ticks,'次刷新，错位',wrong.length)
     assert.deepEqual(wrong.slice(0,3),[],'视频帧、帧签和挂饰须同拍')
+    await click('#repair')
+    for(const [i,{id,n,src}] of shows.entries()){
+      if(i)await hit($('#cast button').nth(i))
+      const f=[213,101,133,128,236,31][i]
+      await p.waitForFunction(({id,n,src})=>{
+        const a=document.querySelector('#previous video'), b=document.querySelector('#latest video')
+        return a.getAttribute('src')==='audit/before/'+id+'.webm'&&b.getAttribute('src')===src&&
+          [a,b].every(v=>v.readyState>=2&&Math.round(v.duration*30)===n)
+      },{id,n,src})
+      await $('#keys').selectOption(String(f))
+      await exact(f)
+      await check('repair-'+id,true)
+      await click('#next')
+      await exact(f+1)
+      await click('#prev')
+      await exact(f)
+    }
+    await click('#detail')
+    await p.waitForFunction(()=>document.querySelector('#previous video').getAttribute('src').startsWith('../v60/'))
+    assert.equal(await $('#previous b').innerText(),'V6.0')
     return
   }
   if(daily){

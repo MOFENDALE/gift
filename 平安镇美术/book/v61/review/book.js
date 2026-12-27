@@ -6,6 +6,14 @@
   const nav=[...document.querySelectorAll('nav a')]
   const actions=[...new Set(['greet','tap','gift',...Object.keys(Library)])]
   const modes=nav.map(a=>a.hash.slice(1))
+  const repairs={
+    red:{72:'耳下颈绒',213:'提绳过须',368:'提后腕'},
+    black:{70:'鼓左承重',101:'近掌击鼓',183:'闭睫',203:'远掌落鼓'},
+    gold:{133:'昂首颈根',149:'收腕',282:'纸边落定'},
+    white:{128:'远眼合帘',160:'耳钱下缘',205:'眼白与鼻珠',341:'提后腕'},
+    jade:{58:'试桩',93:'跃起',236:'衔青',239:'颏胸连接'},
+    pink:{31:'前后掌错开',102:'后腕离地',370:'信角触地',388:'松口后纸边'}
+  }
   const numbers='壹贰叁肆伍陆'
   const loose=[-1,-1,-1], ornaments=[0,4,2]
   let mode, id, key, index=0, lineup=ids, revealed=false, dressed=false, live
@@ -73,6 +81,7 @@
       marks.set(clip.open,'开笺')
     }
     marks.set(clip.n-1,'末帧')
+    if(mode==='repair')for(const [f,label] of Object.entries(repairs[id]))marks.set(+f,label)
     if(old){
       if(old.n!==clip.n)marks.set(old.n-1,'旧版末帧')
       if(key==='greet'){
@@ -95,7 +104,7 @@
     const pair=mode==='compare', select=mode==='solo'||pair
     const clip=LionFilms.get(id,key), lion=Family[id], title=clip.title
     $('headline').textContent=hidden?'听步辨狮':daily?lion.name+'的小院':select?lion.name+' · '+(key==='greet'?'拜年':key==='tap'?'招呼':key==='gift'?'回礼':'日常'):lion.name+' · '+title
-    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',daily:'日常',blind:'盲认'})[mode]
+    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',repair:'返修',daily:'日常',blind:'盲认'})[mode]
     $('reveal').hidden=!blind
     $('reveal').textContent=hidden?'揭晓':'再遮名'
     $('film').hidden=!select
@@ -116,12 +125,15 @@
     frames.hidden=daily
     $('detail').hidden=blind
     $('detail').href='#'+(pair?'solo':'compare')+'/'+id+'/'+(daily?'tap':key)
-    $('detail').textContent=daily?'招呼对照':pair?'单看新版':'新旧同看'
+    $('detail').textContent=mode==='repair'?'对照 V6.0':daily?'招呼对照':pair?'单看新版':'新旧同看'
+    $('repair').hidden=blind||daily||mode==='repair'||key!=='greet'
+    $('repair').href=blind?'#repair':'#repair/'+id
     $('order').textContent=(daily?'第'+numbers[index]+'位':'第'+numbers[index]+'场')+' / 陆'
     $('advance').textContent=index===5?(mode==='all'?'从头连映':'回到开头'):daily?'下一位 ›':'下一场 ›'
     $('context').textContent=hidden?'看它怎样迈步、停顿、行礼。猜好后，点揭晓。':lion.title+' · '+lion.trait
     $('note').textContent=daily?'试挂三件，看看它跑动时的样子。':
       blind?'灰度放映 · 每轮打乱顺序，逐场揭晓。':
+      mode==='repair'?'同一场、同一帧。选关键帧查看本次返修处，放大后两窗可联动拖看。':
       pair?'两版同秒起播，短片停在末帧。放大可联动拖看。':
       mode==='all'?'六场依次放映，点小像可换场。':'放大后拖动画面，用左右键可逐帧查看。'
     if(!blind&&!daily&&['tap','gift','greet'].includes(key)&&clip.src===OldFilms.get(id,key).src)
@@ -154,22 +166,27 @@
     index=i
     id=lineup[i]
     revealed=false
-    const blind=mode==='blind', daily=mode==='daily', pair=mode==='compare'
+    const blind=mode==='blind', daily=mode==='daily', repair=mode==='repair'
     const hash=blind?'#blind':'#'+mode+'/'+id+(key==='greet'?'':'/'+key)
     if(location.hash!==hash)history.replaceState(null,'',hash)
     for(const a of nav){
-      const active=a.hash==='#'+mode
+      const active=a.hash==='#'+(repair?'compare':mode)
       if(active)a.setAttribute('aria-current','page')
       else a.removeAttribute('aria-current')
     }
     $('book').classList.toggle('blind',blind)
     magnify(1)
-    frames.classList.toggle('paired',pair)
     if(!daily){
-      films.open(id,key,pair,()=>{
+      const clip=LionFilms.get(id,key)
+      // Both exports use the same timebase and visible ornament anchors.
+      const previous=repair?{...clip,src:'audit/before/'+id+'.webm'}:
+        mode==='compare'?OldFilms.get(id,key):null
+      $('previous').querySelector('b').textContent=repair?'返修前':'V6.0'
+      $('latest').querySelector('b').textContent=repair?'返修后':'V6.1'
+      films.open(id,key,previous,()=>{
         if(mode==='all'&&index<lineup.length-1)show(index+1,true)
       })
-      if(!blind)cues(LionFilms.get(id,key),pair&&OldFilms.get(id,key))
+      if(!blind)cues(clip,!repair&&previous)
     }
     labels()
     if(daily)yard()
@@ -181,7 +198,7 @@
   function route(){
     const [page,actor,action]=location.hash.slice(1).split('/')
     const was=mode
-    mode=modes.includes(page)?page:'all'
+    mode=page==='repair'||modes.includes(page)?page:'all'
     const selected=ids.includes(actor)?actor:mode==='all'||was==='blind'?ids[0]:id||ids[0]
     const pick=action||(!actor&&(was==='solo'||was==='compare')?key:'greet')
     key=(mode==='solo'||mode==='compare')&&actions.includes(pick)&&LionFilms.has(selected,pick)?pick:'greet'

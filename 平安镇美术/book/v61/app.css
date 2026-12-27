@@ -21,7 +21,8 @@
   top:19%;right:9.4%;height:calc(49% - var(--frame) * .89 * 9 / 16);
   width:calc(40.6% - var(--frame) * (var(--pin,1012) - 640) / 1280);
   stroke:#782328;stroke-linecap:round;stroke-width:calc(var(--frame) * 5.8 / 1280);
-  opacity:0;will-change:opacity;transition:opacity 80ms linear
+  /* Edge 冷播中，绳层从全透明淡入偶有停顿。初值低于 1/255 时预绘。 */
+  opacity:.001;will-change:opacity;transition:opacity 80ms linear
 }
 #stage[data-lion=black]+#tether{--pin:1068}
 #stage[data-lion=gold]+#tether{--pin:1080}
