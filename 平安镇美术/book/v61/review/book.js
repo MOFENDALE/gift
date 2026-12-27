@@ -1,0 +1,201 @@
+// 演出与分镜共用放映机。日常在同一个小院播放器上接真实触摸。
+;(()=>{
+  'use strict'
+  const $=id=>document.getElementById(id)
+  const films=window.ReviewFilms, ids=Object.keys(Family)
+  const nav=[...document.querySelectorAll('nav a')]
+  const actions=[...new Set(['greet','tap','gift',...Object.keys(Library)])]
+  const modes=nav.map(a=>a.hash.slice(1))
+  const numbers='壹贰叁肆伍陆'
+  const loose=[-1,-1,-1], ornaments=[0,4,2]
+  let mode, id, key, index=0, lineup=ids, revealed=false, dressed=false, live
+  let zoom=1, x=0, y=0, drag
+
+  function fit(){
+    for(const lens of document.querySelectorAll('.lens')){
+      lens.style.transform=zoom===1?'':'translate('+x+'%,'+y+'%) scale('+zoom+')'
+    }
+  }
+  function magnify(n){
+    zoom=n
+    x=y=0
+    drag=null
+    $('frames').classList.toggle('zoomed',n>1)
+    for(const b of document.querySelectorAll('[data-zoom]'))b.setAttribute('aria-pressed',+b.dataset.zoom===n)
+    fit()
+  }
+  for(const b of document.querySelectorAll('[data-zoom]'))b.onclick=()=>magnify(+b.dataset.zoom)
+  const frames=$('frames')
+  frames.onpointerdown=e=>{
+    const stage=e.target.closest('.stage')
+    if(!stage||zoom===1||!e.isPrimary||e.button!==0)return
+    frames.setPointerCapture(e.pointerId)
+    drag={pointer:e.pointerId,rect:stage.getBoundingClientRect(),x,y,left:e.clientX,top:e.clientY}
+  }
+  frames.onpointermove=e=>{
+    if(drag?.pointer!==e.pointerId)return
+    const limit=50*(zoom-1), clamp=n=>Math.max(-limit,Math.min(n,limit))
+    x=clamp(drag.x+100*(e.clientX-drag.left)/drag.rect.width)
+    y=clamp(drag.y+100*(e.clientY-drag.top)/drag.rect.height)
+    fit()
+  }
+  frames.onlostpointercapture=()=>{drag=null}
+  $('phone').onclick=()=>{
+    const compact=$('book').classList.toggle('phone')
+    $('phone').setAttribute('aria-pressed',compact)
+    $('phone').textContent=compact?'恢复宽幅':'手机宽度'
+  }
+
+  function outfit(){
+    const items=dressed?ornaments:loose
+    $('dress').setAttribute('aria-pressed',dressed)
+    $('dress').textContent=dressed?'卸下三件':'试挂三件'
+    films.dress(items)
+    live?.dress(items)
+  }
+  $('dress').onclick=()=>{dressed=!dressed;outfit()}
+  function yard(){
+    $('response').textContent='轻点鼻尖，或按住头顶摸一摸'
+    live=LionPlayer.mount($('stage'),{lion:id,scene:'C',mode:'trial',wear:dressed?ornaments:loose,
+      onTouch(title){$('response').textContent=Family[id].name+' · '+title}})
+  }
+  for(const button of document.querySelectorAll('[data-touch]'))button.onclick=()=>{
+    if(button.dataset.touch==='gift'&&!dressed){dressed=true;outfit()}
+    live.react(button.dataset.touch)
+  }
+  function cues(clip,old){
+    const marks=new Map()
+    for(const f of clip.keys||[])marks.set(f,'')
+    marks.set(0,'起势')
+    if(key==='greet'){
+      marks.set(clip.catch,'衔取')
+      marks.set(clip.drop,'放信')
+      marks.set(clip.open,'开笺')
+    }
+    marks.set(clip.n-1,'末帧')
+    if(old){
+      if(old.n!==clip.n)marks.set(old.n-1,'旧版末帧')
+      if(key==='greet'){
+        marks.set(322,'旧版衔信')
+        marks.set(478,'旧版放信')
+      }
+    }
+    const select=$('keys')
+    select.replaceChildren(new Option('关键帧',''))
+    for(const [f,label] of [...marks].filter(([f])=>Number.isInteger(f)&&f>=0&&f<Math.max(clip.n,old?.n||0)).sort(([a],[b])=>a-b)){
+      select.add(new Option(films.stamp(f)+' '+label,f))
+    }
+  }
+  $('keys').onchange=e=>{
+    if(e.target.value!=='')films.stopAt(+e.target.value)
+    e.target.selectedIndex=0
+  }
+  function labels(){
+    const blind=mode==='blind', hidden=blind&&!revealed, daily=mode==='daily'
+    const pair=mode==='compare', select=mode==='solo'||pair
+    const clip=LionFilms.get(id,key), lion=Family[id], title=clip.title
+    $('headline').textContent=hidden?'听步辨狮':daily?lion.name+'的小院':select?lion.name+' · '+(key==='greet'?'拜年':key==='tap'?'招呼':key==='gift'?'回礼':'日常'):lion.name+' · '+title
+    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',daily:'日常',blind:'盲认'})[mode]
+    $('reveal').hidden=!blind
+    $('reveal').textContent=hidden?'揭晓':'再遮名'
+    $('film').hidden=!select
+    $('film').replaceChildren()
+    if(select){
+      for(const action of actions){
+        if(!LionFilms.has(id,action)||pair&&!OldFilms.has(id,action))continue
+        const option=new Option(LionFilms.get(id,action).title,action)
+        $('film').add(option)
+      }
+      $('film').value=key
+    }
+    $('keys').hidden=daily||blind
+    $('zoom').hidden=daily
+    $('transport').hidden=daily
+    $('live').hidden=!daily
+    $('yard').hidden=!daily
+    frames.hidden=daily
+    $('detail').hidden=blind
+    $('detail').href='#'+(pair?'solo':'compare')+'/'+id+'/'+(daily?'tap':key)
+    $('detail').textContent=daily?'招呼对照':pair?'单看新版':'新旧同看'
+    $('order').textContent=(daily?'第'+numbers[index]+'位':'第'+numbers[index]+'场')+' / 陆'
+    $('advance').textContent=index===5?(mode==='all'?'从头连映':'回到开头'):daily?'下一位 ›':'下一场 ›'
+    $('context').textContent=hidden?'看它怎样迈步、停顿、行礼。猜好后，点揭晓。':lion.title+' · '+lion.trait
+    $('note').textContent=daily?'试挂三件，看看它跑动时的样子。':
+      blind?'灰度放映 · 每轮打乱顺序，逐场揭晓。':
+      pair?'两版同秒起播，短片停在末帧。放大可联动拖看。':
+      mode==='all'?'六场依次放映，点小像可换场。':'放大后拖动画面，用左右键可逐帧查看。'
+    if(!blind&&!daily&&['tap','gift','greet'].includes(key)&&clip.src===OldFilms.get(id,key).src)
+      $('note').textContent='本段沿用 V6.0。'+$('note').textContent
+    $('cast').replaceChildren(...lineup.map((actor,i)=>{
+      const button=document.createElement('button')
+      if(i===index)button.setAttribute('aria-current','true')
+      if(blind){
+        button.innerHTML='<i>'+numbers[i]+'</i>'
+        button.setAttribute('aria-label','第'+numbers[i]+'场')
+      }else{
+        const info=Family[actor]
+        const caption=daily?info.title.split('·')[1]:LionFilms.get(actor,key).title
+        button.innerHTML='<img alt="" src="'+info.thumb+'"><span><strong>'+info.name+'</strong><em>'+caption+'</em></span>'
+      }
+      button.onclick=()=>show(i,true)
+      return button
+    }))
+    if(blind){
+      for(const label of frames.querySelectorAll('figcaption span'))label.textContent=''
+      $('response').textContent=''
+      $('detail').removeAttribute('href')
+      $('keys').replaceChildren()
+    }
+  }
+  function show(i,auto=false){
+    live?.destroy()
+    live=null
+    films.close()
+    index=i
+    id=lineup[i]
+    revealed=false
+    const blind=mode==='blind', daily=mode==='daily', pair=mode==='compare'
+    const hash=blind?'#blind':'#'+mode+'/'+id+(key==='greet'?'':'/'+key)
+    if(location.hash!==hash)history.replaceState(null,'',hash)
+    for(const a of nav){
+      const active=a.hash==='#'+mode
+      if(active)a.setAttribute('aria-current','page')
+      else a.removeAttribute('aria-current')
+    }
+    $('book').classList.toggle('blind',blind)
+    magnify(1)
+    frames.classList.toggle('paired',pair)
+    if(!daily){
+      films.open(id,key,pair,()=>{
+        if(mode==='all'&&index<lineup.length-1)show(index+1,true)
+      })
+      if(!blind)cues(LionFilms.get(id,key),pair&&OldFilms.get(id,key))
+    }
+    labels()
+    if(daily)yard()
+    else if(auto)films.start()
+  }
+  $('advance').onclick=()=>show((index+1)%lineup.length,true)
+  $('reveal').onclick=()=>{revealed=!revealed;labels()}
+  $('film').onchange=e=>{key=e.target.value;show(index)}
+  function route(){
+    const [page,actor,action]=location.hash.slice(1).split('/')
+    const was=mode
+    mode=modes.includes(page)?page:'all'
+    const selected=ids.includes(actor)?actor:mode==='all'||was==='blind'?ids[0]:id||ids[0]
+    const pick=action||(!actor&&(was==='solo'||was==='compare')?key:'greet')
+    key=(mode==='solo'||mode==='compare')&&actions.includes(pick)&&LionFilms.has(selected,pick)?pick:'greet'
+    lineup=ids.slice()
+    if(mode==='blind'){
+      for(let i=lineup.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1))
+        ;[lineup[i],lineup[j]]=[lineup[j],lineup[i]]
+      }
+      films.mute(true)
+    }
+    films.speed(1)
+    show(mode==='blind'?0:lineup.indexOf(selected),mode==='all'||mode==='blind')
+  }
+  window.addEventListener('hashchange',route)
+  route()
+})()

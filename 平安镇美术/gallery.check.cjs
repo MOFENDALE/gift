@@ -79,9 +79,15 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   // 各期共用首映样式，按作品地址验证入口，保留原有历史画册回归。
-  for (const href of ['book/v58/album.html', 'book/v57/index.html']) {
+  for (const href of ['book/v61/index.html', 'book/v61/review.html#daily', 'book/v61/review.html#compare',
+    'book/v61/review.html#blind', 'book/v58/album.html', 'book/v57/index.html']) {
     assert(await page.locator(`.hero a[href="${href}"]`).isVisible(), href)
   }
+  await page.locator('.hero a[href="book/v61/review.html"]').click()
+  await page.locator('#cast button').first().waitFor()
+  assert.equal(await page.locator('#cast button').count(), 6)
+  assert.equal(await page.locator('nav [aria-current]').getAttribute('href'), '#all')
+  await page.locator('#back').click()
   await page.locator('.hero a[href="book/v60/album.html"]').click()
   await page.waitForURL('**/v60/album.html')
   await page.locator('#portraits a').first().waitFor()

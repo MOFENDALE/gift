@@ -1,0 +1,29 @@
+@import url("../v60/app.css");
+
+/* 六场各有道具，取消旧舞台固定在同一位置的信绳。 */
+#phone[data-view=show] #stage::after{content:none}
+
+/* 霜雪的信角、曜阳的灯沿最远到原片 x899。让两场和上方提绳共用同一幅宽。 */
+#phone[data-view=show] #stage,
+#phone[data-view=show] #tether{--frame:min(117cqw,66cqh)}
+#phone[data-view=show] #stage:is([data-lion=white],[data-lion=gold]),
+#phone[data-view=show] #stage:is([data-lion=white],[data-lion=gold])+#tether{--frame:min(112cqw,66cqh)}
+#phone[data-view=show] #stage{width:var(--frame)}
+
+/* 鱼灯穗尖在背景的 (90.6%,19%)。舞台脚线在 68%，画幅上缘比它高 89% 片高。 */
+#tether{display:none}
+#phone[data-view=show] #tether{
+  position:absolute;display:block;pointer-events:none;z-index:-1;overflow:visible;
+  top:19%;right:9.4%;height:calc(49% - var(--frame) * .89 * 9 / 16);
+  width:calc(40.6% - var(--frame) * (var(--pin,1012) - 640) / 1280);
+  stroke:#782328;stroke-linecap:round;stroke-width:calc(var(--frame) * 5.8 / 1280);
+  opacity:0;will-change:opacity;transition:opacity 80ms linear
+}
+#stage[data-lion=black]+#tether{--pin:1068}
+#stage[data-lion=gold]+#tether{--pin:1080}
+#stage[data-lion=white]+#tether{--pin:1081}
+#stage[data-lion=jade]+#tether{--pin:1040}
+#stage[data-lion=pink]+#tether{--pin:1050}
+#tether line+line{stroke:#ffbe47;stroke-width:calc(var(--frame) * 2.9 / 1280)}
+#tether circle{fill:#ffc350;r:calc(var(--frame) * 7 / 1280);stroke-width:1px}
+#phone[data-view=show] #stage[data-line=on]+#tether{opacity:1;transition:opacity .32s ease-in}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b37">
+  <title>六狮迎春 · 演出与日常</title>
+  <link rel="stylesheet" href="review/screen.css">
+</head>
+<body>
+<main id="book">
+  <header>
+    <a id="back" href="../../平安镇画册.html" aria-label="返回平安镇总画册"><img src="../v57/marks/B.svg" alt="平安镇"></a>
+    <nav aria-label="审片方式">
+      <a href="#all">六场连映</a><a href="#solo">单看</a><a href="#compare">新旧同看</a><a href="#daily">日常互动</a><a href="#blind">盲认</a>
+    </nav>
+    <div class="entry"><a href="index.html">请狮回家</a><button id="phone" aria-pressed="false">手机宽度</button></div>
+  </header>
+  <div id="heading">
+    <h1><span id="headline"></span><span id="stamp" class="seal"></span></h1>
+    <select id="film" aria-label="选择专场或日常动作"></select>
+    <button id="reveal" hidden>揭晓</button>
+  </div>
+  <div id="spread">
+    <section id="bench" aria-label="演出">
+      <div id="frames">
+        <figure id="previous" hidden>
+          <figcaption><b>V6.0</b><span></span><output></output></figcaption>
+          <div class="stage"><div class="lens"><video playsinline muted preload="auto" disablepictureinpicture></video>
+            <canvas width="1280" height="720" aria-hidden="true"></canvas></div>
+            <p class="notice" hidden></p>
+          </div>
+        </figure>
+        <figure id="latest">
+          <figcaption><b>V6.1</b><span></span><output></output></figcaption>
+          <div class="stage"><div class="lens"><video playsinline muted preload="auto" disablepictureinpicture></video>
+            <canvas width="1280" height="720" aria-hidden="true"></canvas></div>
+            <p class="notice" hidden></p>
+          </div>
+        </figure>
+      </div>
+      <div id="yard" class="stage" hidden>
+        <div id="stage" tabindex="0" role="button" aria-label="轻点鼻尖或按住头顶"></div>
+      </div>
+      <div id="transport">
+        <div class="time">
+          <output id="frame" for="scrub"></output>
+          <input id="scrub" type="range" aria-label="定位帧" min="0" max="0" value="0">
+          <span id="elapsed"></span>
+        </div>
+        <div class="commands">
+          <div class="group">
+            <button id="prev">上一帧</button><button id="play" class="primary">播放</button><button id="next">下一帧</button><button id="replay">重播</button>
+          </div>
+          <div class="group">
+            <button data-rate="1" aria-pressed="true">原速</button><button data-rate=".5" aria-pressed="false">半速</button><button data-rate=".25" aria-pressed="false">¼ 速</button>
+            <button id="audio" aria-pressed="false">开锣鼓</button>
+          </div>
+        </div>
+      </div>
+      <div id="live" hidden>
+        <p id="response" aria-live="polite"></p>
+        <div class="group">
+          <button data-touch="tap">招呼</button><button data-touch="nose">点鼻</button><button data-touch="stroke">摸头</button>
+          <button data-touch="surprise">逗一逗</button><button data-touch="gift">送礼</button>
+        </div>
+      </div>
+      <div id="options">
+        <div class="group" id="zoom" aria-label="放大后拖动画面">
+          <button data-zoom="1" aria-pressed="true">全幅</button><button data-zoom="2" aria-pressed="false">2×</button><button data-zoom="4" aria-pressed="false">4×</button>
+        </div>
+        <select id="keys" aria-label="关键帧"></select>
+        <button id="dress" aria-pressed="false">试挂三件</button>
+        <a id="detail" href="#compare">新旧同看</a>
+      </div>
+      <p id="note"></p>
+    </section>
+    <aside aria-label="场次">
+      <div class="rail"><span id="order"></span><button id="advance">下一场 ›</button></div>
+      <div id="cast"></div>
+      <p id="context"></p>
+    </aside>
+  </div>
+  <footer>
+    <a href="index.html">请狮回家</a>
+    <a href="../v60/album.html#gallery">六狮原画</a>
+    <a href="../v60/album.html#greet">V6.0 演出</a>
+    <a href="review/README.md">审片说明</a>
+  </footer>
+</main>
+<script src="../v58/library.js"></script>
+<script src="../v58/mind.js"></script>
+<script src="../v54/tracks.js"></script>
+<script src="../v60/motion/films.js"></script>
+<script src="../v60/gifts/ornaments.js"></script>
+<script src="../v60/family.js"></script>
+<script src="app.js"></script>
+<script src="daily/data.js"></script>
+<script src="seams/data.js"></script>
+<script src="cuts.js"></script>
+<script src="mind61.js"></script>
+<script src="shows.js"></script>
+<script src="films.js"></script>
+<script src="player.js"></script>
+<script src="review/films.js"></script>
+<script src="review/book.js"></script>
+</body>
+</html>
