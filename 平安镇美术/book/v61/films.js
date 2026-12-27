@@ -12,10 +12,12 @@
     }
   }
   window.LionFilms = {
-    has: base.has,
+    has(id, key) {
+      return base.has(id, key) || Object.hasOwn(window.Daily61?.[id] ?? {}, key)
+    },
     get(id, key) {
-      const old = window.OldFilms.get(id, key)
       const film = key === 'greet' ? window.Shows61?.[id] : window.Daily61?.[id]?.[key]
+      const old = film && !base.has(id, key) ? {} : window.OldFilms.get(id, key)
       if (!film) return old
       const src = 'films/' + id + '/' + key
       return { ...old, ...film, src: src + '.webm', poster: key === 'greet' ? src + '.webp' : undefined }
