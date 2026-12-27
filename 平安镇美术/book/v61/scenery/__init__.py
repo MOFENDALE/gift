@@ -15,13 +15,13 @@ from .winter import trail  # isort: skip
 
 def draw(rgba, lion, f, info):
     if lion == "black":
-        drum(rgba,f)
+        drum(rgba, f)
     elif lion == "jade":
         posts(rgba)
-    elif lion=="white":
-        trail(rgba,f,info["prints"])
-    if lion=="pink":
-        pink(rgba,f,info)
+    elif lion == "white":
+        trail(rgba, f, info["prints"])
+    if lion == "pink":
+        pink(rgba, f, info)
     else:
-        hanging(rgba,lion,f,info)
+        hanging(rgba, lion, f, info)
     return rgba
