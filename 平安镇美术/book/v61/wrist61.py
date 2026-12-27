@@ -8,6 +8,7 @@ import numpy as np
 import stage61 as stage  # 先挂上原画笔的模块路径
 
 import body56  # isort: skip
+from girth61 import trunk  # isort: skip
 
 
 def action(p, i):
@@ -83,7 +84,7 @@ def body(img, p):
     if not hasattr(p, "swing"):
         for i in (0, 1, 2):
             leg(img, p, i)
-        body56.trunk(img, p)
+        trunk(img, p)
         leg(img, p, 3)
         return
     # The chest overlaps the hind pair in front view. Maintain volume
@@ -95,17 +96,7 @@ def body(img, p):
     side = abs(p.turn)
     if side > 0.35:
         leg(img, p, far)
-    q = copy(p)
-    q.hip, q.chest = p.hip.copy(), p.chest.copy()
-    facing = p.chest[0] - p.hip[0]
-    canvas = img
-    if facing < 0:
-        canvas = img[:, ::-1]
-        axis = 1280 - 1280 / img.shape[1]
-        q.hip[0], q.chest[0] = axis - q.hip[0], axis - q.chest[0]
-    q.turn = abs(p.turn)
-    q.hip[0] = min(q.chest[0] - 6, q.hip[0])
-    body56.trunk(canvas, q)
+    trunk(img, p)
     if side <= 0.35:
         leg(img, p, far)
     elif side < 0.91:

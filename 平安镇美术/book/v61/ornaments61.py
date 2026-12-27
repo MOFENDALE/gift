@@ -181,7 +181,10 @@ def costume(alpha, q, id):
     angle = radians(q.face[3])
     c, s = scale * cos(angle), scale * sin(angle)
     lock = plate(id, "lock") if id != "pink" else None
-    light = smooth(abs(q.swing), 0.20, 0.66) if walk else 1
+    light = 1
+    if walk:
+        root, tip = getattr(q, "plume", (q.swing, q.swing))
+        light = smooth(abs(root + (tip - root) * 61 / 80), 0.20, 0.66)
 
     def place(rgb, tex, x, y, w, h, rot, opacity=1.0, curve=0.0, head=None):
         if tex is crown and 0.27 < t < 1:

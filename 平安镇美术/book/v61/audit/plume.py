@@ -1,4 +1,4 @@
-"""在 v61 目录执行 python -B audit/plume.py [gold white]。只验尾笔，不重烘整狮。"""
+"""在 v61 目录执行 python -B audit/plume.py [gold white]。逐半拍验尾笔，不重烘整狮。"""
 
 import sys
 from copy import copy
@@ -50,24 +50,48 @@ def sweep():
 
 
 def inspect(lion):
-    frames, _ = stage.build(lion)
+    whole, _ = stage.build(lion)
+    frames, _ = stage.build(lion, 2)
+    assert len(frames) == 2 * len(whole)
+    assert hasattr(frames[-1], "plume"), "stage61.build 尚未调用 train61.prepare"
+    a, b = train61._CUES[lion][2]
+    for p in frames[2 * a : 2 * b + 1]:
+        np.testing.assert_allclose(p.fan, whole[a].fan, atol=1e-10)
+        assert abs(p.wag - whole[a].wag) < 1e-10
+
     points, edges = [], []
-    for f, p in enumerate(frames):
+    gap, closest = np.inf, None
+    normals = []
+    for tick, p in enumerate(frames):
+        f = tick / 2
         s = getattr(p, "swing", 1)
         assert -1 <= s <= 1, (lion, f, s)
-        if f and hasattr(p, "swing") and not hasattr(frames[f - 1], "swing"):
+        if tick and hasattr(p, "swing") and not hasattr(frames[tick - 1], "swing"):
             assert s == 1, (lion, "pivot", f, s)
         line = train61.spine(p)
-        np.testing.assert_allclose(line[0], [p.hip[0] - 29 * s, p.hip[1] + 22, 0])
+        if tick % 2 == 0:
+            np.testing.assert_array_equal(line, train61.spine(whole[tick // 2]))
+        if not hasattr(p, "swing"):
+            # 未转身时，饰笔仍可能直接从旧 tail.spine 取尾绣。
+            np.testing.assert_array_equal(line, tail.spine(p))
         np.testing.assert_allclose(
-            np.linalg.norm(np.diff(line, axis=0), axis=1), tail.LENGTH / 80, atol=1e-10
+            line[0], [p.hip[0] - 29 * s, p.hip[1] + 22, 0], rtol=0, atol=1e-10
+        )
+        np.testing.assert_allclose(
+            np.linalg.norm(np.diff(line, axis=0), axis=1),
+            tail.LENGTH / 80,
+            rtol=0,
+            atol=1e-10,
         )
         points.append(stage.screen(p, line[:, :2]))
+        normals.append(tail.profile(line))
 
         # 按 render61.raw 的 1280 工作纸移入画布。单通道实画含墨线和毛尖。
         off = np.rint([640 - (p.hip[0] + p.face[0]) / 2, 248])
         q = copy(p)
         q.hip = p.hip + off
+        shifted = train61.spine(q)
+        np.testing.assert_allclose(shifted, line + [*off, 0], rtol=0, atol=1e-9)
         height = max(980, round(max(v[1] for v, _ in p.feet) + off[1] + 45))
         ink = np.zeros((height, 1280), np.uint8)
         train61.brush(ink, q)
@@ -81,6 +105,16 @@ def inspect(lion):
             h,
         )
         edges.append(stage.screen(p, np.array([[x, y], [x + w - 1, y + h - 1]]) - off))
+        # 各掌底左右各留 64 工作格，量该列最低实画毛尖到趾底的净高。
+        for foot, _ in p.feet:
+            u, v = foot + off
+            if x - 64 <= u < x + w + 64:
+                _, top, _, h0 = cv.boundingRect(
+                    ink[:, max(0, int(u) - 64) : int(u) + 66]
+                )
+                if h0 and v - (top + h0 - 1) < gap:
+                    gap, closest = v - (top + h0 - 1), f
+    assert closest is not None and gap > 30, (lion, "toe", gap, closest)
 
     boxes = np.array(edges)
     lo, hi = boxes[:, 0].min(axis=0), boxes[:, 1].max(axis=0)
@@ -90,23 +124,37 @@ def inspect(lion):
         lo,
         hi,
     )
+    # 焰梢和 61 号点的绣纹按同一条空间曲线走；两种采样都不应翻转切线。
+    normals = np.array(normals)
+    points = np.array(points)
+    # 尾绣按 51→73 切线转，单验相邻小段不足以保证整条弦也连续。
+    heading = points[:, 73] - points[:, 51]
+    for stride in (1, 2):
+        n = normals[::stride]
+        assert np.min(np.sum(n[1:] * n[:-1], axis=2)) > 0, (lion, stride)
+        h = heading[::stride]
+        assert np.min(np.sum(h[1:] * h[:-1], axis=1)) > 0, (lion, "knot", stride)
     speed = np.linalg.norm(np.diff(points, axis=0), axis=2)
-    f, joint = np.unravel_index(speed.argmax(), speed.shape)
+    tick, joint = np.unravel_index(speed.argmax(), speed.shape)
     print(
         lion,
-        len(frames),
+        f"{len(whole)}/{len(frames)}",
         "edges",
         lo.round(1),
         hi.round(1),
         "x frames",
-        boxes[:, 0, 0].argmin(),
-        boxes[:, 1, 0].argmax(),
-        "peak",
-        round(speed[f, joint], 2),
+        boxes[:, 0, 0].argmin() / 2,
+        boxes[:, 1, 0].argmax() / 2,
+        "toe gap",
+        round(gap, 1),
+        "at",
+        closest,
+        "peak/half",
+        round(speed[tick, joint], 2),
         "joint",
         joint,
         "at",
-        f + 1,
+        (tick + 1) / 2,
         flush=True,
     )
 

@@ -270,6 +270,11 @@ def build(id, samples=1):
                 np.clip(body[max(pivot * samples, tick - 6 * samples), 3] / 0.87, -1, 1)
             )
         data.append(p)
+    import girth61
+    import train61
+
+    girth61.prepare(id, data, samples)
+    train61.prepare(id, data, samples)
     return data, sorted(prints)
 
 

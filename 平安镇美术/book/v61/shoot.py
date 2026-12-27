@@ -21,6 +21,7 @@ def fingerprint(id):
             "../v55/body55",
             "../v56/body56",
             "wrist61",
+            "girth61",
             "turn61",
             "ink61",
             "front61",

@@ -23,6 +23,14 @@
     jade:[[138,145,'眼眶、鼻珠与嘴角',60,7]],
     pink:[[58,62,'眉上花簪与牙缝',24,-10]]
   }
+  const flowPoints={
+    red:[[83,'碎步'],[214,'跃起'],[282,'转身'],[391,'俯拜']],
+    black:[[60,'伏冲'],[177,'抖鬃'],[289,'侧送'],[344,'沉拜']],
+    gold:[[49,'巡庭'],[133,'望灯'],[219,'转身'],[306,'初揖']],
+    white:[[115,'屈身'],[161,'雪跃'],[279,'转身'],[378,'伏礼']],
+    jade:[[94,'上桩'],[151,'越桩'],[314,'回身'],[425,'拱拜']],
+    pink:[[89,'追瓣'],[129,'扑花'],[320,'转身'],[431,'献礼']]
+  }
   const numbers='壹贰叁肆伍陆'
   const loose=[-1,-1,-1], ornaments=[0,4,2]
   let mode, id, key, index=0, lineup=ids, revealed=false, dressed=false, live
@@ -42,7 +50,7 @@
   function magnify(n,f=+$('scrub').value){
     zoom=n
     x=y=gapX=gapY=0
-    if((mode==='turn'||mode==='stride')&&n>1){
+    if((mode==='turn'||mode==='stride'||mode==='flow')&&n>1){
       // 只在选点和放大时调整，不追随走动，以保留真实位移。
       const track=LionFilms.get(id,key).track
       let cx,cy
@@ -57,6 +65,12 @@
         }
         cx=(old[0]+face[0])/2+(n===4?dx:0)
         cy=(old[1]+face[1])/2+(n===4?dy:0)
+      }else if(mode==='flow'){
+        // 按当帧的足心与披面小扣取景，侧身时偏向尾根。播放中不跟随挂点。
+        const [,,fx,fy,slots]=track[f]
+        const [bx,by]=slots[2]
+        cx=(fx+2*bx)/3
+        cy=(fy+3*by)/4
       }else{
         const old=BeforeStride61[id].track[f]
         cx=(old[2]+track[f][2])/2
@@ -126,6 +140,7 @@
       }
     }
     if(mode==='repair')for(const [f,label] of Object.entries(repairs[id]))marks.set(+f,label)
+    if(mode==='flow')for(const [f,label] of flowPoints[id])marks.set(f,label)
     if(mode==='turn')for(const [start,end,label] of turns[id]){
       for(let f=start;f<=end;f++)marks.set(f,label)
     }
@@ -145,7 +160,7 @@
   }
   function jump(f){
     films.stopAt(f)
-    if((mode==='turn'||mode==='stride')&&zoom>1)magnify(zoom,f)
+    if((mode==='turn'||mode==='stride'||mode==='flow')&&zoom>1)magnify(zoom,f)
   }
   $('keys').onchange=e=>{
     if(e.target.value!=='')jump(+e.target.value)
@@ -153,16 +168,19 @@
   }
   function labels(){
     const blind=mode==='blind', hidden=blind&&!revealed, daily=mode==='daily'
-    const pair=mode==='compare', turn=mode==='turn', stride=mode==='stride', select=mode==='solo'||pair
+    const pair=mode==='compare', turn=mode==='turn', stride=mode==='stride', flow=mode==='flow', select=mode==='solo'||pair
     const clip=LionFilms.get(id,key), lion=Family[id], title=clip.title
     $('headline').textContent=hidden?'听步辨狮':daily?lion.name+'的小院':select?lion.name+' · '+(key==='greet'?'拜年':key==='tap'?'招呼':key==='gift'?'回礼':'日常'):lion.name+' · '+title
-    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',repair:'返修',turn:'转面',stride:'迎面',daily:'日常',blind:'盲认'})[mode]
+    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',repair:'返修',turn:'转面',stride:'迎面',flow:'腰尾',daily:'日常',blind:'盲认'})[mode]
     scope.hidden=!stride
-    $('turns').hidden=!turn
+    $('turns').hidden=!turn&&!flow
+    $('turns').classList.toggle('flow',flow)
+    $('turns').setAttribute('aria-label',flow?'定位腰腹与尾':'定位转面')
     $('turns').replaceChildren()
-    if(turn)for(const [start,end,label] of turns[id]){
+    const points=flow?flowPoints[id].map(([f,label])=>[f,f,label]):turn?turns[id]:[]
+    for(const [start,end,label] of points){
       const button=document.createElement('button')
-      button.textContent=films.stamp(start)+(end===start?'':'–'+films.stamp(end).slice(1))
+      button.textContent=(flow?label+' ':'')+films.stamp(start)+(end===start?'':'–'+films.stamp(end).slice(1))
       button.title='定位至'+films.stamp(start)+' · '+label
       button.onclick=()=>jump(start)
       $('turns').append(button)
@@ -187,7 +205,7 @@
     frames.hidden=daily
     $('detail').hidden=blind
     $('detail').href='#'+(pair?'solo':'compare')+'/'+id+'/'+(daily?'tap':key)
-    $('detail').textContent=mode==='repair'||turn||stride?'对照 V6.0':daily?'招呼对照':pair?'单看新版':'新旧同看'
+    $('detail').textContent=mode==='repair'||turn||stride||flow?'对照 V6.0':daily?'招呼对照':pair?'单看新版':'新旧同看'
     $('repair').hidden=blind||daily||mode==='repair'||key!=='greet'
     $('repair').href=blind?'#repair':'#repair/'+id
     $('order').textContent=(daily?'第'+numbers[index]+'位':'第'+numbers[index]+'场')+' / 陆'
@@ -195,6 +213,7 @@
     $('context').textContent=hidden?'看它怎样迈步、停顿、行礼。猜好后，点揭晓。':lion.title+' · '+lion.trait
     $('note').textContent=daily?'试挂三件，看看它跑动时的样子。':
       blind?'灰度放映 · 每轮打乱顺序，逐场揭晓。':
+      flow?'点动作定位。两倍看腰腹和尾梢，四倍看局部，拖动两窗同看。':
       stride?({walk:'衔信走近，放信后重看。',bow:'从衔信看到开笺，循环看拜礼。',six:'从这头狮起，六场接看至开笺。',full:'从起势看到末帧。'})[scope.value]+'放大看掌，拖动同看肩髋。':
       turn?turns[id].map(t=>t[2]).join('、')+' · 点帧号定位，放大细看。':
       mode==='repair'?'同一场、同一帧。选关键帧查看本次返修处，放大后两窗可联动拖看。':
@@ -230,7 +249,7 @@
     index=i
     id=lineup[i]
     revealed=false
-    const blind=mode==='blind', daily=mode==='daily', repair=mode==='repair', turn=mode==='turn', stride=mode==='stride'
+    const blind=mode==='blind', daily=mode==='daily', repair=mode==='repair', turn=mode==='turn', stride=mode==='stride', flow=mode==='flow'
     const hash=blind?'#blind':'#'+mode+'/'+id+(key==='greet'?'':'/'+key)
     if(location.hash!==hash)history.replaceState(null,'',hash)
     for(const a of nav){
@@ -244,11 +263,12 @@
       const clip=LionFilms.get(id,key)
       // 三批 V6.1 历史片可见挂点相同，不能套用这次迎面改步后的新片表。
       const archive=stride?'review/stride/':turn?'review/turn/':repair?'audit/before/':null
-      const previous=archive?{...BeforeStride61[id],src:archive+id+'.webm'}:
+      const previous=flow?{...clip,src:'review/flow/'+id+'.webm'}:
+        archive?{...BeforeStride61[id],src:archive+id+'.webm'}:
         mode==='compare'?OldFilms.get(id,key):null
       const segment=stride&&scope.value!=='full'?[clip.catch-5,scope.value==='walk'?clip.drop+14:clip.open]:null
-      $('previous').querySelector('b').textContent=stride?'原步':turn?'转面原稿':repair?'返修前':'V6.0'
-      $('latest').querySelector('b').textContent=stride?'新步':turn?'转面修订':repair?'返修后':'V6.1'
+      $('previous').querySelector('b').textContent=flow?'原稿':stride?'原步':turn?'转面原稿':repair?'返修前':'V6.0'
+      $('latest').querySelector('b').textContent=flow?'修订':stride?'新步':turn?'转面修订':repair?'返修后':'V6.1'
       films.open(id,key,previous,()=>{
         if(mode==='all'&&index<lineup.length-1)show(index+1,true)
         if(!segment)return
@@ -260,6 +280,7 @@
     }
     labels()
     if(daily)yard()
+    else if(flow)jump(flowPoints[id][0][0])
     else if(turn)jump(turns[id][0][0])
     else if(auto)films.start()
   }
