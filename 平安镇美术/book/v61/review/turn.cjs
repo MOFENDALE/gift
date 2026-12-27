@@ -24,8 +24,8 @@ module.exports=async(p,{check,hit,click,select,exact,partial,shows})=>{
     assert.equal(sha(readFileSync(join(__dirname,'turn',id+'.webm'))),original[id],id+' 原片不符 3c9cfd7')
     if(!partial)assert.notEqual(sha(readFileSync(join(__dirname,'../films',id,'greet.webm'))),original[id],id+' 仍为原片')
   }
-  const tracks=await p.evaluate(ids=>JSON.stringify(ids.map(id=>LionFilms.get(id,'greet').track)),ids)
-  assert.equal(sha(tracks),'a5d068468f5ff6d0b1a16527803c7cec32406a8d0cde4f28ede93aa82325e337','两版共用的头心及挂点已变动')
+  const tracks=await p.evaluate(ids=>JSON.stringify(ids.map(id=>BeforeStride61[id].track)),ids)
+  assert.equal(sha(tracks),'a5d068468f5ff6d0b1a16527803c7cec32406a8d0cde4f28ede93aa82325e337','3c9cfd7 原片的头心及挂点已变动')
   await select('turn')
   for(const [i,{id,n,src}] of shows.entries()){
     if(i)await hit($('#cast button').nth(i))
@@ -40,6 +40,8 @@ module.exports=async(p,{check,hit,click,select,exact,partial,shows})=>{
     assert.equal(await $('#turns button').count(),windows[id].length)
     await check('turn-'+id,id==='white')
     await click('[data-zoom="2"]')
+    const fullHeads=await $('.lens').evaluateAll(ls=>ls.map(l=>getComputedStyle(l).transform))
+    assert.equal(fullHeads[0],fullHeads[1],'两倍同一机位')
     for(const [j,[start,end]] of windows[id].entries()){
       await hit($('#turns button').nth(j))
       await exact(start)
@@ -51,12 +53,23 @@ module.exports=async(p,{check,hit,click,select,exact,partial,shows})=>{
       for(let f=start;f<=end;f++){
         await $('#keys').selectOption(String(f))
         await exact(f)
+        if(id==='gold'&&f===290&&!partial){
+          const centered=await $('.lens').evaluateAll(ls=>{
+            return [BeforeStride61.gold,LionFilms.get('gold','greet')].every((clip,i)=>{
+              const lens=ls[i]
+              const tx=new DOMMatrix(getComputedStyle(lens).transform)
+              const [x,y]=clip.track[290]
+              return Math.abs(tx.a*((x+95)/1280-.5)+tx.e/lens.offsetWidth)<.02 &&
+                Math.abs(tx.d*((y-94)/720-.5)+tx.f/lens.offsetHeight)<.02
+            })
+          })
+          assert(centered,'两版眉上青玉都应对准各自的特写中心')
+        }
         if(f===Math.floor((start+end)/2))await check('turn-'+id+'-'+f,true)
       }
     }
     const lenses=await $('.lens').evaluateAll(ls=>ls.map(l=>getComputedStyle(l).transform))
-    assert.equal(lenses[0],lenses[1])
-    assert.match(lenses[0],/^matrix\(4,/)
+    for(const lens of lenses)assert.match(lens,/^matrix\(4,/)
     const rate=['1','.5','.25'][i%3],f=windows[id][0][0]
     await click('[data-rate="'+rate+'"]')
     await hit($('#turns button').first())

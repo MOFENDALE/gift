@@ -6,8 +6,9 @@ window.ReviewFilms=(()=>{
   const slider=$('scrub'),play=$('play'),audio=$('audio')
   const steps=[]
   let panels=[],master,key,frame=0,rate=1,running=false,sound=false,run=0,raf=0
-  let wear=[-1,-1,-1],done
-  const last=()=>master.clip.n-1
+  let wear=[-1,-1,-1],done,range,hold
+  const first=()=>range?.[0]??0
+  const last=()=>range?.[1]??master.clip.n-1
   function mark(p,f,moving=false){
     f=Math.min(f,p.clip.n-1)
     const elapsed=f-p.frame
@@ -22,10 +23,11 @@ window.ReviewFilms=(()=>{
   }
   function readout(f){
     $('frame').textContent=stamp(f)
-    $('elapsed').textContent=(f/fps).toFixed(2)+' / '+(master.clip.n/fps).toFixed(2)+' 秒'
+    $('elapsed').textContent=range?stamp(first())+' – '+stamp(last()):
+      (f/fps).toFixed(2)+' / '+(master.clip.n/fps).toFixed(2)+' 秒'
   }
   function buttons(f){
-    $('prev').disabled=f===0
+    $('prev').disabled=f===first()
     $('next').disabled=f===last()
   }
   function timeline(f){
@@ -54,6 +56,8 @@ window.ReviewFilms=(()=>{
     steps.length=0
     run++
     cancelAnimationFrame(raf)
+    clearTimeout(hold)
+    hold=null
     for(const p of panels)p.v.pause()
     play.textContent='播放'
     play.setAttribute('aria-pressed','false')
@@ -65,17 +69,17 @@ window.ReviewFilms=(()=>{
   function stopAt(f){
     if(!master)return
     pause()
-    locate(Math.min(last(),Math.max(0,f)))
+    locate(Math.min(last(),Math.max(first(),f)))
   }
+  const settled=()=>panels.every(p=>!p.v.seeking&&p.v.readyState>=2&&p.frame===Math.min(frame,p.clip.n-1))
   // 连按只排步进，两个解码器都交出本格后才请求下一格。拖动和重播可直接打断。
   function advance(){
-    if(panels.every(p=>!p.v.seeking&&p.v.readyState>=2&&p.frame===Math.min(frame,p.clip.n-1)))
-      locate(steps.shift())
+    if(settled())locate(steps.shift())
     if(steps.length)raf=requestAnimationFrame(advance)
   }
   function step(delta){
     const f=(steps.at(-1)??frame)+delta
-    if(f<0||f>last())return
+    if(f<first()||f>last())return
     if(running)return stopAt(f)
     steps.push(f)
     buttons(f)
@@ -89,22 +93,43 @@ window.ReviewFilms=(()=>{
     master=null
     for(const el of [play,$('replay'),$('prev'),$('next'),slider])el.disabled=true
   }
+  function finishSegment(){
+    // 原速到末格才停，解码器偶尔还会送出下一格。最后一步改用双窗定格。
+    const ticket=run
+    const end=()=>{
+      locate(last())
+      const wait=()=>{
+        if(ticket!==run)return
+        if(!settled()){raf=requestAnimationFrame(wait);return}
+        hold=setTimeout(()=>{pause();done()},1000/fps/rate)
+      }
+      wait()
+    }
+    if(panels.every(p=>p.frame===last()-1))hold=setTimeout(end,1000/fps/rate)
+    else end()
+  }
   function tick(p,f){
     // 定位期间仍显示上一幅，帧签和三挂只跟随浏览器实际交出的画面。
-    if(!master)return
+    if(!master||range&&f<first())return
+    const entering=range&&p.frame===0
     if(p.frame!==f)mark(p,f,running)
+    if(entering&&panels.every(q=>q.frame>=first()))$('frames').classList.remove('opening')
     if(p===master)readout(p.frame)
-    if(!running||p.v.seeking||p.v.readyState<2)return
+    if(!running||p.v.seeking||p.v.readyState<2||p.v.paused)return
+    if(range&&f>=last()-1){
+      p.v.pause()
+      if(p===master)timeline(Math.min(f,last()))
+      if(panels.every(q=>q.v.paused))finishSegment()
+      return
+    }
     p.voice?.sync()
     if(p!==master)return
     timeline(Math.min(f,last()))
     for(const other of panels){
-      if(other===master||other.v.seeking||other.v.ended)continue
+      if(other===master||other.v.seeking||other.v.paused||other.v.ended)continue
       if(f>=other.clip.n-1){
-        if(!other.v.paused){
-          other.v.pause()
-          seek(other,f)
-        }
+        other.v.pause()
+        seek(other,f)
       }else if(Math.abs(other.v.currentTime-p.v.currentTime)>2/fps){
         other.v.currentTime=p.v.currentTime
       }
@@ -112,7 +137,7 @@ window.ReviewFilms=(()=>{
   }
   function start(replay=false){
     if(!master)return
-    if(replay||frame===last())stopAt(0)
+    if(replay||frame===last())stopAt(first())
     else pause()
     running=true
     play.textContent='暂停'
@@ -120,7 +145,7 @@ window.ReviewFilms=(()=>{
     const ticket=run
     function launch(){
       if(ticket!==run)return
-      if(panels.some(p=>p.v.readyState<2||p.v.seeking)){
+      if(range ? !settled() : panels.some(p=>p.v.readyState<2||p.v.seeking)){
         raf=requestAnimationFrame(launch)
         return
       }
@@ -142,7 +167,7 @@ window.ReviewFilms=(()=>{
         const follow=()=>{
           if(ticket!==run)return
           for(const p of panels)tick(p,Math.floor(p.v.currentTime*fps))
-          raf=requestAnimationFrame(follow)
+          if(!range||panels.some(p=>!p.v.paused))raf=requestAnimationFrame(follow)
         }
         follow()
       }
@@ -184,7 +209,8 @@ window.ReviewFilms=(()=>{
     if(!old&&key==='greet'){
       p.voice=LionVoice.attach(v,'films/'+id+'/voice.webm',{onBlocked:()=>mute(true)})
     }
-    mark(p,0)
+    if(range)p.output.textContent=stamp(first())
+    else mark(p,0)
   }
   function close(){
     pause()
@@ -200,21 +226,25 @@ window.ReviewFilms=(()=>{
     master=null
     panels=[]
   }
-  function open(id,action,previous,onEnd){
+  function open(id,action,previous,onEnd,segment){
     key=action
     done=onEnd
-    frame=0
+    range=segment
+    frame=first()
     $('previous').hidden=!previous
     $('frames').classList.toggle('paired',!!previous)
+    // 本地影片可能在定位前先交出 F000。两窗都到选段起点再一起显示。
+    $('frames').classList.toggle('opening',!!range)
     if(previous)attach(id,true,previous)
     attach(id,false,LionFilms.get(id,key))
     master=panels.reduce((a,b)=>a.clip.n>b.clip.n?a:b)
+    slider.min=first()
     slider.max=last()
     play.disabled=$('replay').disabled=slider.disabled=false
     audio.hidden=key!=='greet'
     mute(!sound)
-    timeline(0)
-    readout(0)
+    timeline(frame)
+    readout(frame)
   }
   function speed(value){
     rate=value
@@ -236,6 +266,6 @@ window.ReviewFilms=(()=>{
     else return
     e.preventDefault()
   })
-  return {open,close,start,stopAt,mute,speed,stamp,
+  return {open,close,start,stopAt,mute,speed,stamp,get playing(){return running},
     dress(items){wear=items;for(const p of panels)mark(p,p.frame)}}
 })()

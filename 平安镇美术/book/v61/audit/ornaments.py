@@ -1,9 +1,11 @@
-"""python -B audit/ornaments.py 库外目录
+"""python -B audit/ornaments.py 库外目录 [--stride]
 
 以当前 render61 双底合身稿对照两支上色笔。每对左为 seams.eyes，右为
-render61 实用笔。只除去头部滚转和镜头倍率，不改头向。窗内单位为 960 画幅像素。
+render61 实用笔。局部窗只除去头部滚转和镜头倍率，不改头向。单位为 960 画幅像素。
+--stride 单验送福的双向上色。stride.png 为同底新旧笔，右排含跟随真尾骨的饰件。
 """
 
+import argparse
 import sys
 from copy import copy
 from pathlib import Path
@@ -15,6 +17,7 @@ from windows import paper
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import render61 as film
+import train61
 from ornaments61 import _temple, plate
 from seams import eyes
 
@@ -25,13 +28,13 @@ RAW = FunctionType(
 START = {"black": 23, "gold": 287, "white": 186, "jade": 25, "pink": 57}
 
 
-def sweep(lion):
+def sweep(lion, direction=1):
     """只投远冠，宽高在正面到小斜角不变，转侧后不留细线。"""
     q = SimpleNamespace(scale=1, ear=0)
     canvas = np.zeros((540, 960, 3), np.uint8)
     spans = []
     for angle in np.linspace(0.27, 1, 74):
-        q.face = (640, 360, angle, 0)
+        q.face = (640, 360, angle * direction, 0)
         canvas.fill(0)
         _temple(canvas, q, lion, plate(lion, "crown"))
         mask = cv.inRange(canvas, (0, 0, 0), (7, 7, 7))
@@ -52,20 +55,24 @@ def pair(lion, f):
     painted = film.costume(now, p, lion)
     assert painted is now
     assert np.array_equal(clean[:, :, 3], now[:, :, 3]), (lion, f)
-    if lion == "red" or (lion != "black" and not 0.27 < p.face[2] < 1):
+    if lion == "red" or (
+        not hasattr(p, "swing") and lion != "black" and not 0.27 < p.face[2] < 1
+    ):
         assert np.array_equal(was, now), (lion, f)
-    return p, was, now
+    return p, clean, was, now
 
 
 def window(lion, f, box):
-    p, was, now = pair(lion, f)
+    p, _, was, now = pair(lion, f)
     x, y, w, h = box
+    if p.face[2] < 0:
+        x = -x - w
     center = film.stage.screen(p, p.face[:2]) * 0.75
     mat = cv.getRotationMatrix2D(tuple(center), float(p.face[3]), 1 / float(p.scale))
     mat[:, 2] -= center + (x, y)
     views = [cv.warpAffine(paper(im), mat, (w, h)) for im in (was, now)]
     # 拦截只改了单独画笔、合片仍用旧贴花的情况。
-    if 0.45 < p.face[2] < 0.8:
+    if 0.45 < abs(p.face[2]) < 0.8:
         assert np.count_nonzero(cv.absdiff(*views).max(axis=2) > 24) > 30, (lion, f)
     if lion == "black" and 40 <= f <= 47:
         # 须腹和下排白牙各取一个内窗。避开嘴角、颏绒和抗锯齿边缘。
@@ -97,9 +104,94 @@ def save(path, panels, columns):
     cv.imencode(".png", np.vstack(rows)[:, :, ::-1])[1].tofile(str(path))
 
 
+def seam(lion, p, clean):
+    """保持同一份底稿与光源，分别让头和胸在零度两侧取样。"""
+
+    def dyed(face, turn):
+        q = copy(p)
+        q.face = p.face.copy()
+        q.face[2] = face
+        q.turn = turn
+        return film.costume(clean.copy(), q, lion)
+
+    # 用略偏左的头跨过胸向零点，避免头和身体一起翻两次掩盖错误。
+    for a, b in [((-1e-8, p.turn), (0, p.turn)), ((-0.45, -1e-8), (-0.45, 0))]:
+        diff = cv.absdiff(dyed(*a), dyed(*b))
+        jump = np.count_nonzero(diff.max(axis=2) > 30)
+        assert jump < 8, (lion, a, b, jump)
+        print(lion, a[0], "jump", jump, "peak", diff.max())
+
+
+def pads(folder):
+    """玄雷 F264 同时看到翻起的画右前掌和它后方的腕绒。"""
+    p, clean, was, now = pair("black", 264)
+    x, y = np.rint(film.stage.screen(p, p.feet[1][0]) * 0.75).astype(int)
+    radius = round(88 * p.scale)
+    box = np.s_[y - radius : y + 5, x - radius : x + radius]
+    p.ankles = [(0, 0, 0, 0)] * 4
+    cold = film.costume(clean.copy(), p, "black")
+    red, green, _, _ = cv.split(clean[box])
+    ruff = cv.subtract(red, green) < 65
+    old, new = [cv.absdiff(a[box], cold[box]).max(axis=2) > 20 for a in (was, now)]
+    stains = [np.count_nonzero(k & ruff) for k in (old, new)]
+    areas = cv.connectedComponentsWithStats(new.astype("uint8"))[2][1:, cv.CC_STAT_AREA]
+    # 不能靠取消暖色来消除腕绒染色，三个趾垫和一个主垫都要看得见。
+    assert np.count_nonzero(areas > 20) == 4 and areas.max() > 250, areas
+    assert stains[0] > 100 and stains[1] < 30, stains
+    save(folder / "pads.png", [paper(a[box]) for a in (was, now, cold)], 3)
+    print("black 264 ruff", *stains, "pads", *sorted(areas[areas > 20]))
+
+
+def stride(folder):
+    pads(folder)
+    panels = []
+    for lion in film.stage.CAST:
+        poses = film.stage.build(lion)[0]
+        walk = [i for i, p in enumerate(poses) if hasattr(p, "swing")]
+        if lion != "red":
+            sweep(lion, -1)
+        # 先选头过正面的那一拍，再看尾焰从画右露出的一拍。
+        cross = min(
+            walk, key=lambda i: abs(poses[i].face[2]) + 0.1 * abs(poses[i].turn)
+        )
+        left = min(walk, key=lambda i: poses[i].turn + poses[i].swing)
+        assert poses[left].turn < 0 and poses[left].swing < 0, lion
+        for f in (cross, left):
+            p, clean, was, now = pair(lion, f)
+            if f == cross and lion != "red":
+                seam(lion, p, clean)
+            if f == left and lion != "red":
+                # 不能只把尾扣翻到屏幕右边。按新尾骨61号点查实色。
+                point = train61.spine(p)[61, :2]
+                x, y = np.rint(film.stage.screen(p, point) * 0.75).astype(int)
+                r = round(42 * p.scale)
+                box = np.s_[y - r : y + r, x - r : x + r]
+                ink = cv.absdiff(was[box], now[box]).max(axis=2)
+                changed = np.count_nonzero(ink > 20)
+                assert changed > 20, (lion, f, x, y, changed)
+                print(lion, f, "plume", x, y, changed)
+            row = cv.resize(
+                np.hstack([paper(was), paper(now)]),
+                (960, 270),
+                interpolation=cv.INTER_AREA,
+            )
+            text = f"{lion} F{f:03}   head {p.face[2]:+.2f}    body {p.turn:+.2f}    tail {p.swing:+.2f}"
+            cv.putText(
+                row,
+                text,
+                (5, 16),
+                cv.FONT_HERSHEY_SIMPLEX,
+                0.45,
+                (39, 31, 34),
+                1,
+                cv.LINE_AA,
+            )
+            panels.append(row)
+    save(folder / "stride.png", panels, 2)
+    print("OK", len(START) * 74, "left angles,", len(panels) + 1, "full frames")
+
+
 def check(folder):
-    assert not folder.resolve().is_relative_to(film.stage.ROOT.parents[2])
-    folder.mkdir(parents=True, exist_ok=True)
     pair("red", 25)
     pair("white", 201)
     crowns = []
@@ -120,4 +212,10 @@ def check(folder):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--stride", action="store_true")
+    args = parser.parse_args()
+    assert not args.output.resolve().is_relative_to(film.stage.ROOT.parents[2])
+    args.output.mkdir(parents=True, exist_ok=True)
+    (stride if args.stride else check)(args.output)

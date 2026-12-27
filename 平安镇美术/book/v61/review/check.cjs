@@ -5,6 +5,7 @@ const full = process.argv.includes('--full')
 const daily = process.argv.includes('--daily')
 const steps = process.argv.includes('--step')
 const turn = process.argv.includes('--turn')
+const stride = process.argv.includes('--stride')
 async function review(p,{check,hit,touch,partial}){
   const $=s=>p.locator(s)
   const click=s=>hit($(s))
@@ -46,6 +47,7 @@ async function review(p,{check,hit,touch,partial}){
       v.requestVideoFrameCallback(observe)
     }
   })
+  if(stride)return require('./stride.cjs')(p,{check,hit,click,select,seek,exact,partial,full,shows})
   if(turn)return require('./turn.cjs')(p,{check,hit,click,select,exact,partial,shows})
   if(steps){
     // 核对每次绘屏，不等 seek 完成后才检查。挂点从两版原表反查实际所用的帧。
@@ -317,4 +319,4 @@ async function review(p,{check,hit,touch,partial}){
     await click('#phone')
   }
 }
-run('review.html',review,steps||turn?'#compare/red':daily?'#compare/red/tap':'').catch(e=>{console.error(e);process.exitCode=1})
+run('review.html',review,stride?'#compare/gold':steps||turn?'#compare/red':daily?'#compare/red/tap':'').catch(e=>{console.error(e);process.exitCode=1})

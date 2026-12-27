@@ -94,15 +94,24 @@ class Foley:
         self.swish(f - 3, 0.2, 1240, level, pan)
         self.swish(f, 0.18, 2430, level - 7, pan * 0.7)
 
-    def contacts(self, lion):
+    def footsteps(self, lion):
         import stage61
 
-        _, prints = stage61.build(lion)
-        appear, catch, drop, opening = stage61.CAST[lion]["beats"]
+        poses, prints = stage61.build(lion)
+        act = stage61.CAST[lion]
+        _, catch, drop, _ = act["beats"]
+        # 衔信后的小跳按两只前掌的实际着地顺序加重。下桩仍按下面的固定重音收尾。
+        bounce = {}
+        for kick, moves, _ in act["air"]:
+            if catch < kick < drop:
+                front = sorted((b, i) for i, _, b in moves if i % 2)
+                bounce.update(zip(front, (3, 1), strict=True))
         for f, x, y, i in prints:
-            # 远掌窄而轻，后掌稍沉闷。落点已是终屏坐标，无需再乘透视。
+            # 掌号随狮过正，近远跟 wrist61.body 换边。横坐标已经在终屏上。
             pan = (x - 640) / 800
-            g = -27 + (y - 570) / 37 - (i < 2) - 3 * (i % 2 == 0)
+            far = i < 2 if poses[f].turn >= 0 else i >= 2
+            g = -27 + (y - 570) / 37 - far - 3 * (i % 2 == 0)
+            g += bounce.get((f, i), 0)
             if 0 <= drop - f <= 2:
                 g -= 7
             if lion == "white":
@@ -129,6 +138,11 @@ class Foley:
                     g = -26 - (f - 141) * 0.54
             self.paw(f, g, pan)
 
+    def contacts(self, lion):
+        import stage61
+
+        self.footsteps(lion)
+        appear, catch, drop, opening = stage61.CAST[lion]["beats"]
         above = (stage61.pin(lion, catch)[0] - 640) / 800
         floor = (stage61.pin(lion, drop)[0] - 640) / 800
         right = (stage61.info(lion, opening)["knot"][0] - 640) / 800

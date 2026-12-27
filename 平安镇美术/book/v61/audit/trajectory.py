@@ -87,25 +87,29 @@ def measure(lion, key, spec, modern, points):
             result[name] = ""
     if key == "greet":
         if modern:
+            from front61 import bite
             from stage61 import info
+            from train61 import spine as centreline
 
             a, b = (spec["cues"][s] for s in ("take", "drop"))
 
             def anchor(f):
                 return info(lion, f)["knot"]
         else:
+            bite = head56.bite
+            centreline = tail.spine
             a, b = 322, 478
 
             def anchor(f):
                 return letter56.placement(f)[0]
 
         errs = [
-            np.linalg.norm(project(seq[f], head56.bite(seq[f])) - anchor(f))
+            np.linalg.norm(project(seq[f], bite(seq[f])) - anchor(f))
             for f in range(a, b + 1)
         ]
         result["pin_err"] = float(max(errs))
         # Only the front-view festival brush uses this complete tail spine here.
-        spine = np.array([project(p, tail.spine(p)[[0, -1], :2]) for p in seq])
+        spine = np.array([project(p, centreline(p)[[0, -1], :2]) for p in seq])
         for f, p in enumerate(seq):
             points.writerow(
                 [

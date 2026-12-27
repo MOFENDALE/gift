@@ -10,10 +10,13 @@ import numpy as np
 import stage61 as stage
 from PIL import Image, ImageDraw
 
-import festival, body56, tail, head58, envelope  # isort: skip
+import festival, head58, envelope  # isort: skip
 from ornaments61 import costume  # isort: skip
 import front61, side61, turn61  # isort: skip
-from wrist61 import action, leg  # isort: skip
+from wrist61 import action, body, leg  # isort: skip
+import train61  # isort: skip
+
+__all__ = ["action", "leg", "paint", "raw", "render"]
 
 cv.setNumThreads(1)
 
@@ -49,7 +52,9 @@ def lashes(eye, p, h, near):
 
 
 def portrait(img, p, plate=None):
-    if 0 < p.face[2] < 1:
+    # Both quarter views meet the original full-face drawing at yaw zero.
+    w = p.face[2]
+    if plate is not None or (-1 <= w < 1 and w != 0):
         return front61.draw(img, p, plate)
     if p.face[2] > 0:
         p.accents = turn61.GLINTS
@@ -90,11 +95,8 @@ def raw(id, f, w=1280, lab=False):
                     11 + 14 * h,
                     0.39 * (1 - h) ** 1.3,
                 )
-        tail.brush(a, q)
-        for i in (0, 1, 2):
-            leg(a, q, i)
-        body56.trunk(a, q)
-        leg(a, q, 3)
+        train61.brush(a, q)
+        body(a, q)
         if not lab:
             plate = portrait(a, q, plate)
         return cv.warpAffine(a, mat, (w, w * 9 // 16), borderValue=(bg, bg, bg))

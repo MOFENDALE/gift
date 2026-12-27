@@ -6,10 +6,9 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
-
 from stage61 import CAST, build, info, screen, tracks
 
-from tail import spine  # isort: skip
+from train61 import spine  # isort: skip
 from finish61 import proof  # isort: skip
 from render61 import letter, neck  # isort: skip
 
@@ -62,6 +61,14 @@ def inspect(id):
             assert bearing[f].all()
     head = np.array([d["face"][:2] for d in data])
     body = np.array([[*screen(p, p.chest), *screen(p, p.hip)] for p in frames])
+    # Require a real change of flank on the delivery, including a frontal
+    # passage and a new footprint from each leg, even if the eyes lead.
+    _, take, drop, _ = a["beats"]
+    span = body[take:drop, 0] - body[take:drop, 2]
+    yaw = np.array([p.face[2] for p in frames[take:drop]])
+    assert span.min() < -140 and span.max() > 140 and np.min(abs(span)) < 20, id
+    assert yaw.min() < -0.7 and yaw.max() > 0.7, id
+    assert {i for f, _, _, i in prints if take < f <= drop} == set(range(4)), id
     tip = np.array([screen(p, spine(p)[-1, :2]) for p in frames])
     show = tracks(id)
     assert (

@@ -25,6 +25,7 @@ figcaption b{color:var(--cinnabar);font:14px Georgia,serif}
 .stage::before{opacity:.16}
 .stage::after{content:"";position:absolute;inset:0;background:url(../../v57/B/leaf.svg) left bottom/27% auto no-repeat;transform:rotate(180deg);opacity:.1;pointer-events:none;z-index:-1}
 .lens{position:absolute;inset:0}
+#frames.opening .lens{opacity:0}
 .zoomed{cursor:grab;touch-action:none}
 .zoomed:active{cursor:grabbing}
 .blind #frames{filter:grayscale(1)}
@@ -46,10 +47,11 @@ figcaption b{color:var(--cinnabar);font:14px Georgia,serif}
 #options .group{gap:0}
 #options .group button{color:var(--pine);border:0;background:none;padding-inline:10px}
 #options .group button[aria-pressed=true],#options #dress[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--cinnabar);color:var(--cinnabar)}
-#film,#keys{background-color:var(--silk);font:16px var(--kai);max-width:46%;padding:4px;color:var(--pine)}
+#film,#keys,#scope{background-color:var(--silk);font:16px var(--kai);max-width:46%;padding:4px;color:var(--pine)}
+#scope{min-height:36px}
 #keys{max-width:12em}
 #note{padding:4px 3px 0;font-size:15px;min-height:28px;letter-spacing:.02em}
-#heading:has(#turns:not([hidden])) + #spread #note{text-wrap:balance}
+#heading:has(#turns:not([hidden]),#scope:not([hidden])) + #spread #note{text-wrap:balance}
 #bench .time{padding-top:6px}
 #bench .commands .group{gap:4px}
 #bench .commands button{padding-inline:10px}
@@ -107,6 +109,8 @@ figcaption b{color:var(--cinnabar);font:14px Georgia,serif}
   #response{font-size:16px;padding:10px 0}
 }
 @container book (max-width:400px){
+  #book nav span{display:none}
+  #scope{font-size:15px}
   #bench .commands button,#live button{padding-inline:2cqw}
   #live .group{gap:4px}
   #options{gap:0 8px}

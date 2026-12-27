@@ -26,6 +26,7 @@ cv.setNumThreads(1)
 def previous(p, i):
     """修复前 render61.action。沿用本场谱的逐掌压力，不能直接读 V5.6 时码。"""
     q = copy(p)
+    q.turn = abs(p.turn)
     original = wrist61.body56.action
     q.t = int(p.modes[i])
     return FunctionType(
@@ -38,18 +39,27 @@ def wrist_offset(p, i, state):
     """照 body56.legs 的腕轴几何，用实绘掌底轮廓还原腕相对趾的位置。"""
     front, angle, press, fold, _, flip, _, theta = state
     lift = p.feet[i][1]
-    size = (0.84, 0.89, 0.94, 1.0)[i]
-    size += (1 - min(1, p.turn)) * (0.04 if front else -0.04)
+    side = min(1, abs(p.turn))
+    sizes = (0.84, 0.89, 0.94, 1.0)
+    depth = (0.04, 0.06, -0.06, -0.05)
+    reflected = p.turn < 0
+    sign = -1 if reflected else 1
+    j = (i + 2) % 4 if reflected else i
+    edge = stage.ease(side, 0.06 + 0.04 * j, 0.69 + 0.04 * j) if reflected else 1
+    size = sizes[j] * edge + sizes[i] * (1 - edge)
+    if hasattr(p, "swing"):
+        size += (1 - side) * (depth[j] * edge + depth[i] * (1 - edge))
+    size += (1 - side) * (0.04 if front else -0.04)
     w = size * (1 + 0.048 * press - 0.05 * lift)
     h = size * (1 - 0.11 * press - 0.047 * flip)
     _, tx, ty = wrist61.body56.paw(*state[:-1])
     c, s = np.cos(theta), np.sin(theta)
     floor = (ty * h * c - tx * w * s).max()
-    shift = (22 * angle - 2 - 5 * fold) * w * (1 - lift) ** 2
+    shift = (22 * angle - 2 - 5 * fold) * w * (1 - lift) ** 2 * (2 * edge - 1)
     offset = np.array([-shift, 0.55 - floor])
     offset -= np.array([s, c]) * h * (79 + 10 * flip)
     offset -= np.array([c, -s]) * w * angle * 10 * (1 - flip)
-    return offset * p.scale * 0.75
+    return offset * [sign, 1] * p.scale * 0.75
 
 
 def check_sole(p, i, canvas):
@@ -83,11 +93,16 @@ def inspect(lion):
             if planted[f, i] or p.modes[i]:
                 assert a == b, (lion, f, i)
             states[f, i] = a, b
+        if hasattr(p, "swing"):
+            states[f, :, :, -1] *= min(1, abs(p.turn) / 0.83)
     assert np.isfinite(states).all()
     modes = np.array([p.modes for p in poses])
     ordinary = (modes[1:] == 0) & (modes[:-1] == 0)
     edge = ordinary & (planted[1:] != planted[:-1])
-    angles = np.abs(np.rad2deg(np.diff(states[:, :, :, -1], axis=0)))
+    sign = np.array([-1 if p.turn < 0 else 1 for p in poses])
+    angles = np.abs(
+        np.rad2deg(np.diff(states[:, :, :, -1] * sign[:, None, None], axis=0))
+    )
     # 不能把突变推迟一格藏在摆动中段。
     assert angles[ordinary, 1].max() < 13, lion
     canvas = np.empty((480, 1280, 3), np.uint8)

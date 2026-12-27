@@ -6,15 +6,17 @@ from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
+import acts
 import numpy as np
 from scipy.interpolate import PchipInterpolator
-
-import acts
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(1, str(ROOT.parent / "v60/motion"))
 import atelier60  # isort: skip
-import head56, catalog  # isort: skip
+import catalog, front61  # isort: skip
+import head56  # isort: skip
+
+__all__ = ["head56"]  # side61 imports the common drawing module from this entry point
 
 C = np.array([640.0, 360.0])
 CAST = {
@@ -35,13 +37,8 @@ DRUM_STEPS = {
     151: (542, 618),
     203: (713, 551),
     207: (568, 618),
+    236: (417, 614),
     244: (509, 581),
-    253: (770, 635),
-    260: (594, 640),
-    267: (563, 585),
-    281: (753, 635),
-    327: (730, 634),
-    333: (547, 596),
 }
 POST_START = ((297, 572), (333, 583), (252, 592), (305, 606))
 
@@ -60,8 +57,27 @@ def bell(t, center, a, hold, b):
     return ease(t, center - a, center) * (1 - ease(t, center + hold, center + hold + b))
 
 
-def natural(body, i):
+def span(d):
+    """Signed fore-aft distance projected on the stage. Zero faces the viewer."""
+    return np.sign(d) * (244 * min(1, abs(d)) + 52 * max(0, abs(d) - 1))
+
+
+def natural(body, i, pivot=False):
     x, y, s, d, *_ = body
+    if pivot:
+        # Left and right here are screen sides at full face, not near/far.
+        # Keep those identities when the opposite shoulder takes the lead.
+        k = min(abs(d), 1)
+        side = 1 if i < 2 else -1
+        fore = i % 2
+        lead = np.sign(d)
+        if fore:
+            u = side * (88 - 36 * k) + 35 * lead * k
+            v = -18 * (1 + side * lead) * k
+        else:
+            u = -span(d) + side * (91 - 30 * k) + 36 * lead * k
+            v = -69 + (43 - 18 * side * lead) * k
+        return np.array([x + s * u, y + s * v])
     k = min(d, 1.0)
     x += s * (
         [39, 103, -151, -86][i] * (1 - k)
@@ -78,6 +94,13 @@ def build(id):
     n = a["n"]
     body = path(a["body"])(np.arange(n))
     face = path(a["face"])(np.arange(n))
+    pivot = a["pivot"]
+
+    # During turns the planted paw holds the last footprint, even though
+    # the shoulders, and then the pelvis, pass through the frontal plane.
+    def footprint(f, i):
+        return natural(body[f], i, f >= pivot)
+
     sched = [[] for _ in range(4)]
     for first, order, g, duration, height in a["walk"]:
         for j, c in enumerate(order):
@@ -97,7 +120,7 @@ def build(id):
     for i, steps in enumerate(sched):
         steps.sort()
         last = 0
-        anchor = natural(body[0], i)
+        anchor = footprint(0, i)
         if id == "jade":
             anchor = np.array(POST_START[i], float)
         soles[:, i, :2] = anchor
@@ -105,30 +128,40 @@ def build(id):
             assert last <= t < b < n, (id, i, t, b, last)
             end = steps[j + 1][0] if j + 1 < len(steps) else n - 1
             stop = min(end, b + 18)
-            dest = natural(body[(b + stop) // 2], i)
+            dest = footprint((b + stop) // 2, i)
             if kind == "probe":
                 peak = np.array(target)
             elif target:
                 dest = np.array(target, float)
             if kind == "air" and not target:
-                dest = natural(body[b], i)
+                dest = footprint(b, i)
+            if id == "black" and t >= pivot and not target:
+                # The lion crosses in front of the drum after striking it.
+                dest[1] = max(dest[1], 632 if i % 2 == 0 else 640)
             if id == "black" and b in DRUM_STEPS:
                 dest = np.array(DRUM_STEPS[b], float)
+            # On the inside of a turn the next ground mark sometimes
+            # belongs a half paw farther out than a straight walk.
+            if b in a.get("plant", {}):
+                dest[0] = a["plant"][b]
             if id == "pink" and i == 2 and b == 31:
                 # Keep the heel visible behind the planted forepaw at the door.
                 dest[0] -= 40
             if id == "jade":
                 if kind == "probe":
                     dest = np.array([315.0, 605.0])
-                elif i % 2 == 0 and b >= 285:
+                elif b >= 285:
                     # On descent both hind feet land in front of the bases.
-                    dest[1] = max(dest[1], 612 if i == 0 else 627)
+                    dest[1] = max(dest[1], 612 if i == 0 else 619)
             prints.append((b, *dest, i))
             soles[b:, i, :2] = dest
             for f in range(max(t - 4, 0), min(n, b + 5)):
                 row = soles[f, i]
                 u = (f - t) / (b - t)
-                row[4] = max(row[4], bell(f, t, 4, 0, 3))
+                # In quick turns a paw may have only one beat on the ground.
+                # Its next push must not curl the wrist before the last landing.
+                prep = min(4, max(1, t - last))
+                row[4] = max(row[4], bell(f, t, prep, 0, 3))
                 row[5] = max(row[5], bell(f, b, 1, 0, 4))
                 if not 0 < u < 1:
                     continue
@@ -151,7 +184,7 @@ def build(id):
                 else:
                     pt[1] -= arc * h
                     pt[0] += (-1 if i % 2 else 1) * arc * 13 * np.cos(np.pi * u)
-                    if id == "black" and b == 253:
+                    if id == "black" and i == 1 and last == 203:
                         # Step off over the near rim, then down onto the paving.
                         pt += arc * np.array([23, -34])
                     if kind in ("air", "rear"):
@@ -177,7 +210,7 @@ def build(id):
     _, catch, drop, _ = a["beats"]
     for f, (bodyline, head) in enumerate(zip(body, face)):
         x, y, s, d, ha, sh, load, tail = bodyline
-        k = min(d, 1.0)
+        k = min(abs(d), 1.0)
         hip = np.array(
             [
                 x - s * (117 + 127 * k + 52 * max(0, d - 1)),
@@ -185,12 +218,23 @@ def build(id):
             ]
         )
         chest = np.array([x, y + s * (-193 + sh + beat[f, 1])])
+        if f >= pivot:
+            hip[0] = x - s * span(d)
+            hip[1] -= (1 - k) * 25 * s
+            # A lifting paw unloads that shoulder. The haunch counters a
+            # half step later. The contact anchors are never moved here.
+            shift = soles[f, :2, 2] - soles[f, 2:, 2]
+            chest[0] -= s * 13 * shift[1]
+            hip[0] -= s * 8 * shift[0]
 
         def world(pt, s=s):
             return (pt - C) / s + C
 
         eye = head[:7].copy()
         eye[:2] = world(eye[:2] + [0, s * (beat[max(f - 2, 0), 1] * 0.6)])
+        if f >= pivot:
+            eye[3] -= 3.1 * shift[1]
+            eye[0] -= 7 * shift[1]
         lid = max(bell(f, *v) for v in a["lids"])
         fan = [body[max(0, f - delay), 7] for delay in (0, 2, 4, 7, 10)]
         p = SimpleNamespace(
@@ -214,6 +258,8 @@ def build(id):
             modes=soles[f, :, 6],
             grip=bell(f, catch + 3, 5, drop - catch - 4, 5),
         )
+        if f >= pivot:
+            p.swing = float(np.clip(body[max(pivot, f - 6), 3] / 0.87, -1, 1))
         data.append(p)
     return data, sorted(prints)
 
@@ -228,7 +274,7 @@ def screen(p, v):
 
 def pin(id, f):
     p = pose(id, f)
-    return screen(p, np.array(head56.bite(p)))
+    return screen(p, np.array(front61.bite(p)))
 
 
 def info(id, f):
@@ -238,7 +284,7 @@ def info(id, f):
     x, y = screen(p, p.face[:2])
     w, r = p.face[2:4]
     rad = np.deg2rad(r)
-    v = np.interp(w, [0, 1, 1.6, 2], [0, 52, 109, 139]) * p.scale
+    v = np.sign(w) * np.interp(abs(w), [0, 1, 1.6, 2], [0, 52, 109, 139]) * p.scale
     release = pin(id, catch)
     knot = None
     scale = pose(id, min(drop, max(f, catch))).scale
@@ -299,13 +345,13 @@ def tracks(id):
         row = catalog.track("greet", p)
         # The brooch belongs to the mantle. Don't drag it through the chin
         # when the lion glances sideways. The letter hides the chest setting.
-        t = min(1.0, p.turn)
+        t = min(1.0, abs(p.turn))
         side = ease(t, 0.48, 0.93)
         cheek = ease(abs(p.face[2]), 0.20, 0.8)
         front = (1 - ease(t, 0.14, 0.42)) * (1 - cheek)
         show = max(side, front * (1 - p.grip))
         if t > 0.45:
-            x, y = screen(p, p.hip + [14, -16])
+            x, y = screen(p, p.hip + [14 * np.sign(p.turn), -16])
         else:
             r = np.deg2rad(p.face[3])
             x, y = screen(p, p.face[:2] + [-140 * np.sin(r), 169])

@@ -2,7 +2,7 @@
 ;(()=>{
   'use strict'
   const $=id=>document.getElementById(id)
-  const films=window.ReviewFilms, ids=Object.keys(Family)
+  const films=window.ReviewFilms, ids=Object.keys(Family), scope=$('scope')
   const nav=[...document.querySelectorAll('nav a')]
   const actions=[...new Set(['greet','tap','gift',...Object.keys(Library)])]
   const modes=nav.map(a=>a.hash.slice(1))
@@ -26,24 +26,44 @@
   const numbers='壹贰叁肆伍陆'
   const loose=[-1,-1,-1], ornaments=[0,4,2]
   let mode, id, key, index=0, lineup=ids, revealed=false, dressed=false, live
-  let zoom=1, x=0, y=0, drag
+  let zoom=1, x=0, y=0, gapX=0, gapY=0, drag
+
+  function clamp(value,gap){
+    const limit=50*(zoom-1)-Math.abs(gap)
+    return Math.max(-limit,Math.min(limit,value))
+  }
 
   function fit(){
     for(const lens of document.querySelectorAll('.lens')){
-      lens.style.transform=zoom===1?'':'translate('+x+'%,'+y+'%) scale('+zoom+')'
+      const side=$('previous').contains(lens)?1:-1
+      lens.style.transform=zoom===1?'':'translate('+(x+side*gapX)+'%,'+(y+side*gapY)+'%) scale('+zoom+')'
     }
   }
   function magnify(n,f=+$('scrub').value){
     zoom=n
-    x=y=0
-    if(mode==='turn'&&n>1){
-      // 只在选点和放大时按片表取景。逐帧及播放期间保持机位，方便看清轮廓变化。
-      const [start,end,,dx,dy]=turns[id].find(([a,b])=>a<=f&&f<=b)||[f,f,'',0,0]
-      const [cx,cy]=LionFilms.get(id,key).track[Math.floor((start+end)/2)]
-      const limit=50*(n-1)
-      const offset=t=>Math.max(-limit,Math.min(limit,(.5-t)*100*n))
-      x=offset((cx+(n===4?dx:0))/1280)
-      y=offset((cy+(n===4?dy:0))/720)
+    x=y=gapX=gapY=0
+    if((mode==='turn'||mode==='stride')&&n>1){
+      // 只在选点和放大时调整，不追随走动，以保留真实位移。
+      const track=LionFilms.get(id,key).track
+      let cx,cy
+      if(mode==='turn'){
+        const [start,end,,dx,dy]=turns[id].find(([a,b])=>a<=f&&f<=b)||[f,f,'',0,0]
+        const mid=Math.floor((start+end)/2)
+        const face=track[mid], old=BeforeStride61[id].track[mid]
+        // 四倍看局部时各自对准同一处眉眼。全幅、两倍和迎面步仍共用一个机位。
+        if(n===4){
+          gapX=(face[0]-old[0])*50*n/1280
+          gapY=(face[1]-old[1])*50*n/720
+        }
+        cx=(old[0]+face[0])/2+(n===4?dx:0)
+        cy=(old[1]+face[1])/2+(n===4?dy:0)
+      }else{
+        const old=BeforeStride61[id].track[f]
+        cx=(old[2]+track[f][2])/2
+        cy=(old[3]+track[f][3])/2-(n===4?38:90)
+      }
+      x=clamp((.5-cx/1280)*100*n,gapX)
+      y=clamp((.5-cy/720)*100*n,gapY)
     }
     drag=null
     $('frames').classList.toggle('zoomed',n>1)
@@ -60,9 +80,8 @@
   }
   frames.onpointermove=e=>{
     if(drag?.pointer!==e.pointerId)return
-    const limit=50*(zoom-1), clamp=n=>Math.max(-limit,Math.min(n,limit))
-    x=clamp(drag.x+100*(e.clientX-drag.left)/drag.rect.width)
-    y=clamp(drag.y+100*(e.clientY-drag.top)/drag.rect.height)
+    x=clamp(drag.x+100*(e.clientX-drag.left)/drag.rect.width,gapX)
+    y=clamp(drag.y+100*(e.clientY-drag.top)/drag.rect.height,gapY)
     fit()
   }
   frames.onlostpointercapture=()=>{drag=null}
@@ -89,7 +108,7 @@
     if(button.dataset.touch==='gift'&&!dressed){dressed=true;outfit()}
     live.react(button.dataset.touch)
   }
-  function cues(clip,old){
+  function cues(clip,old,segment){
     const marks=new Map()
     for(const f of clip.keys||[])marks.set(f,'')
     marks.set(0,'起势')
@@ -99,6 +118,13 @@
       marks.set(clip.open,'开笺')
     }
     marks.set(clip.n-1,'末帧')
+    if(mode==='stride'){
+      marks.set(Math.round((clip.catch+clip.drop)/2),'走近')
+      if(segment){
+        marks.set(segment[0],'衔信前')
+        if(segment[1]!==clip.open)marks.set(segment[1],'放信后')
+      }
+    }
     if(mode==='repair')for(const [f,label] of Object.entries(repairs[id]))marks.set(+f,label)
     if(mode==='turn')for(const [start,end,label] of turns[id]){
       for(let f=start;f<=end;f++)marks.set(f,label)
@@ -113,12 +139,13 @@
     const select=$('keys')
     select.replaceChildren(new Option('关键帧',''))
     for(const [f,label] of [...marks].filter(([f])=>Number.isInteger(f)&&f>=0&&f<Math.max(clip.n,old?.n||0)).sort(([a],[b])=>a-b)){
+      if(segment&&(f<segment[0]||f>segment[1]))continue
       select.add(new Option(films.stamp(f)+' '+label,f))
     }
   }
   function jump(f){
     films.stopAt(f)
-    if(mode==='turn'&&zoom>1)magnify(zoom,f)
+    if((mode==='turn'||mode==='stride')&&zoom>1)magnify(zoom,f)
   }
   $('keys').onchange=e=>{
     if(e.target.value!=='')jump(+e.target.value)
@@ -126,10 +153,11 @@
   }
   function labels(){
     const blind=mode==='blind', hidden=blind&&!revealed, daily=mode==='daily'
-    const pair=mode==='compare', turn=mode==='turn', select=mode==='solo'||pair
+    const pair=mode==='compare', turn=mode==='turn', stride=mode==='stride', select=mode==='solo'||pair
     const clip=LionFilms.get(id,key), lion=Family[id], title=clip.title
     $('headline').textContent=hidden?'听步辨狮':daily?lion.name+'的小院':select?lion.name+' · '+(key==='greet'?'拜年':key==='tap'?'招呼':key==='gift'?'回礼':'日常'):lion.name+' · '+title
-    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',repair:'返修',turn:'转面',daily:'日常',blind:'盲认'})[mode]
+    $('stamp').textContent=({all:'连映',solo:'独赏',compare:'对照',repair:'返修',turn:'转面',stride:'迎面',daily:'日常',blind:'盲认'})[mode]
+    scope.hidden=!stride
     $('turns').hidden=!turn
     $('turns').replaceChildren()
     if(turn)for(const [start,end,label] of turns[id]){
@@ -159,7 +187,7 @@
     frames.hidden=daily
     $('detail').hidden=blind
     $('detail').href='#'+(pair?'solo':'compare')+'/'+id+'/'+(daily?'tap':key)
-    $('detail').textContent=mode==='repair'||turn?'对照 V6.0':daily?'招呼对照':pair?'单看新版':'新旧同看'
+    $('detail').textContent=mode==='repair'||turn||stride?'对照 V6.0':daily?'招呼对照':pair?'单看新版':'新旧同看'
     $('repair').hidden=blind||daily||mode==='repair'||key!=='greet'
     $('repair').href=blind?'#repair':'#repair/'+id
     $('order').textContent=(daily?'第'+numbers[index]+'位':'第'+numbers[index]+'场')+' / 陆'
@@ -167,6 +195,7 @@
     $('context').textContent=hidden?'看它怎样迈步、停顿、行礼。猜好后，点揭晓。':lion.title+' · '+lion.trait
     $('note').textContent=daily?'试挂三件，看看它跑动时的样子。':
       blind?'灰度放映 · 每轮打乱顺序，逐场揭晓。':
+      stride?({walk:'衔信走近，放信后重看。',bow:'从衔信看到开笺，循环看拜礼。',six:'从这头狮起，六场接看至开笺。',full:'从起势看到末帧。'})[scope.value]+'放大看掌，拖动同看肩髋。':
       turn?turns[id].map(t=>t[2]).join('、')+' · 点帧号定位，放大细看。':
       mode==='repair'?'同一场、同一帧。选关键帧查看本次返修处，放大后两窗可联动拖看。':
       pair?'两版同秒起播，短片停在末帧。放大可联动拖看。':
@@ -184,7 +213,7 @@
         const caption=daily?info.title.split('·')[1]:LionFilms.get(actor,key).title
         button.innerHTML='<img alt="" src="'+info.thumb+'"><span><strong>'+info.name+'</strong><em>'+caption+'</em></span>'
       }
-      button.onclick=()=>show(i,true)
+      button.onclick=()=>show(i,!stride||films.playing)
       return button
     }))
     if(blind){
@@ -194,14 +223,14 @@
       $('keys').replaceChildren()
     }
   }
-  function show(i,auto=false){
+  function show(i,auto=false,played=0){
     live?.destroy()
     live=null
     films.close()
     index=i
     id=lineup[i]
     revealed=false
-    const blind=mode==='blind', daily=mode==='daily', repair=mode==='repair', turn=mode==='turn'
+    const blind=mode==='blind', daily=mode==='daily', repair=mode==='repair', turn=mode==='turn', stride=mode==='stride'
     const hash=blind?'#blind':'#'+mode+'/'+id+(key==='greet'?'':'/'+key)
     if(location.hash!==hash)history.replaceState(null,'',hash)
     for(const a of nav){
@@ -213,16 +242,21 @@
     magnify(1)
     if(!daily){
       const clip=LionFilms.get(id,key)
-      // Both exports use the same timebase and visible ornament anchors.
-      const previous=turn?{...clip,src:'review/turn/'+id+'.webm'}:
-        repair?{...clip,src:'audit/before/'+id+'.webm'}:
+      // 三批 V6.1 历史片可见挂点相同，不能套用这次迎面改步后的新片表。
+      const archive=stride?'review/stride/':turn?'review/turn/':repair?'audit/before/':null
+      const previous=archive?{...BeforeStride61[id],src:archive+id+'.webm'}:
         mode==='compare'?OldFilms.get(id,key):null
-      $('previous').querySelector('b').textContent=turn?'转面原稿':repair?'返修前':'V6.0'
-      $('latest').querySelector('b').textContent=turn?'转面修订':repair?'返修后':'V6.1'
+      const segment=stride&&scope.value!=='full'?[clip.catch-5,scope.value==='walk'?clip.drop+14:clip.open]:null
+      $('previous').querySelector('b').textContent=stride?'原步':turn?'转面原稿':repair?'返修前':'V6.0'
+      $('latest').querySelector('b').textContent=stride?'新步':turn?'转面修订':repair?'返修后':'V6.1'
       films.open(id,key,previous,()=>{
         if(mode==='all'&&index<lineup.length-1)show(index+1,true)
-      })
-      if(!blind)cues(clip,mode==='compare'&&previous)
+        if(!segment)return
+        if(scope.value!=='six')films.start(true)
+        else if(played+1<lineup.length)show((index+1)%lineup.length,true,played+1)
+        else played=0
+      },segment)
+      if(!blind)cues(clip,mode==='compare'&&previous,segment)
     }
     labels()
     if(daily)yard()
@@ -232,10 +266,12 @@
   $('advance').onclick=()=>show((index+1)%lineup.length,true)
   $('reveal').onclick=()=>{revealed=!revealed;labels()}
   $('film').onchange=e=>{key=e.target.value;show(index)}
+  scope.onchange=()=>show(index,films.playing||scope.value==='six')
   function route(){
     const [page,actor,action]=location.hash.slice(1).split('/')
     const was=mode
     mode=page==='repair'||modes.includes(page)?page:'all'
+    if(mode==='stride')scope.value='walk'
     const selected=ids.includes(actor)?actor:mode==='all'||was==='blind'?ids[0]:id||ids[0]
     const pick=action||(!actor&&(was==='solo'||was==='compare')?key:'greet')
     key=(mode==='solo'||mode==='compare')&&actions.includes(pick)&&LionFilms.has(selected,pick)?pick:'greet'

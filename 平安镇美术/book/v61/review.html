@@ -12,13 +12,20 @@
   <header>
     <a id="back" href="../../平安镇画册.html" aria-label="返回平安镇总画册"><img src="../v57/marks/B.svg" alt="平安镇"></a>
     <nav aria-label="审片方式">
-      <a href="#all">六场连映</a><a href="#solo">单看</a><a href="#compare">新旧同看</a><a href="#turn" aria-label="转面对照">转面</a><a href="#daily">日常互动</a><a href="#blind">盲认</a>
+      <a href="#all" aria-label="六场连映"><span>六场</span>连映</a><a href="#solo">单看</a><a href="#compare">新旧同看</a>
+      <a href="#stride" aria-label="迎面送福对照">迎面</a><a href="#turn" aria-label="转面对照">转面</a><a href="#daily" aria-label="日常互动">日常<span>互动</span></a><a href="#blind">盲认</a>
     </nav>
     <div class="entry"><a href="index.html">请狮回家</a><button id="phone" aria-pressed="false">手机宽度</button></div>
   </header>
   <div id="heading">
     <h1><span id="headline"></span><span id="stamp" class="seal"></span></h1>
     <div id="turns" role="group" aria-label="定位转面" hidden></div>
+    <select id="scope" aria-label="迎面对照范围" hidden>
+      <option value="walk">走近循环</option>
+      <option value="bow">走近与拜礼</option>
+      <option value="six">六场连看</option>
+      <option value="full">完整一场</option>
+    </select>
     <select id="film" aria-label="选择专场或日常动作"></select>
     <button id="reveal" hidden>揭晓</button>
   </div>
@@ -103,6 +110,9 @@
 <script src="seams/data.js"></script>
 <script src="cuts.js"></script>
 <script src="mind61.js"></script>
+<!-- 保留提交中的整份片表，先分出旧窗，再加载当前演出。 -->
+<script src="review/stride/tracks.js"></script>
+<script>window.BeforeStride61=window.Shows61; delete window.Shows61</script>
 <script src="shows.js"></script>
 <script src="films.js"></script>
 <script src="player/voice.js"></script>

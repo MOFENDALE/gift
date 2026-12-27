@@ -15,6 +15,10 @@ def fingerprint(id):
         for name in (
             "render61",
             "stage61",
+            "train61",
+            "../v58/stage",
+            "../v55/body55",
+            "../v56/body56",
             "wrist61",
             "turn61",
             "ink61",

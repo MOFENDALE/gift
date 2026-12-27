@@ -17,6 +17,8 @@
 
 ## 选片与接姿
 
+[小院双向路线](routes.md)记录六款试养如何从招呼转向两侧、小院怎样在散步和迎面靠近间选择，也列出走远后被摸头的等待上限。看试养时先让它走完，不要频繁换狮。
+
 [性格脚本](../mind61.js)继承 [Mind](../../v58/mind.js)。页面先载 [Library](../../v58/library.js)、旧 Mind 与 [V6.0 片单](../../v60/motion/films.js)，再载 [新轨迹](data.js)、性格脚本和 [总片单](../films.js)。本组只提供 `Daily61[id][key]` 的 n、title、from、to、track，路径交给总片单。新片统一从 stand 出发，回到同一站姿。其余接片沿用原动作库。
 
 - `new Mind61(lion, scene, random)` 接受狮名代号、场景 A/B/C 和可选随机函数。`trial()` 从专属招呼开始，`clone()` 给播放器预读，复制动作历史和当前路线。实际播放后按片长调用 `done(key,seconds)`。
