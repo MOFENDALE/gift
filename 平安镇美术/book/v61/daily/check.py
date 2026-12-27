@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import draw  # isort: skip
+import silk as tail
 from atelier60 import IDS, LIB, ROOT, V58, read
-from driver import tail
 from rest58 import resting
 
 FILMS = draw.ROOT / "films"
@@ -43,7 +43,9 @@ def check_flow():
             # Use identical head, tail and feet to isolate the new torso.
             middle = seq[len(seq) // 2]
             assert middle.flow_gain == 1
-            a = draw.original_layer(np.zeros((360, 640, 3), np.uint8), middle)
+            a = tail.bind(draw.original_layer)(
+                np.zeros((360, 640, 3), np.uint8), middle
+            )
             b = draw.layer(np.zeros_like(a), middle)
             assert not np.array_equal(a, b), (lion, name, "missing torso motion")
             spine = np.stack([tail.spine(p) for p in seq])
@@ -52,8 +54,8 @@ def check_flow():
             tip = spine[:, -1, :2] - spine[:, 0, :2]
             travel = np.ptp(tip[:, 1])
             step = np.linalg.norm(np.diff(tip, axis=0), axis=1).max()
-            # At 320 wide, keep at least four pixels of rise and avoid a six-pixel snap.
-            assert travel >= 16 and step < 24, (lion, name, travel, step)
+            # 回应时先松尾再卷梢。旧版只挑 20–49 个工作像素。
+            assert 116 < travel < 225 and step < 19, (lion, name, travel, step)
             print(lion, name, "tip rise / max step", round(travel, 2), round(step, 2))
 
 
@@ -113,10 +115,10 @@ def verify(lion, name, films):
             assert ink.sum() > 85_000
             diff = cv.absdiff(alpha, original[:, :, 3])
             assert diff.mean() < 1
-            # A small missed flick can pass the full-screen test. Stay above the hip.
+            # 跟着尾绣取样，垂尾低过髋线时也要核对毛边。
             x, y = np.rint(tail.spine(p)[61, :2] * 0.75).astype(int)
-            bottom = min(y + 68, int(np.ceil(0.75 * (p.hip[1] - 127))))
-            plume = diff[y - 68 : bottom, x - 68 : x + 68].mean()
+            assert 68 <= x <= 892 and 68 <= y <= 472
+            plume = diff[y - 68 : y + 68, x - 68 : x + 68].mean()
             assert plume < 3, (path, i, "plume", plume)
             err = cv.absdiff(rgba[ink, :3], original[ink, :3]).mean()
             assert err < 10, (path, i, err)

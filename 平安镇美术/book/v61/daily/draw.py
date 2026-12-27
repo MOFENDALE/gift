@@ -22,6 +22,7 @@ from rest58 import layer as original_layer
 sys.path.insert(1, str(ROOT))
 from embroidery import paint as paint_pink  # isort: skip
 import girth61  # isort: skip
+import silk  # isort: skip
 
 # Change only this layer's torso. In particular keep the sleeve, head and
 # returning wrist in the order used to calculate the ear-band occlusion.
@@ -33,13 +34,14 @@ layer = FunctionType(
     ),
     argdefs=original_layer.__defaults__,
 )
+layer, paint, paint_pink = map(silk.bind, (layer, paint, paint_pink))
 
 
 @lru_cache(maxsize=1)
 def sequence(lion, name):
     poses = [pose(lion, name, f) for f in range(TAKES[name][lion]["n"])]
     girth61.prepare(lion, poses, 1)
-    return poses
+    return silk.prepare(lion, name, poses)
 
 
 def frame(lion, name, f):

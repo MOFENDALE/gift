@@ -9,7 +9,6 @@ import av
 import cv2 as cv
 import numpy as np
 from encode import encode
-from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "v60/motion"))
 sys.path.insert(2, str(Path(__file__).resolve().parents[1]))
@@ -18,7 +17,10 @@ import drive  # isort: skip
 import girth61  # isort: skip
 import stage  # isort: skip
 from costume import paint  # isort: skip
-from driver import produce, tail  # isort: skip
+from driver import produce  # isort: skip
+import silk as tail  # isort: skip
+
+paint = tail.bind(paint)
 
 KEYS = ("run", "dash", "walk", "passby")
 
@@ -26,7 +28,9 @@ KEYS = ("run", "dash", "walk", "passby")
 # left/right ordering of the sleeve and cheek stay intact.
 front = FunctionType(
     stage.front.__code__,
-    dict(stage.front.__globals__, body56=SimpleNamespace(trunk=girth61.trunk)),
+    dict(
+        stage.front.__globals__, tail=tail, body56=SimpleNamespace(trunk=girth61.trunk)
+    ),
 )
 
 
@@ -61,26 +65,11 @@ def sequence(key):
     n = LIB[key]["n"]
     poses = [drive.pose(key, f) for f in range(n)]
     girth61.prepare("red", poses, 1)
-    # drive.project is in the local direction of travel for both cameras.
-    # Include the crossing of the courtyard, not just the small hip bob.
-    hip = np.array([drive.project(p, p.hip) for p in poses])
-    speed = np.gradient(gaussian_filter1d(hip, 1.4, axis=0, mode="nearest"), axis=0)
-    force = np.tanh((0.38 * speed[:, 0] - speed[:, 1]) / 5.5)
-    t = np.arange(n)[:, None] - [0, 1, 2, 3, 5]
-    drag = force[np.maximum(t, 0)] - 0.8 * force[np.maximum(t - 5, 0)]
-    push = gaussian_filter1d(drag, 1.2, axis=0, mode="nearest")
     for f, p in enumerate(poses):
         edge = min(f, n - 1 - f)
         p.collar = float(drive.ease(edge / 5))
         p.flow_gain = float(drive.ease(edge / 9))
-        if p.flow_gain:
-            p.fan += p.flow_gain * push[f] * [0.19, 0.29, 0.31, 0.43, 0.55]
-            p.wag -= 0.78 * p.flow_gain * push[f, 2]
-            # The tip catches up after the hips have stopped travelling.
-            p.fan += drive.bell(f, n - 10, n - 5, n - 1) * np.array(
-                [0, 0, 0.02, 0.08, 0.18]
-            )
-    return poses
+    return tail.prepare("red", key, poses)
 
 
 def base(p):
@@ -130,7 +119,7 @@ def check_motion(key, poses):
     )
     tip = chain[:, -1, :2] - chain[:, 0, :2]
     step = np.linalg.norm(np.diff(tip, axis=0), axis=1).max()
-    assert step < 24, (key, step)
+    assert step < 19 and np.ptp(tip[:, 1]) > 100, (key, step)
     print(
         key,
         "support drift / tip travel xy / peak step",

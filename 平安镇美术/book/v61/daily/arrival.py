@@ -8,11 +8,14 @@ import numpy as np
 from acting import ROOT
 from atelier60 import IDS, bake, read
 from costume import paint
-from driver import body56, produce, tail
+from driver import body56, produce
 
 sys.path.insert(1, str(ROOT))
 import companion  # isort: skip
 import girth61  # isort: skip
+import silk as tail  # isort: skip
+
+paint = tail.bind(paint)
 
 
 # 两次发力的方向、幅度和眨眼后回看的时机。小院的静息幅度低于招呼和赠礼。
@@ -29,6 +32,7 @@ layer = FunctionType(
     companion.layer.__code__,
     dict(
         companion.layer.__globals__,
+        tail=tail,
         body56=SimpleNamespace(legs=body56.legs, trunk=girth61.trunk),
     ),
 )
@@ -51,11 +55,17 @@ def opening(lion):
             p.wag -= bend[1]
             if f > 44:
                 p.flow_gain = gate
-    return poses
+    return tail.prepare(lion, "intro", poses)
 
 
-def draw(lion, p):
-    actor = produce.composite(*(layer(p, 1920, bg) for bg in (0, 255)))[1]
+def draw(lion, p, shared=None, frame=None):
+    if shared is not None and frame in shared:
+        actor = shared[frame].copy()
+    else:
+        actor = produce.composite(*(layer(p, 1920, bg) for bg in (0, 255)))[1]
+        # 首次挑尾之前和所有共用出口完全同姿，复用未着色原画。
+        if shared is not None and (frame <= 20 or frame == 44 or frame >= 79):
+            shared[frame] = actor.copy()
     if lion != "red":
         paint(actor, p, lion, "idle")
     return actor
@@ -74,18 +84,21 @@ def check(lion):
                 and np.array_equal(p.fan, base.fan)
             )
         line = tail.spine(p)
+        if f <= 44 or f >= 79:
+            assert np.array_equal(line, tail.tail.spine(p))
         np.testing.assert_allclose(
             np.linalg.norm(np.diff(line, axis=0), axis=1), tail.LENGTH / 80
         )
         tips.append(line[-1, :2] - line[0, :2])
     height = np.ptp(np.array(tips)[:, 1])
     step = np.linalg.norm(np.diff(tips, axis=0), axis=1).max()
-    assert 5 < height < 16 and step < 7, (lion, height, step)
+    assert 25 < height < 60 and step < 13, (lion, height, step)
     print(lion, "height", round(height, 2), "step", round(step, 2), flush=True)
     return poses
 
 
 if __name__ == "__main__":
+    shared = {}
     for lion in sys.argv[2:] or IDS:
         assert lion in IDS
         poses = check(lion)
@@ -95,7 +108,11 @@ if __name__ == "__main__":
             folder = Path(sys.argv[1]).resolve()
             assert not folder.is_relative_to(ROOT.parents[2])
             path = folder / lion / "intro.webm"
-            encode(path, (draw(lion, p) for p in poses), 17 if lion == "jade" else 23)
+            encode(
+                path,
+                (draw(lion, p, shared, f) for f, p in enumerate(poses)),
+                17 if lion == "jade" else 23,
+            )
             for f, frame in enumerate(read(path)):
                 assert abs(30 * frame.time - f) < 0.02
                 assert frame.to_ndarray(format="rgba")[:, :, -1].max() == 255
