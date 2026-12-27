@@ -80,7 +80,7 @@ async function check(browser, width) {
   assert.deepEqual(errors, [])
   // 各期共用首映样式，按作品地址验证入口，保留原有历史画册回归。
   for (const href of ['book/v61/tempo/index.html#gold', 'book/v61/index.html?fps=60#choose',
-    'book/v61/index.html', 'book/v61/review.html#daily', 'book/v61/review.html#compare',
+    'book/v61/index.html', 'book/v61/review.html#flow/jade', 'book/v61/review.html#daily', 'book/v61/review.html#compare',
     'book/v61/review.html#blind', 'book/v58/album.html', 'book/v57/index.html']) {
     assert(await page.locator(`.hero a[href="${href}"]`).isVisible(), href)
   }

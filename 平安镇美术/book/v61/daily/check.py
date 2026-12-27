@@ -1,4 +1,4 @@
-"""Verify each contact and decoded frame. Optional silent comparison with V6.0."""
+"""Verify gestures, contact and decoded frames, or compare two film folders."""
 
 import argparse
 from pathlib import Path
@@ -10,6 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 import draw  # isort: skip
 from atelier60 import IDS, LIB, ROOT, V58, read
+from driver import tail
+from rest58 import resting
 
 FILMS = draw.ROOT / "films"
 PROBES = {
@@ -22,8 +24,41 @@ PROBES = {
 }
 
 
-def verify(lion, name):
-    path = FILMS / lion / (name + ".webm")
+def check_flow():
+    assert Path(__file__).with_name("data.js").read_text("utf8") == draw.metadata(FILMS)
+    base = resting("stand")
+    refs = [
+        draw.original_layer(np.full((720, 1280, 3), c, np.uint8), base)
+        for c in (0, 255)
+    ]
+    for lion in IDS:
+        for name in draw.TAKES:
+            seq = draw.sequence(lion, name)
+            for p in (seq[0], seq[-1]):
+                assert p.flow_gain == 0 and p.hem == base.hem and p.wag == base.wag
+                assert np.array_equal(p.fan, base.fan)
+                for bg, ref in zip((0, 255), refs):
+                    img = draw.layer(np.full_like(ref, bg), p)
+                    assert np.array_equal(img, ref), (lion, name, bg, "stand")
+            # Use identical head, tail and feet to isolate the new torso.
+            middle = seq[len(seq) // 2]
+            assert middle.flow_gain == 1
+            a = draw.original_layer(np.zeros((360, 640, 3), np.uint8), middle)
+            b = draw.layer(np.zeros_like(a), middle)
+            assert not np.array_equal(a, b), (lion, name, "missing torso motion")
+            spine = np.stack([tail.spine(p) for p in seq])
+            lengths = np.linalg.norm(np.diff(spine, axis=1), axis=2)
+            assert np.allclose(lengths, tail.LENGTH / len(tail.T))
+            tip = spine[:, -1, :2] - spine[:, 0, :2]
+            travel = np.ptp(tip[:, 1])
+            step = np.linalg.norm(np.diff(tip, axis=0), axis=1).max()
+            # At 320 wide, keep at least four pixels of rise and avoid a six-pixel snap.
+            assert travel >= 16 and step < 24, (lion, name, travel, step)
+            print(lion, name, "tip rise / max step", round(travel, 2), round(step, 2))
+
+
+def verify(lion, name, films):
+    path = films / lion / (name + ".webm")
     n = draw.TAKES[name][lion]["n"]
     with av.open(path) as source:
         s = source.streams.video[0]
@@ -31,7 +66,8 @@ def verify(lion, name):
         assert [j for j, p in enumerate(source.demux(s)) if p.is_keyframe] == list(
             range(0, n, 15)
         )
-    stance = draw.pose(lion, name, 0)
+    poses = draw.sequence(lion, name)
+    stance = poses[0]
     prev = None
     planted = {}
     suspended = []
@@ -51,7 +87,7 @@ def verify(lion, name):
             i,
             "clipped",
         )
-        p = draw.pose(lion, name, i)
+        p = poses[i]
         support = {}
         for j, (xy, lift) in enumerate(p.feet):
             if lift == 0:
@@ -75,7 +111,13 @@ def verify(lion, name):
             original = draw.frame(lion, name, i)
             ink = original[:, :, 3] > 224
             assert ink.sum() > 85_000
-            assert cv.absdiff(alpha, original[:, :, 3]).mean() < 1
+            diff = cv.absdiff(alpha, original[:, :, 3])
+            assert diff.mean() < 1
+            # A small missed flick can pass the full-screen test. Stay above the hip.
+            x, y = np.rint(tail.spine(p)[61, :2] * 0.75).astype(int)
+            bottom = min(y + 68, int(np.ceil(0.75 * (p.hip[1] - 127))))
+            plume = diff[y - 68 : bottom, x - 68 : x + 68].mean()
+            assert plume < 3, (path, i, "plume", plume)
             err = cv.absdiff(rgba[ink, :3], original[ink, :3]).mean()
             assert err < 10, (path, i, err)
             errs.append(err)
@@ -103,19 +145,19 @@ def paper(image):
     return base
 
 
-def pairs(lion, name, font):
-    old = (
-        V58 / LIB[name]["src"]
-        if lion == "red"
-        else ROOT / "films" / lion / (name + ".webm")
-    )
+def pairs(lion, name, font, films, before):
+    old = (before or ROOT / "films") / lion / (name + ".webm")
+    if before is None and lion == "red":
+        old = V58 / LIB[name]["src"]
     earlier = read(old)
     title = draw.TAKES[name][lion]["title"]
     word = "点按" if name == "tap" else "收礼"
-    for i, now in enumerate(read(FILMS / lion / old.name)):
+    for i, now in enumerate(read(films / lion / old.name)):
         page = Image.new("RGB", (1920, 600), "#f2dec1")
         pen = ImageDraw.Draw(page)
         a = next(earlier, None)
+        if before:
+            assert a is not None and a.time == now.time, (lion, name, i)
         if a is not None:
             left = paper(a)
         old_frame = f"F{i:03d}" if a is not None else "末姿停留"
@@ -124,7 +166,7 @@ def pairs(lion, name, font):
         pen.line((960, 0, 960, 600), fill="#c6a981")
         pen.text(
             (35, 11),
-            f"V6.0     {PROBES[lion][0]}  ·  {word}      {old_frame}",
+            f"{'原稿' if before else 'V6.0'}     {PROBES[lion][0]}  ·  {word}      {old_frame}",
             font=font,
             fill="#624431",
         )
@@ -135,7 +177,7 @@ def pairs(lion, name, font):
     assert next(earlier, None) is None
 
 
-def compare(out):
+def compare(out, films, before):
     font = ImageFont.truetype("msyh.ttc", 25)
     with av.open(out, "w") as mux:
         stream = mux.add_stream("libx264", rate=30)
@@ -145,7 +187,7 @@ def compare(out):
         stream.cctx.options = {"crf": "17", "preset": "veryfast"}
         for lion in IDS:
             for name in draw.TAKES:
-                for image in pairs(lion, name, font):
+                for image in pairs(lion, name, font, films, before):
                     mux.mux(stream.encode(image))
         mux.mux(stream.encode())
     with av.open(out) as src:
@@ -156,16 +198,25 @@ def compare(out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compare", type=Path, metavar="FILE.mp4")
+    parser.add_argument("--films", type=Path, default=FILMS)
+    parser.add_argument("--before", type=Path, help="earlier V6.1 root for --compare")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare", type=Path, metavar="FILE.mp4")
+    mode.add_argument(
+        "--motion", action="store_true", help="check poses before encoding"
+    )
     args = parser.parse_args()
+    if args.before and not args.compare:
+        parser.error("--before requires --compare")
     if args.compare:
-        compare(args.compare)
+        compare(args.compare, args.films, args.before)
     else:
-        assert Path(__file__).with_name("data.js").read_text("utf8") == draw.metadata(
-            FILMS
-        )
+        check_flow()
+        if args.motion:
+            raise SystemExit
         total = np.sum(
-            [verify(lion, name) for lion in IDS for name in draw.TAKES], axis=0
+            [verify(lion, name, args.films) for lion in IDS for name in draw.TAKES],
+            axis=0,
         )
         assert total[0] == 1308
         print("frames, contacts:", *total)

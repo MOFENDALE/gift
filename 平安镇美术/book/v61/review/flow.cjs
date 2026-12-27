@@ -12,7 +12,7 @@ const original={
   jade:'be15ca21e5327a0a3f093925fa97f9623d2d2a921ba84d6d7a50392c8e3a1afb',
   pink:'daa3ef3c758b002b42ed2aa8e4ae8074dc6fe08d691c3d7fb6a8047f8fd28d3d'
 }
-const points=[[83,214,282,391],[60,177,289,344],[49,133,219,306],[115,161,279,378],[94,151,314,425],[89,129,320,431]]
+const points=[[83,214,282,391],[60,177,289,344],[49,133,219,306],[66,161,279,378],[94,151,314,425],[89,129,320,431]]
 module.exports=async(p,{check,hit,click,select,exact,partial,shows})=>{
   const $=s=>p.locator(s)
   const pins=await p.evaluate(()=>{

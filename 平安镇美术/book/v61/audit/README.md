@@ -1,13 +1,42 @@
 # 六狮连续性审查
 
-2026-12-27。这里记录素材、谱和拼接点。播放时是否丢帧要在播放器端另测。动作依据、问题帧和审图意见归入[演出与运动观察](../../../../醒狮拜年交接/V6.1六狮演出与运动观察.md)。
+2026-12-28。这里记录素材、谱和拼接点。播放时是否丢帧要在播放器端另测。动作依据、问题帧和审图意见归入[演出与运动观察](../../../../醒狮拜年交接/V6.1六狮演出与运动观察.md)。
 
 |快照|覆盖范围|
 |---|---|
 |[v60.csv](v60.csv)|V6.0 六款各 48 条，288 条 32,706 格。含短版入院 90 格，表内实际读取两次，独立动作数不重复计。|
-|[daily.csv](daily.csv)|V6.1 六款各 24 条，144 条 14,694 格。包含新增点按与收礼、十一条回正、[接缝补片](../seams/README.md)及关联对照。其他直引旧片见上一行。|
-|[shows.csv](shows.csv)|换重及侧转收边后，重新解码六场新 30 帧共 2,760 格。见[迎面](../review.html#stride/gold)、[转面](../review.html#turn/red)、[闭眼前后](eyes.webp)与[腕趾、颈根和信件](../review.html#repair/red)。|
+|[daily.csv](daily.csv)|V6.1 六款各 27 条，162 条 15,948 格。覆盖进院、招呼、收礼、双向走跑、十一条回正、[接缝补片](../seams/README.md)及关联对照。其余沿用旧片。|
+|[shows.csv](shows.csv)|腰腹与尾梢修订后，重新解码六场新 30 帧共 2,760 格。见[腰尾](../review.html#flow/jade)、[迎面](../review.html#stride/gold)、[转面](../review.html#turn/red)、[闭眼前后](eyes.webp)与[腕趾、颈根和信件](../review.html#repair/red)。|
 |[contacts.csv](../seams/contacts.csv)|五款各十组首尾或转向交接，另记脸窗像素变化。|
+
+## 腰腹与尾梢
+
+[同镜回放](../review.html#flow/jade)固定机位、脚印、眼神和锣鼓时刻。[实片图](girth.webp)每行左边是 `e515ab9`，右边是当前的 30 帧版。先看青岚 F141–168 从后掌蹬起到前掌压桩的腹线，霜雪 F066–067 转正时再看两前腿之间。金绣 F211 和桃夭 F129 适合看腾空时腹绒的位置。玄雷 F174 看竖起时身体能否连到肩，曜阳 F049 看尾梢与披角是否同时摆到头。
+
+### 分画腹部与披面
+
+拆掉头、四掌和影子后，旧绣被下方仍有一块平整的深色底。转正时胸髋横距最窄按 6 格取值，胸髋高差在极短距离内画完。横距跨零的同一拍整幅披面换向，霜雪 F066→066.5 最清楚。
+
+[腰腹画笔](../girth61.py)沿绒边分出绣被，在远腿之后、近前臂之前画受光腹绒。侧面看肋缘与腹窝，转正时用胸宽分摊斜率，左右披面在胸骨处会合。胸、髋纵向位置按 56% 与 44% 取重心参考，结合承重、惯性算腹底的位置。披边还受肩髋高差影响，比腹底再晚两拍。两者在 30 拍计时下计算，按需在半拍取样。这里的比例只针对金绣一家的身形。
+
+[拆身复验](girth.py)剔除腿、头和相机位移，把胸髋中点固定在工作纸中心。只量躯干中央 65 列中相邻两列腹底的最大高度差，绿色通道低于 235 计入笔触。金绣 F396 为 15→4，玄雷 F264 为 6→3，曜阳 F442 和霜雪 F375 为 15→3，青岚 F280 为 18→3，桃夭 F344 为 12→3，单位为 1280 宽工作像素。它只检查一张画里是否突然多出一级台阶。另把横距置于零点两侧各 0.00001 格，核对过零没有整片翻花。
+
+### 尾梢先跟随，再挑动
+
+[尾笔](../train61.py)保留髋锚和 80 节等长的 406 格尾骨。根部跟随加速和髋部方向，尾尖根据上一段受力迟 3.4 至 5.6 拍回挑。转身时先把尾根带到背面，再让焰梢和其上的第 61 节绣饰经过遮挡。玄雷击鼓后收住，霜雪听铃时有停顿，青岚落桩后再找平衡，桃夭喷嚏时先蓄再甩。各场静拍见 `_CUES`，只固定相对髋的弯曲量，不锁定屏幕位置。
+
+[尾部复验](plume.py)逐半拍重画毛尖、检查尾绣切线、80 段长度、原笔回接和画框。六场中，尾部实画在对应掌所在列离趾底至少 42.4 格。按 390 宽演出取景，最靠边的玄雷仍留约 10 个 CSS 像素。正面会有一段尾巴被披面完全挡住，前后几帧要看得到它怎么藏进去和探出来。
+
+### 进院与走跑接片
+
+把 42 条重绘片和相关回程放在一起，按下方命令实解六款各 27 条。`joins.csv` 有 10,350 组比较，其中 540 组是短片与长待机的同帧对照。六款从进院 F044 进入 `exit44` 首帧时，头心、可见扣心和显隐值差均为零。预乘透明度后，320 × 180 四通道整幅均差为 0.57–0.67/255。招呼和回礼的首末站姿另在[原画双底上核对](../daily/README.md#复验和复建)。
+
+蓝底检查[左右走跑](../daily/gait.md)的肩颈，看跑步 F008、019、024、039 和慢步 F032。中段补了领绒，保持旧片原姿的起步和刹步仍可能见到细缝。审片页的[日常双窗](../review.html#compare/red/run)使用 V6.0 作参照，专场腰尾双窗使用 `e515ab9`。
+
+~~~powershell
+& $py -B "$v/audit/girth.py" --board "$u/girth.webp"
+& $py -B "$v/audit/plume.py"
+~~~
 
 ## 原生半拍
 
@@ -93,7 +122,7 @@ try { & $py -B -m scenery.check --films } finally { Pop-Location }
 node "$v/audit/list.cjs" "$u/v60.json" v60
 node "$v/audit/list.cjs" "$u/v61.json" v61
 & $py -B "$v/audit/scan.py" "$u/v60.json" "$u/full" --same-show
-& $py -B "$v/audit/scan.py" "$u/v61.json" "$u/next" --keys tap gift turn square halt watch chase approach dash exit44 exit112 exit138 exit166 exit194 exit218 watch55 watch115 watch143 quiet190 chase23 idle intro quiet pet
+& $py -B "$v/audit/scan.py" "$u/v61.json" "$u/next" --keys tap gift turn square halt watch chase approach dash exit44 exit112 exit138 exit166 exit194 exit218 watch55 watch115 watch143 quiet190 chase23 idle intro quiet pet walk passby run
 & $py -B "$v/audit/scan.py" "$u/v61.json" "$u/final" --keys greet
 & $py -B "$v/audit/focus.py" "$u/v61.json" "$u/final"
 node "$v/audit/wear.cjs" "$u/v61.json" "$u/final"
@@ -127,4 +156,4 @@ if ($LASTEXITCODE -eq 0) { & $py -B "$v/audit/scan.py" "$u/v61.json" "$u/final" 
 |`mask_px`、`xor_px`、`red_iou`|原幅 alpha ≥128 面积、相邻异或面积、与同格金绣的交并比。信、桩、场内绳等也在内。CRC32 只筛同形候选。|
 |`head_v/a`、`feet_v/a`|片表取整后头心、四足均值的一二阶向量差长度。升空掌也计入均值。不能据此判胸髋共轨或某掌滑移。|
 |`slot_v`、`slot_fade`|三槽中，锚位移乘前后较小可见度的最大值，以及可见度变化最大值。吊穗摆幅另看实画。|
-|`prefix`、`loop`、`end`、`interrupt`、`cut-in/out`|短版逐格对长版、抚头 60→24、状态相容首尾、可退出帧到相容目标、指定触发帧入回正片及末格回基姿。穷举含调度器很少或不会采用的路径，不能把组合数写成手机实测次数。|
+|`prefix`、`loop`、`end`、`interrupt`、`cut-in/out`|短版逐格对长版、抚头 60→24、状态相容首尾、可退出帧到相容目标、指定触发帧入回正片及末格回基姿。新版进院短片中段有独立尾势，另验其 F044 进回正片。穷举含调度器很少或不会采用的路径，不能把组合数写成手机实测次数。|

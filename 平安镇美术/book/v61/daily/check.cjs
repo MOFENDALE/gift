@@ -71,6 +71,13 @@ for (const lion of lions) {
     }
   }
   assert.equal(poses.size,positions.size)
+  for (const kind of ['intro','walk','passby','run','dash']) {
+    const clip=LionFilms.get(lion,kind), old=OldFilms.get(lion,kind)
+    assert.equal(clip.src,'films/'+lion+'/'+kind+'.webm')
+    assert.notEqual(clip.src,old.src)
+    assert(clip.title && clip.n===old.n && fs.statSync(resolve(root,clip.src)).size)
+    assert.deepEqual(clip.track,old.track)
+  }
   for (const kind of ['tap','gift']) {
     const clip = Daily61[lion][kind]
     assert.equal(clip.from,'stand')
@@ -173,4 +180,4 @@ for (const [lion,start,end] of [['red',57,63],['gold',60,75]]) {
 }
 assert.equal(paths.size,6)
 for (const k in Library) if(k!=='probe') assert(reached.has(k),k)
-console.log('六狮三景 12600 次接片，覆盖', reached.size,'条日常、',positions.size,'种接点 × 五类意图，十二条新片首尾对位。')
+console.log('六狮三景 12600 次接片，覆盖', reached.size,'条日常、',positions.size,'种接点 × 五类意图，42 条腰尾新片来源及轨迹通过。')

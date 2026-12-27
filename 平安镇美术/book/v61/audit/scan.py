@@ -209,6 +209,8 @@ def joins(lion, films, snapshots):
             if source in films:
                 yield pair("cut-in", source, trigger, k, 0)
                 yield pair("cut-out", k, spec["n"] - 1, source, 0)
+            if source == "idle" and "intro" in films and trigger < films["intro"]["n"]:
+                yield pair("cut-in", "intro", trigger, k, 0)
         cuts = set(spec.get("free", []))
         if k == "intro" and "idle" in films:
             cuts = {f for f in films["idle"].get("free", []) if f < spec["n"]}

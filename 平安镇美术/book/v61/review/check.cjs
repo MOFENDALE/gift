@@ -162,7 +162,7 @@ async function review(p,{check,hit,touch,partial}){
     await click('#dress')
     for(const [i,shot] of shows.entries()){
       if(i)await hit($('#cast button').nth(i))
-      for(const key of ['tap','gift']){
+      for(const key of ['tap','gift','intro','walk','passby','run','dash']){
         const info=await p.evaluate(([id,key])=>{
           const clip=LionFilms.get(id,key),old=OldFilms.get(id,key)
           return {n:clip.n,src:clip.src,old:old.src,oldN:old.n}

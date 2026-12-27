@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id)
   const films=window.ReviewFilms, ids=Object.keys(Family), scope=$('scope')
   const nav=[...document.querySelectorAll('nav a')]
-  const actions=[...new Set(['greet','tap','gift',...Object.keys(Library)])]
+  const actions=[...new Set(['greet','intro','tap','gift','walk','passby','run','dash',...Object.keys(Library)])]
   const modes=nav.map(a=>a.hash.slice(1))
   const repairs={
     red:{72:'耳下颈绒',213:'提绳过须',368:'提后腕'},
@@ -27,7 +27,7 @@
     red:[[83,'碎步'],[214,'跃起'],[282,'转身'],[391,'俯拜']],
     black:[[60,'伏冲'],[177,'抖鬃'],[289,'侧送'],[344,'沉拜']],
     gold:[[49,'巡庭'],[133,'望灯'],[219,'转身'],[306,'初揖']],
-    white:[[115,'屈身'],[161,'雪跃'],[279,'转身'],[378,'伏礼']],
+    white:[[66,'转正'],[161,'雪跃'],[279,'转身'],[378,'伏礼']],
     jade:[[94,'上桩'],[151,'越桩'],[314,'回身'],[425,'拱拜']],
     pink:[[89,'追瓣'],[129,'扑花'],[320,'转身'],[431,'献礼']]
   }

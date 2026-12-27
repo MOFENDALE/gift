@@ -6,7 +6,7 @@ from copy import copy
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import stage61 as stage
@@ -79,11 +79,15 @@ def inspect(lion, f):
 
 
 def board(dest):
-    rows = Image.new("RGB", (1440, 6 * 300), "#faecd3")
+    rows = Image.new("RGB", (1440, 6 * 460), "#fff2da")
+    draw = ImageDraw.Draw(rows)
+    font = ImageFont.load_default(size=18)
     for i, (lion, (_, f)) in enumerate(PROBES.items()):
         p = stage.pose(lion, f)
         x, y = stage.screen(p, 0.65 * p.hip + 0.35 * p.chest) * 0.75
-        left, top = round(x - 271), round(y - 165)
+        # 玄雷立起时把前后两掌和角尖都留在框内。
+        w, h = (792, 506) if lion == "black" else (648, 414)
+        left, top = round(x - w * 0.46), round(y - h * 0.64)
         for k, filename in enumerate(
             (f"review/flow/{lion}.webm", f"films/{lion}/greet.webm")
         ):
@@ -92,11 +96,13 @@ def board(dest):
             frames.close()
             assert round(frame.time * 30) == f
             im = Image.fromarray(frame.to_ndarray(format="rgba"))
-            cut = im.crop((left, top, left + 576, top + 240)).resize(
-                (720, 300), Image.Resampling.LANCZOS
+            cut = im.crop((left, top, left + w, top + h)).resize(
+                (720, 460), Image.Resampling.LANCZOS
             )
-            rows.paste(cut, (k * 720, i * 300), cut)
-        ImageDraw.Draw(rows).text((8, i * 300 + 6), f"{lion}  F{f:03d}", fill="#702818")
+            rows.paste(cut, (k * 720, i * 460), cut)
+        draw.text((20, 460 * i + 16), f"{lion.upper()}   /   F{f:03d}", "#783c29", font)
+        draw.line((0, 460 * i, 1440, 460 * i), "#d8b581")
+    draw.line((720, 0, 720, rows.height), "#d8b581")
     rows.save(dest, lossless=True)
 
 

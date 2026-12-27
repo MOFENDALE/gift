@@ -3,27 +3,49 @@
 import argparse
 import json
 import sys
-from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
+from types import FunctionType, SimpleNamespace
 
-import av
 import numpy as np
+from encode import encode as write_frames
 
 from acting import ROOT, TAKES, pose, track  # isort: skip
 from atelier60 import IDS
 from chart import key
 from costume import paint
 from drive import ease
-from driver import produce
+from driver import body56, produce
 from omens import pin
-from rest58 import layer
+from rest58 import layer as original_layer
 
 sys.path.insert(1, str(ROOT))
 from embroidery import paint as paint_pink  # isort: skip
+import girth61  # isort: skip
+
+# Change only this layer's torso. In particular keep the sleeve, head and
+# returning wrist in the order used to calculate the ear-band occlusion.
+layer = FunctionType(
+    original_layer.__code__,
+    dict(
+        original_layer.__globals__,
+        body56=SimpleNamespace(legs=body56.legs, trunk=girth61.trunk),
+    ),
+    argdefs=original_layer.__defaults__,
+)
+
+
+@lru_cache(maxsize=1)
+def sequence(lion, name):
+    poses = [pose(lion, name, f) for f in range(TAKES[name][lion]["n"])]
+    girth61.prepare(lion, poses, 1)
+    return poses
 
 
 def frame(lion, name, f):
-    p = pose(lion, name, f)
+    if f < 0:
+        raise IndexError((lion, name, f))
+    p = sequence(lion, name)[f]
     black, white = (layer(np.full((720, 1280, 3), bg, np.uint8), p) for bg in (0, 255))
     actor = produce.composite(black, white)[1]
     if lion != "red":
@@ -91,33 +113,8 @@ def frame(lion, name, f):
 
 
 def encode(dest, lion, name):
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with av.open(dest, "w", format="webm") as out:
-        out.flags |= av.container.Flags.bitexact.value
-        s = out.add_stream("libvpx-vp9", rate=30)
-        s.cctx.width, s.cctx.height = 960, 540
-        s.cctx.pix_fmt = "yuva420p"
-        s.cctx.thread_count = 1
-        s.cctx.gop_size = 15
-        s.cctx.bit_rate = 0
-        s.cctx.options = {
-            "crf": "17" if lion == "jade" else "23",
-            "cpu-used": "5",
-            "deadline": "realtime",
-            "auto-alt-ref": "0",
-            "lag-in-frames": "0",
-        }
-        s.metadata["alpha_mode"] = "1"
-        for f in range(TAKES[name][lion]["n"]):
-            rgb = frame(lion, name, f)
-            if rgb[[0, -1], :, 3].max() > 12 or rgb[:, [0, -1], 3].max() > 12:
-                raise AssertionError((lion, name, f, "edge"))
-            packet = av.VideoFrame.from_ndarray(rgb, format="rgba")
-            packet.pts, packet.time_base = f, Fraction(1, 30)
-            out.mux(s.encode(packet))
-            if f % 30 == 0:
-                print(lion, name, f, flush=True)
-        out.mux(s.encode())
+    frames = (frame(lion, name, f) for f in range(TAKES[name][lion]["n"]))
+    write_frames(dest, frames, 17 if lion == "jade" else 23)
 
 
 def metadata(folder):
