@@ -11,6 +11,7 @@ from render61 import raw, stage
 
 def fingerprint(id):
     src = [Path(__file__), stage.ROOT / "render61.py", stage.ROOT / "stage61.py"]
+    src.append(stage.ROOT.parent / "v56/head56.py")
     if id != "red":
         src.append(stage.ROOT / ("embroidery.py" if id == "pink" else "seams/brush.py"))
     keys = repr(stage.CAST[id]).encode()

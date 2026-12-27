@@ -255,7 +255,7 @@ def texture(p, h, u, v, side):
     return tex
 
 
-def face(img, p):
+def face(img, p, *, lashes=None):
     x, y, w, roll = map(float, p.face[:4])
     jaw = p.face[6]
     # 仅重排开场转向与回身。未经过正侧的后续镜头及常驻保持同一画笔。
@@ -264,7 +264,7 @@ def face(img, p):
         or w >= 2
         or getattr(p, "grip", 0)
         or getattr(p, "t", 0) >= 138
-        or p.lid > 0
+        or (p.lid > 0 and lashes is None)
     ):
         old.face(img, p)
         return
@@ -365,8 +365,9 @@ def face(img, p):
         )
 
     if 0.46 < h < 0.80:
+        eye = near_eye(h, *p.face[4:6])
         details(
-            near_eye(h, *p.face[4:6]),
+            lashes(eye, p, h, True) if lashes else eye,
             182,
             172,
             smooth(h, 0.46, 0.50) * (1 - smooth(h, 0.776, 0.8)),
@@ -376,7 +377,8 @@ def face(img, p):
     if 0.604 < h < 0.739:
         details(ear_tip(h), 333, 63)
     if 0.64 < h < 0.91:
-        details(far_eye(h), 402, 150)
+        eye = far_eye(h)
+        details(lashes(eye, p, h, False) if lashes else eye, 402, 150)
     if 0.64 < h < 0.802:
         details(tip(h), 379, 244, 1 - smooth(h, 0.774, 0.802), True)
     if 0.64 < h < 0.766:

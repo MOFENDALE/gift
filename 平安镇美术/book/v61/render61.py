@@ -32,6 +32,36 @@ def action(p, i):
 leg = FunctionType(body56.legs.__code__, dict(body56.legs.__globals__, action=action))
 
 
+def lashes(eye, p, h, near):
+    """Close the moving lid over the in-between eye, keeping the ear and jaw on the same drawing."""
+    brush = head58.head56
+    if near:
+        x, y, width, height = 1, -24, 126, 152
+    else:
+        # Foreshortening follows the far socket in head56.far_eye.
+        x, y = 6, 1
+        width = 18 + 33 * (1 - brush.smooth(h, 0.67, 0.917))
+        height = 114
+    texture = brush.old.eyes.feather(int(not near), float(p.lid), p.mood)
+    transform = np.float32(
+        [
+            [2 * width / texture.shape[1], 0, 2 * x],
+            [0, 2 * height / texture.shape[0], 2 * y],
+        ]
+    )
+    cover = cv.warpAffine(texture, transform, (eye.shape[1], eye.shape[0]))
+    # Both drawings carry premultiplied colour. Preserve the socket's outer edge.
+    out = eye.copy()
+    out[:, :, :3] = np.clip(
+        eye[:, :, :3] * (1 - cover[:, :, 3:])
+        + cover[:, :, :3] * (eye[:, :, 3:] / 255.0)
+        + 0.5,
+        0,
+        255,
+    )
+    return out
+
+
 def raw(id, f, w=1280, lab=False):
     p = stage.pose(id, f)
     q = copy(p)
@@ -65,7 +95,9 @@ def raw(id, f, w=1280, lab=False):
             leg(a, q, i)
         body56.trunk(a, q)
         leg(a, q, 3)
-        if not lab:
+        if not lab and q.lid and 1.4 < q.face[2] < 2 and not q.grip:
+            head58.head56.face(a, q, lashes=lashes)
+        elif not lab:
             head58.face(a, q)
         return cv.warpAffine(a, mat, (w, w * 9 // 16), borderValue=(bg, bg, bg))
 
@@ -73,7 +105,18 @@ def raw(id, f, w=1280, lab=False):
     if id != "red" and not lab:
         q = copy(p)
         q.ankles = [(0, 0, 0, action(p, i)[5]) for i in range(4)]
-        (embroidery.paint if id == "pink" else repaint)(alpha, q, id, "festival")
+        brush = embroidery.paint if id == "pink" else repaint
+        if 1.4 < p.face[2] < 2 and 0 < p.lid < 0.91 and not p.grip:
+            # During a blink the pupil's socket also covers some white lashes.
+            # Keep their own paint and tint only the darker iris.
+            fur = alpha.copy()
+            keep = np.clip((alpha[:, :, 2:3].astype("f") - 56) / 80, 0, 1)
+            brush(alpha, q, id, "festival")
+            q.lid = 1
+            brush(fur, q, id, "festival")
+            alpha[:, :, :3] = alpha[:, :, :3] * (1 - keep) + fur[:, :, :3] * keep + 0.5
+        else:
+            brush(alpha, q, id, "festival")
     return alpha
 
 
