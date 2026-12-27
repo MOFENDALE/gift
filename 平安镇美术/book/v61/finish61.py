@@ -9,8 +9,7 @@ import av
 import numpy as np
 from PIL import Image, ImageDraw
 
-from render61 import stage, letter  # isort: skip
-import scenery  # isort: skip
+from render61 import stage, paint  # isort: skip
 import sound  # isort: skip
 from clock56 import refine  # isort: skip
 
@@ -26,13 +25,6 @@ def proof(id, base):
                 assert round(frame.pts * frame.time_base * FPS) == f
                 yield f, frame.to_ndarray(format="rgba")
             assert j + 1 == min(90, n - start)
-
-
-def paint(id, f, pixels):
-    d = stage.info(id, f)
-    pixels = scenery.draw(pixels, id, f, d)
-    letter(pixels, id, f, d)
-    return pixels
 
 
 def compose(id, base, out):

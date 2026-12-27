@@ -321,7 +321,9 @@ def face(img, p, *, lashes=None):
         np.minimum(ink[:, :, :3], ink[:, :, 3:4], out=ink[:, :, :3])
         return ink
 
-    if h <= 0.514:
+    if hasattr(p, "profile_ink") and 0.47 < h < 0.92:
+        ink = p.profile_ink(p, u, v, shift, full, paint)
+    elif h <= 0.514:
         ink = paint(False)
     elif h >= 0.9:
         ink = paint(True)
@@ -374,17 +376,18 @@ def face(img, p, *, lashes=None):
             True,
             True,
         )
-    if 0.604 < h < 0.739:
-        details(ear_tip(h), 333, 63)
-    if 0.64 < h < 0.91:
-        eye = far_eye(h)
-        details(lashes(eye, p, h, False) if lashes else eye, 402, 150)
-    if 0.64 < h < 0.802:
-        details(tip(h), 379, 244, 1 - smooth(h, 0.774, 0.802), True)
-    if 0.64 < h < 0.766:
-        details(arc(h), 280, 340 - (0.87 - jaw) * 45, 1, True)
-    if 0.68 < h < 0.875:
-        details(tuft(h), 348, 352 - (1 - jaw) * 40)
+    if not hasattr(p, "profile_ink"):
+        if 0.604 < h < 0.739:
+            details(ear_tip(h), 333, 63)
+        if 0.64 < h < 0.91:
+            eye = far_eye(h)
+            details(lashes(eye, p, h, False) if lashes else eye, 402, 150)
+        if 0.64 < h < 0.802:
+            details(tip(h), 379, 244, 1 - smooth(h, 0.774, 0.802), True)
+        if 0.64 < h < 0.766:
+            details(arc(h), 280, 340 - (0.87 - jaw) * 45, 1, True)
+        if 0.68 < h < 0.875:
+            details(tuft(h), 348, 352 - (1 - jaw) * 40)
     lift = 99 * np.clip((0.74 - h) / 0.44, 0, 1)
     collar_uv = full(
         np.stack(((u - 265) / 0.86 + 144, (v - 268) / 0.86 - 65 + lift), axis=2).astype(

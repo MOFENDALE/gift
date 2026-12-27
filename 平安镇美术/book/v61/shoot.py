@@ -10,10 +10,23 @@ from render61 import raw, stage
 
 
 def fingerprint(id):
-    src = [Path(__file__), stage.ROOT / "render61.py", stage.ROOT / "stage61.py"]
-    src.append(stage.ROOT.parent / "v56/head56.py")
+    src = [Path(__file__)] + [
+        stage.ROOT / f"{name}.py"
+        for name in (
+            "render61",
+            "stage61",
+            "wrist61",
+            "turn61",
+            "../v53/face53",
+            "../v56/head56",
+            "../v58/portrait/angle",
+        )
+    ]
     if id != "red":
-        src.append(stage.ROOT / ("embroidery.py" if id == "pink" else "seams/brush.py"))
+        src.extend(
+            stage.ROOT / f"{name}.py"
+            for name in ("seams/eyes", "seams/brush", "embroidery")
+        )
     keys = repr(stage.CAST[id]).encode()
     return hashlib.sha256(keys + b"".join(p.read_bytes() for p in src)).hexdigest()
 

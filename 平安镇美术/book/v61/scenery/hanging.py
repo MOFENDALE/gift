@@ -109,7 +109,9 @@ def hanging(img, lion, f, info):
         ) * cos(a) + side * sin(a)
 
     top = at(length)
-    if lion in ("red", "jade"):
+    greens = lion in ("red", "jade")
+    cheek = img[..., 3].copy() if greens and -22 <= d <= 12 else None
+    if greens:
         s = length / 158
         stamp(img, sash, *at(length - 11 * s), angle - 7 * sway, s)
         stamp(img, lettuce, *top, angle + 4 * sin(d * 0.18) + 8 * sway, s)
@@ -140,9 +142,14 @@ def hanging(img, lion, f, info):
         stamp(img, bell, *top, angle)
         stamp(img, clapper, *pivot, b)
         joint = pivot[0] - 61 * sin(radians(b)), pivot[1] + 61 * cos(radians(b))
+    sag = -18 * sin(pi * u)
+    if greens:
+        # 抽走绳头先向外让开眼眶，青叶稍后才随它上收。
+        x += 104 * (rise(d, 0, 10) - recoil)
+        sag += 10 * pull
     if d > 0:
-        stamp(img, end, x, y)
-    cord(img, joint, (x, y), -18 * sin(pi * u), rise(k, 0, 0.28))
+        stamp(img, end, x, y, front=cheek is not None)
+    cord(img, joint, (x, y), sag, rise(k, 0, 0.28), over=cheek)
     if top[1] > 0:
         cord(img, (start_x, -8), top)
 

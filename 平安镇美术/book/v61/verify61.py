@@ -11,11 +11,28 @@ from stage61 import CAST, build, info, screen, tracks
 
 from tail import spine  # isort: skip
 from finish61 import proof  # isort: skip
+from render61 import letter, neck  # isort: skip
 
 
 def peak(delta):
     d = np.linalg.norm(delta, axis=-1)
     return f"{d.max():.2f}@{d.argmax() + 1}"
+
+
+def landing(id, data, drop, opened):
+    """检查画出来的纸缘，提结本身不动仍可能有一角穿地。"""
+    sheet = np.zeros((540, 960, 4), np.uint8)
+    for f in range(drop - 16, opened):
+        sheet.fill(0)
+        letter(sheet, id, f, data[f])
+        x, y, w, h = cv.boundingRect(
+            cv.compare(cv.extractChannel(sheet, 3), 128, cv.CMP_GT)
+        )
+        assert w > 0 and y + h <= 489, (id, f, x, y, w, h)
+        if f == drop:
+            edge = (x, w)
+        if f >= drop:
+            assert (x, w) == edge and y + h == 489, (id, f, x, y, w, h)
 
 
 def inspect(id):
@@ -56,6 +73,7 @@ def inspect(id):
         < n
     )
     tr = np.array([v[4] for v in show["track"]])
+    landing(id, data, show["drop"], show["open"])
     vis = np.abs(np.diff(tr[:, :, 4], axis=0))
     assert vis.max() <= 0.210001
     idx = np.unravel_index(vis.argmax(), vis.shape)
@@ -82,17 +100,32 @@ def inspect(id):
     return np.hstack((head, body, feet[:, :, :2].reshape(n, -1)))
 
 
+def connected(alpha, p):
+    """剥去轮廓的细线，检查头胸之间仍有连续的实色体积。"""
+    points = np.rint(0.75 * screen(p, np.array([p.chest, p.face[:2]]))).astype(int)
+    x, y = np.maximum(0, points.min(axis=0) - 135)
+    right, bottom = points.max(axis=0) + 135
+    visible = np.uint8(alpha[y:bottom, x:right] >= 128)
+    core = cv.distanceTransform(visible, cv.DIST_L2, 3) > 16
+    _, labels = cv.connectedComponents(core.astype("uint8"))
+    a, b = (labels[j - y, i - x] for i, j in points)
+    return a == b and a > 0
+
+
 def review(id, base):
     last = None
     bounds = []
     delta = []
     areas = []
     for f, pixels in proof(id, base):
+        p = build(id)[0][f]
+        neck(pixels, id, p)
         alpha = cv.extractChannel(pixels, 3)
+        assert connected(alpha, p), (id, f, "neck")
         mask = cv.threshold(alpha, 100, 255, cv.THRESH_BINARY)[1]
         x, y, w, h = cv.boundingRect(mask)
         bounds.append((x, y, 960 - x - w, 540 - y - h))
-        areas.append(cv.countNonZero(mask) / build(id)[0][f].scale ** 2)
+        areas.append(cv.countNonZero(mask) / p.scale**2)
         cur = cv.resize(
             cv.cvtColor(pixels, cv.COLOR_RGBA2mRGBA),
             (320, 180),

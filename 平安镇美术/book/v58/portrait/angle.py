@@ -19,7 +19,7 @@ def curve(a, b, t):
 
 
 @lru_cache(36)
-def fringe(h):
+def fringe(h, *, fold=False):
     br = Brush(216, (-288, -42))
     pen = br.at()
     # 远耳向角后卷，先藏金扇，再压下耳梢。
@@ -42,7 +42,7 @@ def fringe(h):
         "ff8b4a",
         0.72,
     )
-    if t < 0.79:
+    if t < 0.79 or fold:
         pen(
             curve(
                 "M392 90 Q407 109 405 123 L400 115 Q405 145 388 155 Q396 124 392 90Z",
@@ -50,13 +50,13 @@ def fringe(h):
                 t,
             ),
             "83181a",
-            0.88,
+            0.88 * (1 - smooth(t, 0.59, 0.9)) if fold else 0.88,
         )
     return br.rgba()
 
 
 @lru_cache(36)
-def brow(h, g):
+def brow(h, g, lid=0):
     br = Brush(216, (-288, -96))
     pen = br.at()
     # 以额镜遮住内眼角，保留一截圆润的白扇。
@@ -111,6 +111,20 @@ def brow(h, g):
             "fffef3",
         )
         z("M22 61 Q22 55 26 58 Q32 64 26 67 Q24 67 22 61Z", "ffdc6d")
+        if lid:
+            # The folded brow still occludes the iris when only a sliver is visible.
+            y = -16 + 108 * smooth(lid, 0, 0.94)
+            end = y - 7
+            z(
+                f"M1 -19 Q26 -33 38 -10 L43 {end} Q24 {y + 7} 1 {end}Z",
+                (25, y - 10, 29, 44, "fff3d8", "e8a479"),
+                smooth(lid, 0, 0.22),
+            )
+            z(
+                f"M0 {end - 6} Q27 {y - 2} 44 {end - 12} L45 {end} Q25 {y + 13} 2 {end + 1}Z",
+                "53111d",
+                smooth(lid, 0, 0.25),
+            )
     return br.rgba()
 
 

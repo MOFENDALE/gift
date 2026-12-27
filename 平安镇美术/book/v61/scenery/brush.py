@@ -54,7 +54,7 @@ def rise(t, start, stop):
     return u * u * (3 - 2 * u)
 
 
-def cord(img, top, tip, sag=0, opacity=1):
+def cord(img, top, tip, sag=0, opacity=1, *, over=None):
     """受力时顺直，松绳时朝拉走的一侧弯。"""
     x1, y1 = top
     x2, y2 = tip
@@ -71,4 +71,11 @@ def cord(img, top, tip, sag=0, opacity=1):
     p.line(d, "782328", 5.8, opacity)
     p.line(d, "FFBE47", 2.9, opacity)
     dest = img[y : y + h, x : x + w]
-    dest[:] = Image.alpha_composite(piece, Image.fromarray(dest))
+    base = Image.fromarray(dest)
+    behind = Image.alpha_composite(piece, base)
+    if over is None:
+        dest[:] = behind
+    else:
+        # 前景的一段绳越过颊须，绳根仍从悬青背后穿出。
+        mask = Image.fromarray(over[y : y + h, x : x + w])
+        dest[:] = Image.composite(Image.alpha_composite(base, piece), behind, mask)

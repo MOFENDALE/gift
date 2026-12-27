@@ -24,6 +24,26 @@ PLANKS = {
     100: ((435, 519), (564, 519), (395, 541), (520, 541)),
     157: ((702, 455), (822, 455), (652, 477), (781, 477)),
 }
+# Screen-space footholds by landing frame. Leave the drum to the near forepaw
+# for the first two beats. The far forepaw takes the hide alone after rearing.
+DRUM_STEPS = {
+    45: (496, 563),
+    50: (553, 548),
+    60: (450, 570),
+    65: (536, 613),
+    70: (578, 583),
+    151: (542, 618),
+    203: (713, 551),
+    207: (568, 618),
+    244: (509, 581),
+    253: (770, 635),
+    260: (594, 640),
+    267: (563, 585),
+    281: (753, 635),
+    327: (730, 634),
+    333: (547, 596),
+}
+POST_START = ((297, 572), (333, 583), (252, 592), (305, 606))
 
 
 def ease(t, a, b):
@@ -78,6 +98,8 @@ def build(id):
         steps.sort()
         last = 0
         anchor = natural(body[0], i)
+        if id == "jade":
+            anchor = np.array(POST_START[i], float)
         soles[:, i, :2] = anchor
         for j, (t, b, kind, target, h) in enumerate(steps):
             assert last <= t < b < n, (id, i, t, b, last)
@@ -90,8 +112,17 @@ def build(id):
                 dest = np.array(target, float)
             if kind == "air" and not target:
                 dest = natural(body[b], i)
-            if id == "black" and b <= 82 and i == 1:
-                dest[0] = min(dest[0], 697)
+            if id == "black" and b in DRUM_STEPS:
+                dest = np.array(DRUM_STEPS[b], float)
+            if id == "pink" and i == 2 and b == 31:
+                # Keep the heel visible behind the planted forepaw at the door.
+                dest[0] -= 40
+            if id == "jade":
+                if kind == "probe":
+                    dest = np.array([315.0, 605.0])
+                elif i % 2 == 0 and b >= 285:
+                    # On descent both hind feet land in front of the bases.
+                    dest[1] = max(dest[1], 612 if i == 0 else 627)
             prints.append((b, *dest, i))
             soles[b:, i, :2] = dest
             for f in range(max(t - 4, 0), min(n, b + 5)):
@@ -104,7 +135,15 @@ def build(id):
                 q = ease(u, 0, 1)
                 pt = anchor + (dest - anchor) * q
                 arc = np.sin(np.pi * u)
-                if kind == "probe":
+                if kind == "probe" and id == "jade":
+                    # Lift before reaching across the rim, test it flat at
+                    # F056–059, then clear the edge before folding the wrist.
+                    reach = bell(u, 0.46, 0.32, 0.13, 0.26)
+                    pt[0] += (peak[0] - pt[0]) * reach
+                    pt[1] += (peak[1] - pt[1]) * bell(u, 0.46, 0.46, 0.12, 0.42)
+                    pt[1] -= 116 * reach * (1 - reach)
+                    arc = bell(u, 0.26, 0.26, 0.04, 0.17) + bell(u, 0.76, 0.18, 0, 0.24)
+                elif kind == "probe":
                     arc = bell(u, 0.46, 0.46, 0.12, 0.42)
                     pt = pt * (1 - arc) + peak * arc
                     pt[0] -= 22 * np.sin(2 * np.pi * u) * arc
@@ -112,10 +151,15 @@ def build(id):
                 else:
                     pt[1] -= arc * h
                     pt[0] += (-1 if i % 2 else 1) * arc * 13 * np.cos(np.pi * u)
+                    if id == "black" and b == 253:
+                        # Step off over the near rim, then down onto the paving.
+                        pt += arc * np.array([23, -34])
                     if kind in ("air", "rear"):
                         row[6] = 310 if u < 0.34 else 320
                         if kind == "air" and i % 2:
                             pt[0] += body[f, 2] * 24 * arc
+                            if id == "jade" and b in (100, 103):
+                                pt[0] -= 28 * arc * (1 - ease(u, 0.2, 0.55))
                 row[:4] = [*pt, min(1, arc * 1.47), u]
             if kind == "air" and i % 2 == 0:
                 soles[max(0, t - 4) : t + 2, i, 6] = 310
@@ -227,10 +271,10 @@ def info(id, f):
     elif f >= catch:
         knot = pin(id, min(f, drop))
         if f > drop:
-            # The toe of the envelope touches down, then the folded paper settles
-            # on the paving. The gripping loop has no vertical freedom after that.
-            knot[0] += ease(f, drop, drop + 17) * (939 - knot[0])
-            knot[1] += ease(f, drop, drop + 17) * (580 - knot[1])
+            # The paper tips towards the viewer about its planted bottom edge.
+            # Keep the actual delivery point, including when the letter opens.
+            knot[1] += ease(f, drop, drop + 12) * (580 - knot[1])
+            knot[1] += 4 * bell(f, drop + 11, 5, 0, 6)
     return {
         "n": a["n"],
         "face": (x, y, w, r),

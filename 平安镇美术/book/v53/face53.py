@@ -141,8 +141,9 @@ POINTS = np.array(
 
 
 @lru_cache(8)
-def projection(w):
-    src, left, right = np.hsplit(POINTS, 3)
+def projection(w, accents=()):
+    anchors = np.vstack([POINTS, np.float32(accents)]) if accents else POINTS
+    src, left, right = np.hsplit(anchors, 3)
     flat = (left if w >= 0 else right).copy()
     flat[:, 0] = 475 + (flat[:, 0] - 417) * (1 if w >= 0 else -1)
     w = abs(w)
@@ -179,7 +180,7 @@ def face(img, p):
     )[0]
     jaw += key(p.f, (0, 0), (52, 0), (72, 0.88), (90, 0.88), (97, 0))[0] * (1 - jaw)
     side = 1 if w >= 0 else -1
-    grid = projection(float(w))
+    grid = projection(float(w), getattr(p, "accents", ()))
     c, t = np.cos(np.radians(r)) / 0.86, np.sin(np.radians(r)) / 0.86
     ratio = img.shape[1] / 1280
     x0, y0, x1, y1 = np.int32(np.array((x - 390, y - 360, x + 390, y + 375)) * ratio)
@@ -262,6 +263,8 @@ def face(img, p):
         ink = sample("front")
     elif h >= 0.93:
         ink = sample("01")
+    elif hasattr(p, "turn_ink"):
+        ink = p.turn_ink(w, u, v, sample("front"), sample("01"))
     else:
         # 由颞侧先换，接着眉眼、口鼻和下巴；沿同名点的切面换笔。
         work = sample("front")

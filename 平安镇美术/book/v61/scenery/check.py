@@ -31,10 +31,32 @@ def patch(alpha, xy, radius=3):
 
 
 def contact(alpha, lion, f, d):
-    if lion == "black" and f in (101, 127):
-        x, y, lift = d["feet"][3]
-        assert not lift and abs(x - 712) <= 1.1 and abs(y - 551) < 1
-        assert patch(alpha, (x, y)) == 255
+    if lion == "black":
+        # Only one paw can bear on the hide. Check the other three even
+        # between strikes: a planted toe in the barrel used to pass here.
+        strike = None
+        if 101 <= f <= 112 or 127 <= f <= 138:
+            strike = 3
+        elif 203 <= f <= 242:
+            strike = 1
+        for i, (x, y, lift) in enumerate(d["feet"]):
+            if i == strike:
+                assert not lift and abs(x - 712) <= 1.1 and abs(y - 551) < 1, (f, i)
+                assert patch(alpha, (x, y)) == 255
+            elif not lift:
+                # Allow for half the paw at the left rim, or a landing
+                # distinctly in front of the drum on the way out.
+                assert x <= 585 or y >= 630, (lion, f, i, x, y)
+    if lion == "jade":
+        for i, (x, y, lift) in enumerate(d["feet"]):
+            if i == 3 and 56 <= f <= 59:
+                assert not lift and np.allclose((x, y), (397, 540)), (f, i)
+                assert patch(alpha, (x, y)) == 255
+            elif not lift and f <= 85:
+                assert x <= 335, (lion, f, i, x, y)
+            elif not lift and f >= 285:
+                # The four plinths share a baseline at y=602.
+                assert y > 602, (lion, f, i, x, y)
     if lion == "jade" and f in LANDINGS:
         i, cx, cy = LANDINGS[f]
         x, y, lift = d["feet"][i]
@@ -76,11 +98,15 @@ def source(lion, show):
         if f == d["catch"] + 33:
             assert not alpha[:305].any(), (lion, f, "withdrawal")
         contact(alpha, lion, f, d)
-    # 背景道具不能压住角色。绢门和掠过鼻尖的花瓣则要压在角色之前。
+    # 绢门、贴鼻花瓣和采青时贴着须面的提绳在前。其余道具在后。
     for f in (0, show["catch"]):
         a.fill(255)
-        draw(a, lion, f, stage61.info(lion, f))
-        assert (a != 255).any() == (lion == "pink" and f == 0), (lion, f, "occlusion")
+        d = stage61.info(lion, f)
+        draw(a, lion, f, d)
+        green = lion in ("red", "jade") and f == show["catch"]
+        assert (a != 255).any() == (green or (lion == "pink" and f == 0)), (lion, f)
+        if green:
+            assert patch(255 - a[..., 1], d["knot"]) > 20
     if lion == "pink":
         a.fill(255)
         d = stage61.info(lion, 184)
@@ -89,13 +115,20 @@ def source(lion, show):
 
 
 def film(lion, show):
+    from verify61 import connected
+
     first, last = show["appear"] + 2, show["endLine"]
     frames = stage61.atelier60.read(ROOT / "films" / lion / "greet.webm")
     count = 0
     for f, frame in enumerate(frames):
         # libvpx 的 alpha 首行。最早的 2/255 经 VP9 后仅余 0 或 1，出画压缩残差峰值 3。
-        peak = np.frombuffer(frame.planes[3], np.uint8, count=960)[600:].max()
+        plane = frame.planes[3]
+        alpha = np.ndarray(
+            (540, 960), np.uint8, buffer=plane, strides=(plane.line_size, 1)
+        )
+        peak = alpha[0, 600:].max()
         assert (peak > 8) == (first <= f <= last), (lion, f, peak)
+        assert connected(alpha, stage61.pose(lion, f)), (lion, f, "neck")
         count += 1
     assert count == show["n"], (lion, count)
 

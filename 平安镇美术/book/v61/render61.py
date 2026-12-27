@@ -4,7 +4,6 @@ import sys
 import time
 from copy import copy
 from pathlib import Path
-from types import FunctionType
 
 import cv2 as cv
 import numpy as np
@@ -13,23 +12,11 @@ from PIL import Image, ImageDraw
 import stage61 as stage
 
 import festival, body56, tail, head58, envelope  # isort: skip
-import embroidery  # isort: skip
-from seams.brush import repaint  # isort: skip
+from seams.eyes import costume  # isort: skip
+import turn61  # isort: skip
+from wrist61 import action, leg  # isort: skip
 
 cv.setNumThreads(1)
-
-
-def action(p, i):
-    q = copy(p)
-    q.t = int(p.modes[i])
-    # Supply this foot's pressure envelope to the original wrist brush.
-    fn = body56.action
-    return FunctionType(
-        fn.__code__, dict(fn.__globals__, pressure=lambda t, j: p.pressure[j])
-    )(q, i)
-
-
-leg = FunctionType(body56.legs.__code__, dict(body56.legs.__globals__, action=action))
 
 
 def lashes(eye, p, h, near):
@@ -60,6 +47,14 @@ def lashes(eye, p, h, near):
         255,
     )
     return out
+
+
+def portrait(img, p):
+    if p.face[2] > 0:
+        p.accents = turn61.GLINTS
+    p.turn_ink = turn61.front
+    p.profile_ink = turn61.profile
+    head58.head56.face(img, p, lashes=lashes if p.lid else None)
 
 
 def raw(id, f, w=1280, lab=False):
@@ -95,28 +90,15 @@ def raw(id, f, w=1280, lab=False):
             leg(a, q, i)
         body56.trunk(a, q)
         leg(a, q, 3)
-        if not lab and q.lid and 1.4 < q.face[2] < 2 and not q.grip:
-            head58.head56.face(a, q, lashes=lashes)
-        elif not lab:
-            head58.face(a, q)
+        if not lab:
+            portrait(a, q)
         return cv.warpAffine(a, mat, (w, w * 9 // 16), borderValue=(bg, bg, bg))
 
     alpha = festival.produce.composite(flatten(0), flatten(255))[1]
     if id != "red" and not lab:
         q = copy(p)
         q.ankles = [(0, 0, 0, action(p, i)[5]) for i in range(4)]
-        brush = embroidery.paint if id == "pink" else repaint
-        if 1.4 < p.face[2] < 2 and 0 < p.lid < 0.91 and not p.grip:
-            # During a blink the pupil's socket also covers some white lashes.
-            # Keep their own paint and tint only the darker iris.
-            fur = alpha.copy()
-            keep = np.clip((alpha[:, :, 2:3].astype("f") - 56) / 80, 0, 1)
-            brush(alpha, q, id, "festival")
-            q.lid = 1
-            brush(fur, q, id, "festival")
-            alpha[:, :, :3] = alpha[:, :, :3] * (1 - keep) + fur[:, :, :3] * keep + 0.5
-        else:
-            brush(alpha, q, id, "festival")
+        costume(alpha, q, id)
     return alpha
 
 
@@ -169,20 +151,35 @@ def letter(img, id, f, d):
             ) / 6
 
         tilt = 14 * np.tanh((speed(f) - 0.54 * speed(f - 6)) / 5)
-        tilt *= 1 - stage.ease(f, j - 5, j + 5)
-    fold = min(1, (652 - pos[1]) / (179 * size))
-    layer(img, envelope.silk(), pos, tilt, size, max(0.29, fold) * size, 16)
+        tilt *= 1 - stage.ease(f, j - 15, j - 2)
+    # Include the lower corner in the height constraint even on a swinging letter.
+    angle = np.deg2rad(tilt)
+    room = 652 - pos[1] - 107 * size * abs(np.sin(angle))
+    paper = min(size, room / (181 * np.cos(angle)))
+    layer(img, envelope.silk(), pos, tilt, size, paper, 16)
+
+
+def neck(a, id, p):
+    from scenery.brush import stamp
+
+    # Backing between the cheek and chest is visible only when the neck lifts.
+    centre = stage.screen(p, 0.72 * p.face[:2] + 0.28 * p.chest + [0, 65])
+    stamp(a, turn61.throat(id), *centre, p.face[3], p.scale)
+
+
+def paint(id, f, a, plain=False):
+    from scenery import draw
+
+    neck(a, id, stage.pose(id, f))
+    d = stage.info(id, f)
+    if not plain:
+        draw(a, id, f, d)
+    letter(a, id, f, d)
+    return a
 
 
 def render(id, f, w=1280, plain=False):
-    a = raw(id, f, w)
-    d = stage.info(id, f)
-    if not plain:
-        import scenery
-
-        a = scenery.draw(a, id, f, d)
-    letter(a, id, f, d)
-    return a
+    return paint(id, f, raw(id, f, w), plain)
 
 
 def sheet(id, where, frames, plain=True, w=960, tile=420, cols=4):
