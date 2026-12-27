@@ -4,6 +4,7 @@ window.ReviewFilms=(()=>{
   const $=id=>document.getElementById(id), fps=30
   const stamp=f=>'F'+String(f).padStart(3,'0')
   const slider=$('scrub'),play=$('play'),audio=$('audio')
+  const steps=[]
   let panels=[],master,key,frame=0,rate=1,running=false,sound=false,run=0,raf=0
   let wear=[-1,-1,-1],done
   const last=()=>master.clip.n-1
@@ -19,13 +20,18 @@ window.ReviewFilms=(()=>{
     p.painted=worn.some(i=>i!==-1)
     if(p.painted)Ornaments.bands(p.ctx,p.clip.track[f][4],worn,moving?elapsed/fps:0)
   }
+  function readout(f){
+    $('frame').textContent=stamp(f)
+    $('elapsed').textContent=(f/fps).toFixed(2)+' / '+(master.clip.n/fps).toFixed(2)+' 秒'
+  }
+  function buttons(f){
+    $('prev').disabled=f===0
+    $('next').disabled=f===last()
+  }
   function timeline(f){
     frame=f
     slider.value=f
-    $('frame').textContent=stamp(f)
-    $('elapsed').textContent=(f/fps).toFixed(2)+' / '+(master.clip.n/fps).toFixed(2)+' 秒'
-    $('prev').disabled=f===0
-    $('next').disabled=f===last()
+    buttons(steps.at(-1)??f)
   }
   function mute(value){
     sound=!value
@@ -38,23 +44,42 @@ window.ReviewFilms=(()=>{
   }
   function seek(p,f){
     const target=Math.min(p.clip.n-1,f)
-    mark(p,target)
-    if(p.v.readyState)p.v.currentTime=target?(target+.2)/fps:0
+    if(!p.v.readyState)return
+    // 慢放暂停时，时钟仍在本格，解码器却可能已经送出下一格。只跳过短片持末。
+    if(f>target&&!p.v.seeking&&p.frame===target)return
+    p.v.currentTime=target?(target+.2)/fps:0
   }
   function pause(){
     running=false
+    steps.length=0
     run++
     cancelAnimationFrame(raf)
     for(const p of panels)p.v.pause()
     play.textContent='播放'
     play.setAttribute('aria-pressed','false')
   }
+  function locate(f){
+    timeline(f)
+    for(const p of panels)seek(p,f)
+  }
   function stopAt(f){
     if(!master)return
     pause()
-    f=Math.min(last(),Math.max(0,f))
-    timeline(f)
-    for(const p of panels)seek(p,f)
+    locate(Math.min(last(),Math.max(0,f)))
+  }
+  // 连按只排步进，两个解码器都交出本格后才请求下一格。拖动和重播可直接打断。
+  function advance(){
+    if(panels.every(p=>!p.v.seeking&&p.v.readyState>=2&&p.frame===Math.min(frame,p.clip.n-1)))
+      locate(steps.shift())
+    if(steps.length)raf=requestAnimationFrame(advance)
+  }
+  function step(delta){
+    const f=(steps.at(-1)??frame)+delta
+    if(f<0||f>last())return
+    if(running)return stopAt(f)
+    steps.push(f)
+    buttons(f)
+    if(steps.length===1)advance()
   }
   function fail(p,message){
     if(!panels.includes(p))return
@@ -65,9 +90,12 @@ window.ReviewFilms=(()=>{
     for(const el of [play,$('replay'),$('prev'),$('next'),slider])el.disabled=true
   }
   function tick(p,f){
+    // 定位期间仍显示上一幅，帧签和三挂只跟随浏览器实际交出的画面。
+    if(!master)return
+    if(p.frame!==f)mark(p,f,running)
+    if(p===master)readout(p.frame)
     if(!running||p.v.seeking||p.v.readyState<2)return
     p.voice?.sync()
-    mark(p,f,true)
     if(p!==master)return
     timeline(Math.min(f,last()))
     for(const other of panels){
@@ -140,6 +168,7 @@ window.ReviewFilms=(()=>{
       if(p===master){
         pause()
         timeline(last())
+        readout(last())
         done()
       }
     }
@@ -150,7 +179,7 @@ window.ReviewFilms=(()=>{
         p.request=v.requestVideoFrameCallback(paint)
       }
       p.request=v.requestVideoFrameCallback(paint)
-    }
+    }else v.onseeked=()=>tick(p,Math.floor(v.currentTime*fps))
     v.src=clip.src
     if(!old&&key==='greet'){
       p.voice=LionVoice.attach(v,'films/'+id+'/voice.webm',{onBlocked:()=>mute(true)})
@@ -162,7 +191,7 @@ window.ReviewFilms=(()=>{
     for(const p of panels){
       const v=p.v
       p.voice?.destroy()
-      v.onerror=v.onloadedmetadata=v.onended=null
+      v.onerror=v.onloadedmetadata=v.onended=v.onseeked=null
       if(p.request!=null)v.cancelVideoFrameCallback(p.request)
       if(p.painted)p.ctx.clearRect(0,0,1280,720)
       v.removeAttribute('src')
@@ -185,6 +214,7 @@ window.ReviewFilms=(()=>{
     audio.hidden=key!=='greet'
     mute(!sound)
     timeline(0)
+    readout(0)
   }
   function speed(value){
     rate=value
@@ -193,15 +223,15 @@ window.ReviewFilms=(()=>{
   }
   for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>speed(+b.dataset.rate)
   play.onclick=()=>running?stopAt(frame):start()
-  $('prev').onclick=()=>stopAt(frame-1)
-  $('next').onclick=()=>stopAt(frame+1)
+  $('prev').onclick=()=>step(-1)
+  $('next').onclick=()=>step(1)
   $('replay').onclick=()=>start(true)
   slider.oninput=()=>stopAt(+slider.value)
   audio.onclick=()=>mute(sound)
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stopAt(frame)})
   document.addEventListener('keydown',e=>{
     if(!master||e.target.closest('select,input')||e.ctrlKey||e.metaKey||e.altKey)return
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight')stopAt(frame+(e.key==='ArrowLeft'?-1:1))
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')step(e.key==='ArrowLeft'?-1:1)
     else if(e.key===' '&&!e.target.closest('button,a'))play.click()
     else return
     e.preventDefault()

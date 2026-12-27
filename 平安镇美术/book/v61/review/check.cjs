@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 const run = require('../ui/browser.cjs')
 const full = process.argv.includes('--full')
 const daily = process.argv.includes('--daily')
+const steps = process.argv.includes('--step')
 async function review(p,{check,hit,touch,partial}){
   const $=s=>p.locator(s)
   const click=s=>hit($(s))
@@ -44,6 +45,88 @@ async function review(p,{check,hit,touch,partial}){
       v.requestVideoFrameCallback(observe)
     }
   })
+  if(steps){
+    // 核对每次绘屏，不等 seek 完成后才检查。挂点从两版原表反查实际所用的帧。
+    await p.evaluate(()=>{
+      const indices=new Map()
+      for(const lib of [OldFilms,LionFilms])lib.get('red','greet').track.forEach((r,f)=>indices.set(r[4],f))
+      const bands=Ornaments.bands
+      Ornaments.bands=(ctx,t,...rest)=>{
+        ctx.canvas.pins=indices.get(t)
+        return bands(ctx,t,...rest)
+      }
+    })
+    await click('#dress')
+    await seek(201)
+    await exact(201)
+    await p.evaluate(()=>{
+      const clips=[...document.querySelectorAll('#frames figure')].map(box=>({
+        v:box.querySelector('video'),label:box.querySelector('output'),canvas:box.querySelector('canvas')
+      }))
+      const probe=window.probe={shown:[[],[]],wrong:[],ticks:0}
+      function inspect(){
+        probe.ticks++
+        clips.forEach(({v,label,canvas},i)=>{
+          const f=v.decoded
+          if(probe.shown[i].at(-1)!==f)probe.shown[i].push(f)
+          const read=[+v.dataset.frame,+label.textContent.slice(1),canvas.pins]
+          if(!i)read.push(+document.querySelector('#frame').textContent.slice(1))
+          if(read.some(k=>k!==f))probe.wrong.push([i,f,...read])
+        })
+        probe.request=requestAnimationFrame(inspect)
+      }
+      inspect()
+    })
+    for(const button of ['next','next','prev','prev'])await click('#'+button)
+    for(const d of [1,1,1,1,-1,-1,-1,1])await p.keyboard.press(d===1?'ArrowRight':'ArrowLeft')
+    const expected=[201,202,203,202,201,202,203,204,205,204,203,202,203]
+    // F203 途中也会经过，等两窗均完整走完再验顺序。
+    await p.waitForFunction(n=>probe.shown.every(a=>a.length>=n),expected.length)
+    await exact(203)
+    for(const frames of await p.evaluate(()=>probe.shown))assert.deepEqual(frames,expected)
+    for(const rate of ['.25','.5']){
+      await click('[data-rate="'+rate+'"]')
+      await click('#play')
+      await p.waitForFunction(()=>document.querySelector('#previous video').decoded>=213)
+      await p.evaluate(()=>{
+        const clips=[...document.querySelectorAll('#frames figure')].map(box=>({
+          video:box.querySelector('video'),layer:box.querySelector('canvas')
+        }))
+        const read=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        const before=clips.map(({video,layer})=>({f:video.decoded,pixels:read(layer)}))
+        document.getElementById('play').click()
+        // 若两窗点击时相差一拍，容许落后或超前的一窗改到主窗目标格。
+        probe.frozen=()=>clips.every(({video,layer},i)=>video.decoded!==before[i].f||
+          read(layer).every((x,j)=>x===before[i].pixels[j]))
+      })
+      await exact(+await $('#scrub').inputValue())
+      assert(await p.evaluate(()=>probe.frozen()),'解码暂停后挂饰不得在原帧重置')
+      if(rate==='.25')await check('pause',true)
+      await seek(201)
+      await exact(201)
+    }
+    // 排着的步进不应把拖动到的新位置又带回去。
+    await p.evaluate(()=>{
+      const next=document.getElementById('next')
+      next.click();next.click();next.click()
+      const bar=document.getElementById('scrub')
+      bar.value=220
+      bar.dispatchEvent(new Event('input'))
+    })
+    await exact(220)
+    for(const f of [448,449,450,451,449,448]){
+      await seek(f)
+      await exact(f)
+    }
+    await check('step',true)
+    const {ticks,wrong}=await p.evaluate(()=>{
+      cancelAnimationFrame(probe.request)
+      return {ticks:probe.ticks,wrong:probe.wrong}
+    })
+    console.log('双窗往返',expected.length,'个帧位，抽查',ticks,'次刷新，错位',wrong.length)
+    assert.deepEqual(wrong.slice(0,3),[],'视频帧、帧签和挂饰须同拍')
+    return
+  }
   if(daily){
     await click('#dress')
     for(const [i,shot] of shows.entries()){
@@ -212,4 +295,4 @@ async function review(p,{check,hit,touch,partial}){
     await click('#phone')
   }
 }
-run('review.html',review,daily?'#compare/red/tap':'').catch(e=>{console.error(e);process.exitCode=1})
+run('review.html',review,steps?'#compare/red':daily?'#compare/red/tap':'').catch(e=>{console.error(e);process.exitCode=1})
