@@ -35,6 +35,38 @@ def jump(w, **opts):
     return np.count_nonzero(cv.absdiff(a, b).max(axis=2) > 40)
 
 
+def profile_edge(lion, f):
+    """取景回到同一个头心、角度和倍率，读远眼下沿、鼻梁、须根的外轮廓。"""
+    p = ink.stage.pose(lion, f)
+    alpha = ink.raw(lion, f)[:, :, 3]
+    center = ink.stage.screen(p, p.face[:2]) * 0.75
+    matrix = cv.getRotationMatrix2D(tuple(center), p.face[3], 1 / (0.75 * p.scale))
+    matrix[:, 2] += [265, 268] - center
+    face = cv.warpAffine(alpha, matrix, (500, 305))
+    mask = face[220:305, 350:500] >= 128
+    assert mask.any(axis=1).all() and not mask[:, -1].any(), (lion, f)
+    return 499 - np.argmax(mask[:, ::-1], axis=1)
+
+
+def half_steps():
+    # 小角度的左右极限接得上，实际一步也可能把整片脸颊切掉。
+    for lion, start in (
+        ("red", 94.5),
+        ("black", 42),
+        ("black", 42.5),
+        ("gold", 63.5),
+        ("white", 166.5),
+        ("jade", 141),
+        ("pink", 80),
+    ):
+        end = start + 0.5
+        delta = profile_edge(lion, end) - profile_edge(lion, start)
+        step = np.abs([zone.mean() for zone in np.split(delta, [30, 61])])
+        step *= ink.stage.pose(lion, end).scale * 0.75
+        print(lion, start, "eye / bridge / whiskers", step.round(2))
+        assert np.all(step < [5, 7.5, 6]), (lion, start, step)
+
+
 def cheek():
     # 玄雷 F043、青岚 F142 的头向。外窗应露出纸底，内窗须保住眼下至鼻梁的连接。
     for lion, f in (("black", 43), ("jade", 142)):
@@ -103,6 +135,7 @@ def stride(previous):
 
 if __name__ == "__main__":
     cheek()
+    half_steps()
     stride(True)
     stride(False)
     for w in (0.431, 0.493, 0.765, 1.64):

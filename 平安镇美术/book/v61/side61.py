@@ -419,6 +419,12 @@ def profile(p, u, v, shift, full, paint):
     edge = 484 - (49 + 27 * smooth(v, 216, 281)) * turn
     edge -= 17 * smooth(h, 0.691, 0.766) * smooth(v, 197, 226)
     edge += 0.07 * depth - 11 * smooth(v, 188, 228) * smooth(h, 0.680, 0.696)
+    # 远眼下缘绕到鼻梁后，颊绒比眼窝突出，随头转过同角度时退得更远。
+    if 0.64 < h < 0.72:
+        sweep = (h - 0.65) * (300 + 257 * smooth(v, 210, 275))
+        cheek = 444 + 0.14 * depth + 0.004 * depth * depth - sweep
+        phase = smooth(h, 0.64, 0.65) * (1 - smooth(h, 0.707, 0.72))
+        edge += (cheek - edge) * phase * smooth(v, 175, 219)
     support = smooth(u, 364, 393) * smooth(v, 165, 200) * (1 - smooth(v, 290, 310))
     mask = full(support * (1 - smooth(h, 0.84, 0.9)))
     distance = full(edge - u)
