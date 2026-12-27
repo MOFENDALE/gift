@@ -11,7 +11,9 @@ require(path.join(book, 'v54/tracks.js'))
 require(path.join(book, 'v60/motion/films.js'))
 const exits = {}
 if (active) {
-  for (const file of ['daily/data.js', 'seams/data.js', 'cuts.js', 'shows.js', 'films.js']) {
+  for (const file of ['daily/data.js','daily/listen.js','daily/knead.js','daily/doze.js','daily/scent.js',
+      'daily/listen_cuts.js','daily/knead_cuts.js','daily/doze_cuts.js',
+      'seams/data.js', 'cuts.js', 'shows.js', 'films.js']) {
     require(path.join(book, 'v61', file))
   }
   // Read the neutral windows without booting a browser or evaluating page code.
@@ -35,8 +37,9 @@ for (const id of ['red', 'black', 'gold', 'white', 'jade', 'pink']) {
       const {keys, appear, catch:take, drop, open, endLine} = Shows61[id]
       films[key].cues = {keys, appear, take, drop, open, endLine}
     }
-    const cut = key.match(/^(exit|watch|quiet|chase)(\d+)$/)
+    const cut = key.match(/^(exit|watch|quiet|chase|listen|knead|doze)(\d+)$/)
     if (cut) films[key].cut = [cut[1] === 'exit' ? 'idle' : cut[1], Number(cut[2])]
+    if (active && ['listen','knead','doze','scent'].includes(key)) films[key].free = [0]
     if (key === 'idle' || key === 'watch' || key === 'quiet') {
       // V60 player.js free(). Include the partial idle reel below at scan time.
       films[key].free = track.flatMap(([, y], f) => {

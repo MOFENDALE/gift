@@ -5,7 +5,7 @@
 |快照|覆盖范围|
 |---|---|
 |[v60.csv](v60.csv)|V6.0 六款各 48 条，288 条 32,706 格。含短版入院 90 格，表内实际读取两次，独立动作数不重复计。|
-|[daily.csv](daily.csv)|V6.1 六款各 27 条，162 条 15,948 格。覆盖进院、招呼、收礼、双向走跑、十一条回正、[接缝补片](../seams/README.md)及关联对照。其余沿用旧片。|
+|[daily.csv](daily.csv)|V6.1 六款各 42 条，252 条 21,768 格。覆盖进院、走跑、互动、四种新行为、每款二十条回正、[接缝补片](../seams/README.md)及关联片。其余沿用旧片。|
 |[shows.csv](shows.csv)|腰腹与尾梢修订后，重新解码六场新 30 帧共 2,760 格。见[腰尾](../review.html#flow/jade)、[迎面](../review.html#stride/gold)、[转面](../review.html#turn/red)、[闭眼前后](eyes.webp)与[腕趾、颈根和信件](../review.html#repair/red)。|
 |[contacts.csv](../seams/contacts.csv)|五款各十组首尾或转向交接，另记脸窗像素变化。|
 
@@ -29,7 +29,9 @@
 
 ### 进院与走跑接片
 
-把 42 条重绘片和相关回程放在一起，按下方命令实解六款各 27 条。`joins.csv` 有 10,350 组比较，其中 540 组是短片与长待机的同帧对照。六款从进院 F044 进入 `exit44` 首帧时，头心、可见扣心和显隐值差均为零。预乘透明度后，320 × 180 四通道整幅均差为 0.57–0.67/255。招呼和回礼的首末站姿另在[原画双底上核对](../daily/README.md#复验和复建)。
+把本轮 138 条日常片和相关旧片一起解码，每款查 42 条。`joins.csv` 共 15,246 组，包括 540 组进院与长待机同帧、6 组长抚回环、1,356 组片尾、13,098 组可退出时点、126 组回正入口和 120 组出口。这些组合覆盖播放器可能采用的接法，不代表实际选择频率。六款从进院 F044 进入 `exit44` 首帧时，头心、可见扣心和显隐值差均为零。预乘透明度后，320 × 180 四通道整幅均差为 0.57–0.67/255。
+
+候萤、揉垫和打盹新增 54 条回正片，逐个对原入口帧和末姿。头心、可见扣心和显隐值差均为零，入口和出口整幅均差最高 0.411 和 0.397/255。摸头 F060 与 F024 最高 0.258/255。进院短片 F089 和原站姿的头心仍相差 1.41 工作像素，通常在 F085 的安全窗接出。另见[原画双底](../daily/README.md#复验和复建)和[实页触摸](../daily/routes.md)。
 
 蓝底检查[左右走跑](../daily/gait.md)的肩颈，看跑步 F008、019、024、039 和慢步 F032。中段补了领绒，保持旧片原姿的起步和刹步仍可能见到细缝。审片页的[日常双窗](../review.html#compare/red/run)使用 V6.0 作参照，专场腰尾双窗使用 `e515ab9`。
 
@@ -122,7 +124,7 @@ try { & $py -B -m scenery.check --films } finally { Pop-Location }
 node "$v/audit/list.cjs" "$u/v60.json" v60
 node "$v/audit/list.cjs" "$u/v61.json" v61
 & $py -B "$v/audit/scan.py" "$u/v60.json" "$u/full" --same-show
-& $py -B "$v/audit/scan.py" "$u/v61.json" "$u/next" --keys tap gift turn square halt watch chase approach dash exit44 exit112 exit138 exit166 exit194 exit218 watch55 watch115 watch143 quiet190 chase23 idle intro quiet pet walk passby run
+& $py -B "$v/audit/scan.py" "$u/v61.json" "$u/next" --keys tap gift turn square halt watch chase approach dash exit44 exit112 exit138 exit166 exit194 exit218 watch55 watch115 watch143 quiet190 chase23 idle intro quiet pet walk passby run stroke nuzzle listen knead doze scent listen46 listen80 listen132 knead34 knead82 knead122 doze44 doze96 doze144
 & $py -B "$v/audit/scan.py" "$u/v61.json" "$u/final" --keys greet
 & $py -B "$v/audit/focus.py" "$u/v61.json" "$u/final"
 node "$v/audit/wear.cjs" "$u/v61.json" "$u/final"
