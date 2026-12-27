@@ -19,6 +19,7 @@ import stage  # isort: skip
 from costume import paint  # isort: skip
 from driver import produce  # isort: skip
 import silk as tail  # isort: skip
+from seams.eyes import daily as tint  # isort: skip
 
 paint = tail.bind(paint)
 
@@ -79,7 +80,7 @@ def base(p):
 
 def dress(lion, key, p, rgba):
     # The costume painter works in-place. Never tint another lion's source.
-    return rgba if lion == "red" else paint(rgba.copy(), p, lion, key)
+    return rgba if lion == "red" else tint(rgba.copy(), p, lion, key, paint)
 
 
 def build(out, key):

@@ -63,7 +63,7 @@ module.exports=function report(d,series) {
     if(!r.intent)continue
     const {kind,t,frame}=r.intent
     const next=d.clips[i+1]
-    const via=/^(exit|watch|quiet|chase)\d+$/.test(next?.key)?next.key:null
+    const via=/^(exit|watch|quiet|chase|listen|knead|doze)\d+$/.test(next?.key)?next.key:null
     const reply=via?d.clips[i+2]:next
     const moved=row=>row.samples.find(v=>v[0]>0)?.[1]
     replies.push({key:r.key,kind,frame,exit:r.samples.at(-1)?.[0],via,reply:reply.key,

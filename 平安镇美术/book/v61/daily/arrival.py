@@ -14,6 +14,7 @@ sys.path.insert(1, str(ROOT))
 import companion  # isort: skip
 import girth61  # isort: skip
 import silk as tail  # isort: skip
+from seams.eyes import daily as tint  # isort: skip
 
 paint = tail.bind(paint)
 
@@ -67,7 +68,7 @@ def draw(lion, p, shared=None, frame=None):
         if shared is not None and (frame <= 20 or frame == 44 or frame >= 79):
             shared[frame] = actor.copy()
     if lion != "red":
-        paint(actor, p, lion, "idle")
+        tint(actor, p, lion, "idle", paint)
     return actor
 
 

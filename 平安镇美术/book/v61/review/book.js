@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id)
   const films=window.ReviewFilms, ids=Object.keys(Family), scope=$('scope')
   const nav=[...document.querySelectorAll('nav a')]
-  const actions=[...new Set(['greet','intro','tap','gift','walk','passby','run','dash',...Object.keys(Library)])]
+  const actions=[...new Set(['greet','intro','listen','knead','scent','doze','tap','gift','pet','stroke','nuzzle','walk','passby','run','dash',...Object.keys(Library)])]
   const modes=nav.map(a=>a.hash.slice(1))
   const repairs={
     red:{72:'耳下颈绒',213:'提绳过须',368:'提后腕'},
@@ -206,6 +206,10 @@
     $('detail').hidden=blind
     $('detail').href='#'+(pair?'solo':'compare')+'/'+id+'/'+(daily?'tap':key)
     $('detail').textContent=mode==='repair'||turn||stride||flow?'对照 V6.0':daily?'招呼对照':pair?'单看新版':'新旧同看'
+    if(!OldFilms.has(id,key)){
+      $('detail').href='review/cat.html#C/'+id
+      $('detail').textContent='小院同看'
+    }
     $('repair').hidden=blind||daily||mode==='repair'||key!=='greet'
     $('repair').href=blind?'#repair':'#repair/'+id
     $('order').textContent=(daily?'第'+numbers[index]+'位':'第'+numbers[index]+'场')+' / 陆'
@@ -296,6 +300,7 @@
     const selected=ids.includes(actor)?actor:mode==='all'||was==='blind'?ids[0]:id||ids[0]
     const pick=action||(!actor&&(was==='solo'||was==='compare')?key:'greet')
     key=(mode==='solo'||mode==='compare')&&actions.includes(pick)&&LionFilms.has(selected,pick)?pick:'greet'
+    if(mode==='compare'&&!OldFilms.has(selected,key))mode='solo'
     lineup=ids.slice()
     if(mode==='blind'){
       for(let i=lineup.length-1;i>0;i--){

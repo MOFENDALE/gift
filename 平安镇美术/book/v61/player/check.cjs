@@ -8,7 +8,9 @@ const read=name=>fs.readFileSync(path(name),'utf8')
 global.window=global
 global.Mind=new Function(read('../v58/mind.js')+'\nreturn Mind')()
 for(const name of ['../v58/library.js','../v54/tracks.js','../v60/motion/films.js',
-  '../v60/family.js','daily/data.js','seams/data.js','cuts.js','mind61.js','shows.js','films.js']){
+  '../v60/family.js','daily/data.js','daily/listen.js','daily/knead.js','daily/doze.js','daily/scent.js',
+  'daily/listen_cuts.js','daily/knead_cuts.js','daily/doze_cuts.js',
+  'seams/data.js','cuts.js','mind61.js','shows.js','films.js']){
   if(['seams/data.js','cuts.js'].includes(name) && !fs.existsSync(path(name)))continue
   require(path(name))
 }
@@ -74,9 +76,34 @@ for(const [key,target] of [['idle','tap'],['quiet','hello'],['watch','petface'],
   const high=Math.max(...waits)
   console.log('回程齐时按谱等待，最大',high,'格 @',waits.indexOf(high),'，超过30格',waits.filter(v=>v>30).length+'/'+n)
 }
-console.log('回正片实表与源姿验证',bridges+'/66')
+const exits={listen:[[46,17],[80,20],[132,17]],knead:[[34,18],[82,20],[122,20]],doze:[[44,18],[96,18],[144,18]]}
+for(const key in exits){
+  let high=0
+  for(const lion of Object.keys(Family)){
+    const src=LionFilms.get(lion,key)
+    for(let f=0;f<src.n;f++){
+      const via=returnCut(key,f)
+      const [point,length]=exits[key].find(([at])=>at>=f)||[]
+      assert.equal(via?.cut,point)
+      high=Math.max(high,via?point-f+length-1:src.n-1-f)
+      if(f!==point)continue
+      const clip=LionFilms.get(lion,via.key)
+      assert.equal(clip.n,length)
+      assert.equal(clip.n,clip.track.length)
+      assert.equal(clip.from,src.from)
+      assert.equal(clip.to,src.to)
+      assert.deepEqual(clip.track[0],src.track[f])
+      assert.deepEqual(clip.track.at(-1),src.track.at(-1))
+      assert(fs.existsSync(path(clip.src)),clip.src)
+      bridges++
+    }
+  }
+  assert(high<=70)
+  console.log(key,'等待到下一段上限（不含加载）',high,'格')
+}
+console.log('回正片实表与源姿验证',bridges+'/120')
 if(process.argv.includes('--final')){
-  assert.equal(bridges,66)
+  assert.equal(bridges,120)
   const times={red:[88,242],black:[154,252],gold:[85,194],white:[119,257],jade:[128,260],pink:[213,292]}
   for(const id of Object.keys(Family))for(const key of ['greet','tap','gift']){
     const c=LionFilms.get(id,key)

@@ -29,7 +29,7 @@ module.exports = async function lifecycle(source,Mind) {
   document.createElement=tag=>tag==='audio'?(audio=new Element()):new Element()
   class Size { observe() {} disconnect() {} }
   let reduced=false, last, delta, ends=0
-  const api=Object.assign(new EventTarget(),{Mind61})
+  const api=Object.assign(new EventTarget(),{Mind61,Daily61})
   const pen={bands(_,track,wear,dt) { last={track,wear};delta=dt }}
   const frames=new Map()
   let time=0, id=0
@@ -197,12 +197,13 @@ module.exports = async function lifecycle(source,Mind) {
   front.actor.destroy()
 
   // 每个出口测试按下、取消预读意图、等待解码、展示到末格，再接最新响应。
-  const cuts={idle:[44,112,138,166,194,218],quiet:[190],watch:[55,115,143],chase:[23]}
+  const cuts={idle:[44,112,138,166,194,218],quiet:[190],watch:[55,115,143],chase:[23],
+    listen:[46,80,132],knead:[34,82,122],doze:[44,96,144]}
   for(const [key,points] of Object.entries(cuts))for(const cut of points){
     const name=(key==='idle'?'exit':key)+cut
-    const route=Library[key].from==='stand'?[key]:['meet',key]
+    const pose=films.get('red',key).from
+    const route=pose==='stand'?[key]:[pose==='down'?'settle':'meet',key]
     const ready=films.has('red',name)
-    const pose=Library[key].from
     global.LionFilms={has:(l,k)=>k===name||films.has(l,k),
       get:(l,k)=>k!==name||ready?films.get(l,k):{
         n:11,src:name+'.webm',from:pose,to:pose,track:Library[key].track.slice(cut,cut+11)
@@ -219,9 +220,10 @@ module.exports = async function lifecycle(source,Mind) {
     old.frame(85)
     paint()
     if(pose!=='stand'){
-      pre.frame(38)
+      const end=Library[route[0]].n-1
+      pre.frame(end-12)
       old.ready()
-      pre.frame(50)
+      pre.frame(end)
       paint()
       ;[old,pre]=[pre,old]
     }
@@ -236,9 +238,9 @@ module.exports = async function lifecycle(source,Mind) {
     paint()
     assert.equal(host.dataset.clip,name)
     pre.ready()
-    old.frame(10)
+    old.frame(LionFilms.get('red',name).n-1)
     paint()
-    assert.equal(host.dataset.clip,pose==='stand'?'pet':'petface')
+    assert.equal(host.dataset.clip,pose==='stand'?'pet':pose==='down'?'stroke':'petface')
     actor.destroy()
   }
   Mind61.prototype.choose=choose

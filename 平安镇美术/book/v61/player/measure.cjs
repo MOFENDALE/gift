@@ -45,6 +45,12 @@ const script={
   path:{route:chain},
   exits:{route:'pet idle tap pet meet quiet hello watch petface home chase tap'.split(' '),inputs}
 }
+if(p.final && p.suite==='exits'){
+  script.exits.route.push('listen','scent','knead','scent','settle','doze','stroke')
+  inputs[13]={key:'listen',at:81,kind:'nose'}
+  inputs[15]={key:'knead',at:35,kind:'nose'}
+  inputs[18]={key:'doze',at:45,kind:'stroke'}
+}
 const viewport=p.desktop?{width:1366,height:768}:{width:390,height:844}
 const tag=[version,p.suite,p.lion,p.wear,p.sound,viewport.width].join('-')+(fps===60?'-60fps':'')
 const out=resolve(p.out,tag)
@@ -154,10 +160,11 @@ async function run(page,round,hot,errors){
     }
   }else if(p.suite==='exits'){
     await enter('home')
-    await when(first=>{
+    await when(([first,final])=>{
       const rows=meter.data.clips.slice(first)
+      if(final)return rows.at(-2)?.key==='doze96' && rows.at(-1)?.key==='stroke' && rows.at(-1).published>=5
       return ['chase','chase23'].includes(rows.at(-2)?.key) && rows.at(-1)?.key==='tap' && rows.at(-1).published>=5
-    },stamp[0],75000)
+    },[stamp[0],p.final],75000)
   }else if(p.suite==='path'){
     await enter('home')
     await at('home')
@@ -171,7 +178,8 @@ async function run(page,round,hot,errors){
     await enter('home')
     await frame('idle',2)
     const r=await page.locator('#stage').boundingBox()
-    const x=r.x+r.width*.55,y=r.y+r.height*.42
+    // 新版鼻尖会先嗅手。点画右眉间才能和原招呼、长抚、赠礼按同一口径比较。
+    const x=r.x+r.width*.61,y=r.y+r.height*.36
     for(let i=0;i<4;i++){
       if(p.desktop)await page.mouse.click(x,y)
       else await page.touchscreen.tap(x,y)
@@ -245,6 +253,8 @@ async function run(page,round,hot,errors){
         assert.equal(quiet.via,'quiet190')
         assert.equal(summary.replies[4].via,'watch115')
         assert.equal(summary.replies[5].via,'chase23')
+        assert.deepEqual(summary.replies.slice(6).map(r=>[r.via,r.reply]),
+          [['listen132','scent'],['knead82','scent'],['doze96','stroke']])
       }
     }
     console.table(summary.replies)

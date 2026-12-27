@@ -1,0 +1,72 @@
+#book{max-width:1190px;font-family:var(--kai)}
+header{height:58px}
+h1{font-size:clamp(22px,2.6cqw,30px);letter-spacing:.06em}
+#daily{color:var(--cinnabar);padding:10px 0}
+#controls,#controls [role=group],#cast,#cast button{display:flex;align-items:center}
+#controls{justify-content:space-between;padding:7px 0;gap:6px;font-size:18px}
+#controls [role=group]{gap:1.8cqw}
+#controls button{position:relative;min-width:44px;min-height:40px}
+#controls [aria-pressed=true]{color:var(--cinnabar)}
+#controls [aria-pressed=true]:after{
+  content:"";position:absolute;inset:auto 0 0;height:5px;background:currentColor;
+  clip-path:polygon(1% 40%,52% 3%,100% 49%,63% 76%,18% 97%)
+}
+#restart{padding:0 1em;background:var(--pine);color:var(--silk);box-shadow:inset 0 0 0 3px var(--pine),inset 0 0 0 4px #dfbd76}
+#restart:hover{background:var(--jade)}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqw}
+#pair.single{grid-template-columns:min(100%,max(500px,66dvh));justify-content:center}
+figcaption{gap:.6em;color:var(--pine);border-top:1px solid var(--rule);padding:6px 0;font-size:18px}
+figcaption b{font-weight:400;color:#7c512b}
+#new figcaption b{color:var(--cinnabar)}
+figcaption span{padding-left:.6em;border-left:1px solid var(--rule);line-height:1}
+figcaption output{font:16px var(--kai);color:#814a27}
+.scene{overflow:clip;position:relative;aspect-ratio:4/3;background:#f5e4bf;isolation:isolate}
+.scene::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px #ffefbc88,inset 0 0 0 3px #874d3099;pointer-events:none}
+/* 保留小院和选狮页的整张竖景及掌底比例，只截去上方题字区与下方操作区。 */
+.room{
+  width:100%;aspect-ratio:1170/2532;position:absolute;top:50%;transform:translateY(-55%);
+  container-type:size;background:url(../../../v57/C/scene.webp) center/100% 100% no-repeat
+}
+.lion{
+  position:absolute;aspect-ratio:16/9;width:min(126cqw,68cqh);left:53.5%;top:69%;
+  transform:translate(-50%,-89%)
+}
+.lion::before{content:"";position:absolute;inset:77% 23% 5% 19%;background:radial-gradient(ellipse,#67211961,transparent 70%);z-index:-1}
+[data-scene=A] .room{transform:translateY(-48.5%);background-image:url(../../../v57/A/scene.webp)}
+[data-scene=A] .lion{width:min(119cqw,62cqh);left:54.5%;top:62.35%}
+#old .lion{pointer-events:none}
+#new .lion{cursor:grab;touch-action:none}
+#new .lion:active{cursor:grabbing}
+#new:focus-within .scene{outline:2px solid var(--pine);outline-offset:1px}
+#hint{text-align:center;font-size:16px;padding:10px 0;color:#774527;text-wrap:balance}
+#cast{border-top:3px double var(--rule);padding:5px 0 10px}
+#cast button{flex:1;justify-content:center;gap:.4em;font-size:20px;min-height:46px;padding:4px 0}
+#cast img{width:min(13cqw,52px);mix-blend-mode:multiply}
+#cast button[aria-pressed=true]{background:linear-gradient(transparent,#e4c17954);box-shadow:inset 0 -2px var(--cinnabar);color:var(--cinnabar)}
+@media(max-height:690px){
+  [data-scene=A] .lion{top:61.3%}
+}
+@container book (max-width:640px){
+  header{height:47px;gap:4px}
+  h1{font-size:clamp(16px,5.2cqw,23px);letter-spacing:0}
+  #back img{width:min(23cqw,90px)}
+  #daily,#hint{font-size:clamp(13px,3.8cqw,16px)}
+  #hint{padding:6px 0}
+  #controls{padding:3px 0;font-size:clamp(14px,4.4cqw,17px)}
+  #controls button{min-width:clamp(36px,11cqw,50px)}
+  #controls [role=group]{gap:1cqw}
+  #restart{padding:0 .65em}
+  #pair{grid-template-columns:1fr;gap:6px}
+  #pair .scene{aspect-ratio:1/.73}
+  #pair.single .scene{aspect-ratio:4/5}
+  figcaption{font-size:16px;padding:3px 0}
+  figcaption output{font-size:15px}
+  #cast{padding:2px 0}
+  #cast button{font-size:16px;flex-direction:column;gap:0}
+}
+@media(max-width:400px) and (max-height:690px){
+  header{height:39px}
+  #controls{padding-block:1px}
+  #pair{gap:3px}
+  figcaption{padding-block:1px}
+}

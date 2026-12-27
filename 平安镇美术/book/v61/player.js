@@ -12,19 +12,79 @@
     watch:[[0,6],[14,16],[28,30],[85,89],[170,185]],
     quiet:[[0,28],[37,43],[52,62],[91,120],[154,166],[219,242]]
   }
-  const neutral=(key,f)=>exits[key]?.some(([a,b])=>a<=f && f<=b) || false
+  const neutral=(key,f)=>exits[key]?.some(([a,b])=>a<=f && f<=b) ||
+    (f===0 && ['listen','knead','scent','doze'].includes(key))
   // 只在这段姿态里发生触摸才进回正片。每个入口的首格与原片对应帧同姿。
   const turns={
     idle:[[21,44],[92,112],[113,138],[139,166],[167,194],[195,218]],
     watch:[[31,55],[90,115],[116,143]],
     quiet:[[167,190]],
-    chase:[[0,23]]
+    chase:[[0,23]],
+    // 等贴鼻、落掌或耳动处再转向手指，保住抬爪中的支撑关系。
+    listen:[[0,46],[47,80],[81,132]],
+    knead:[[0,34],[35,82],[83,122]],
+    doze:[[0,44],[45,96],[97,144]]
   }
   function returnCut(key,f){
     const cut=turns[key]?.find(([start,end])=>start<=f && f<=end)?.[1]
     return cut && {key:(key==='idle'?'exit':key)+cut,source:key,cut}
   }
   const easing = t => t*t*(3-2*t)
+  // 小蝶的停落、起飞和追逐共用视频帧钟。坐标是画右的飞行弧，反向只反投落点。
+  const flight={
+    sniff:[[0,1000,660],[14,845,524],[33,740,598],[44,710,640],[60,716,641],[73,775,554],[83,830,560]],
+    turn:[[0,830,560],[12,889,496],[29,920,441],[48,1006,388],[68,1035,421]],
+    walk:[[0,1035,421],[18,1080,345],[36,1150,381],[55,1196,310],[76,1330,180]]
+  }
+  function butterfly(ctx,key,f,n,side){
+    const path=key==='sniff'?'sniff':['turn','right'].includes(key)?'turn':
+      ['walk','passby','run','dash'].includes(key)?'walk':null
+    if(!path)return
+    const t=path==='walk'?81*f/(n-1):f, points=flight[path]
+    if(path==='walk' && t>76)return
+    let i=1
+    while(points[i][0]<t)i++
+    const [a,x,y]=points[i-1], [b,X,Y]=points[i]
+    const u=(t-a)/(b-a), v=easing(u)
+    const perch=path==='sniff' && t>=44 && t<=60
+    const phase=(path==='sniff'?0:path==='turn'?83:151)+f
+    ctx.save()
+    ctx.translate(640+side*(x+(X-x)*v-640), y+(Y-y)*v-(perch?1:8)*Math.sin(Math.PI*u))
+    ctx.rotate(side*(perch?.08:.48)+.13*Math.sin(phase*.39))
+    ctx.globalAlpha=path==='sniff'?Math.min(1,t/8):1
+    const flutter=perch?.46+.17*Math.cos(f*.41):.65+.34*Math.sin(phase*1.16)
+    ctx.lineWidth=2
+    ctx.strokeStyle='#753216'
+    for(const sign of [-1,1]){
+      ctx.save()
+      ctx.scale(sign*flutter,1)
+      ctx.fillStyle='#eb7330'
+      ctx.beginPath()
+      ctx.moveTo(0,4)
+      ctx.bezierCurveTo(9,30,31,13,19,2)
+      ctx.bezierCurveTo(41,-29,14,-32,0,-3)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle='#ffe79d'
+      ctx.beginPath()
+      ctx.ellipse(14,-10,4,10,.8,0,Math.PI*2)
+      ctx.fill()
+      ctx.beginPath()
+      ctx.arc(13,9,3,0,Math.PI*2)
+      ctx.fill()
+      ctx.beginPath()
+      ctx.moveTo(0,-5)
+      ctx.quadraticCurveTo(1,-13,7,-15)
+      ctx.stroke()
+      ctx.restore()
+    }
+    ctx.fillStyle='#622812'
+    ctx.beginPath()
+    ctx.ellipse(0,1,3,10,0,0,Math.PI*2)
+    ctx.fill()
+    ctx.restore()
+  }
   const layer = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;'
 
   function outfit(wear) {
@@ -123,6 +183,10 @@
       const worn=key==='gift' && f<23 ? [-1,wear[1],wear[2]] : wear
       painted=worn.some(i=>i!==-1)
       if (painted) Ornaments.bands(ctx,clip.track[f][4],worn,dt)
+      if(mind.moth){
+        butterfly(ctx,key,f,clip.n,mind.moth)
+        painted=true
+      }
     }
     function publish(tick) {
       const elapsed=tick-current.f
@@ -154,7 +218,7 @@
     function available(key) {
       while (key) {
         if (missing.has(key) || !LionFilms.has(lion,key)) return false
-        key=back[Library[key].to]
+        key=back[(Library[key] || window.Daily61?.[lion]?.[key]).to]
       }
       return true
     }
@@ -370,7 +434,7 @@
       }
       if (!automatic()) return
       if (!mind.nextTouch && linger.has(current.key))
-        timer=setTimeout(advance,350+Math.random()*900)
+        timer=setTimeout(advance,90+Math.random()*200)
       else advance()
     }
     const free=()=>neutral(current.key,current.f)
@@ -533,7 +597,7 @@
     else if (interactive && !reduced) {
       // 试养直接从该狮站姿起，避免为切换候选先读三十秒的全段待机。
       if (mode==='trial') {
-        if(mind.trial) mind.trial()
+        if(mind.trial) mind.trial(container.parentElement?.dataset?.view==='welcome')
         else mind.tour=['meet','hello']
         prepare()
       } else if (LionFilms.has(lion,'idle')) {

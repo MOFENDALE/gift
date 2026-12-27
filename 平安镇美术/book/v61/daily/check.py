@@ -1,6 +1,7 @@
 """Verify gestures, contact and decoded frames, or compare two film folders."""
 
 import argparse
+from copy import copy
 from pathlib import Path
 
 import av
@@ -24,7 +25,36 @@ PROBES = {
 }
 
 
+def check_eyes():
+    import doze
+    import knead
+    import scent
+
+    # 同姿禁用染瞳，直接拿原稿中高亮的睫、绒、眼白当参照。
+    for pose, draw_base in (
+        (doze.sequence()[94], doze.master),
+        (scent.sequence()[44], doze.master),
+        (knead.sequence()[65], knead.base),
+    ):
+        raw = draw_base(pose)
+        x, y = np.rint(pose.face[:2] * 0.75).astype(int)
+        window = np.s_[y - 70 : y + 70, x - 125 : x + 125, :3]
+        pale = raw[window][:, :, 2] >= 108
+        off = copy(pose)
+        off.lid = 1
+        for lion in ("black", "white"):
+            ref = draw.paint(raw.copy(), off, lion, "doze")
+            old = draw.paint(raw.copy(), pose, lion, "doze")
+            new = draw.tint(raw.copy(), pose, lion, "doze", draw.paint)
+            affected = np.any(cv.absdiff(ref[window], old[window]) > 12, axis=2)
+            assert (affected & pale).sum() > 30
+            assert np.array_equal(ref[window][pale], new[window][pale])
+            assert np.count_nonzero(cv.absdiff(ref[window], new[window]) > 12) > 30
+            assert np.array_equal(raw[:, :, 3], new[:, :, 3])
+
+
 def check_flow():
+    check_eyes()
     assert Path(__file__).with_name("data.js").read_text("utf8") == draw.metadata(FILMS)
     base = resting("stand")
     refs = [

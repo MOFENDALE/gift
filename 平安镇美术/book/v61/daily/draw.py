@@ -23,6 +23,7 @@ sys.path.insert(1, str(ROOT))
 from embroidery import paint as paint_pink  # isort: skip
 import girth61  # isort: skip
 import silk  # isort: skip
+from seams.eyes import daily as tint  # isort: skip
 
 # Change only this layer's torso. In particular keep the sleeve, head and
 # returning wrist in the order used to calculate the ear-band occlusion.
@@ -56,7 +57,7 @@ def frame(lion, name, f):
         floor = actor[405:]
         raw = floor.copy()
         dress = paint_pink if lion == "pink" else paint
-        dress(actor, p, lion, "wash" if p.wipe else name)
+        tint(actor, p, lion, "wash" if p.wipe else name, dress)
         shadow = raw[:, :, 3] < 160
         floor[shadow] = raw[shadow]
     if name == "tap" and lion == "jade":

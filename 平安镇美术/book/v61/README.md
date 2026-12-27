@@ -1,12 +1,16 @@
 # 平安镇 · 六狮生命感与独立演出
 
+**[直接进平安镇](index.html)**。先等萤火落在鼻尖，再碰一下它。请回家后，试着让它自己在软垫上待一会儿。想同时看过去为什么来回走、现在在忙什么，打开[小院新旧同看](review/cat.html#C/gold)。手机上方、桌面左边保留 `3b6c3b9`。新版根据性格、注意目标和上次动作自行决定下一步，不按固定顺序巡场。
+
+[侧耳候萤](review.html#solo/red/listen) · [揉揉软垫](review.html#solo/gold/knead) · [闻闻你的手](review.html#solo/pink/scent) · [枕掌听声](review.html#solo/white/doze) · [手势与柔尾制作](daily/README.md) · [小院观察与接点](daily/routes.md)
+
 **[先看六狮的腰腹与尾梢](review.html#flow/jade)**。桌面左、手机上是 `e515ab9`，另一窗是本次重画。选「越桩」前后逐帧看青岚抬起两臂时的腹毛，再换[霜雪](review.html#flow/white)，从「转正」连看到「雪跃」后的落掌。用原速听节奏，半速看尾根、尾梢和绣被何时停下。[六组局部图](audit/girth.webp)左旧右新，另有[进院](review.html#compare/gold/intro)、[左走](review.html#compare/white/passby)和[右跑](review.html#compare/red/run)的日常对照。日常旧窗取 V6.0。
 
 **[快动作对照](tempo/index.html#gold)**。选择「快转」或「三揖换侧」，用旧 30、新 30、原生 60 比较同一拍。再切[霜雪](tempo/index.html#white)看越雪转头、[桃夭](tempo/index.html#pink)看鼻尖花瓣。想听锣鼓、看挂饰，进[60 帧试演](index.html?fps=60#choose)，选狮后点「看演出」。普通入口和日常片保留 30 帧，只有拜年表演有两档。拍点、复建、画面检查见[时间采样记录](tempo/README.md)，冷播和重播见[实页测量](player/results.md)。
 
 [迎面送福对照](review.html#stride/gold) · [六场原步与新步图](audit/stride.webp) · [逐帧看转面](review.html#turn/red) · [脚掌与落信](review.html#repair/black) · [六场连映](review.html#all) · [灰度盲认](review.html#blind) · [小院互动](review.html#daily/pink) · [V6.0 同秒对看](review.html#compare/black) · [完整本地年信](index.html)
 
-先在「迎面」里点播放。手机上方或桌面左边是 `f36ede4`，另一窗是当前成片。选「走近与拜礼」看[曜阳三揖](review.html#stride/gold)，选「完整一场」从[霜雪循声](review.html#stride/white)开始。要比较走路的性格，可选「六场连看」，再试关声盲认。要看完整的左右侧身和由远走近，请在[选狮页](index.html#choose)试养，点「请狮回家」后等它自己出游。[日常审片](review.html#daily/gold)用小院背景试养，正式小院另按[实际路线](daily/routes.md)轮换。
+先在「迎面」里点播放。手机上方或桌面左边是 `f36ede4`，另一窗是当前成片。选「走近与拜礼」看[曜阳三揖](review.html#stride/gold)，选「完整一场」从[霜雪循声](review.html#stride/white)开始。要比较走路的性格，可选「六场连看」，再试关声盲认。左右侧身和迎面走近在小院都能发生，也可能长时间没有出游。指定看某个动作请用[单看](review.html#solo/white/approach)的动作菜单。
 
 各场的取信、放信和开笺时刻保持不变。两侧的挑步靠每只脚落到新位置完成。衔信时转至左右斜前，留出嘴和信封的轮廓。年信会短暂遮住内侧前掌，尾巴过正面时会藏到披后。角色辨识度和美感待负责人评定。正式流程保留上一版的本地模拟身份与藏信范围，详见[产品复验](ui/README.md)。微信、真实支付与发布均暂停。
 
@@ -36,7 +40,7 @@
 [头颈画笔](turn61.py)按角度分开处理眼缘、耳和下颌，在衔青与昂首的颊后补颈绒。[染瞳](seams/eyes.md)只着色可见虹膜。[腕趾画笔](wrist61.py)分开计算脚底离地与腕卷。六场的信封都以实际落纸处为准，松口后等在那里展开。复查方法见[连续性审查](audit/README.md)。
 
 - [审片说明](review/README.md)记录原速、半速、四分之一速、逐帧、联动放大与盲认。新旧同看按实际经过时间，短片先落定。要对看同一动作，按上表与旧版 F322 衔、F478 放、F522 拜分别定位。
-- [日常动作表](daily/README.md)记录每只的进院、招呼、回礼和双向走跑，共 42 条。[回正片](cuts.py)在六款各加十一个过渡，F000 接原姿，F010 接站姿或正面。眼先回来，耳、头、绒边与尾尖顺次跟上。追尾最初 24 格尚未换撑，触摸后可以在 F023 回头。起跑后和抬腕理披时先亮出触摸反馈，等重心回稳才接回应。长待机、坐卧和翻身等仍沿用原片。
+- [日常动作表](daily/README.md)记录每只的 14 条柔尾主片与 9 条新回正片。早先[十一条短回程](cuts.py)仍逐狮保留，F000 接原姿，F010 回到站姿或正面。追尾最初 24 格尚未换撑，触摸后可以在 F023 回头。起跑后和抬腕理披时先亮出触摸反馈，等重心回稳才接回应。长待机、部分转向、坐卧和翻身等仍沿用原片。
 - [连续性复验](audit/README.md)保留两版的逐片峰值和复验命令。[侧转闭眼对照](audit/eyes.webp)逐组上排为本轮初版，下排为返修。原来的斜侧眨眼会换掉口鼻轮廓，现保留同角度原画，在其上单独画眉睫和眼缘。V5.6 原调用不传新画笔时仍按原逻辑绘制。
 - [正面接点](seams/README.md)记录额镜、眉根和长须随方向翻面的原因，保留旧新窗差。[绣花](embroidery.py)先在预乘透明纹理中按实际投影尺寸积分，再投耳簪花瓣。只重画桃夭的新镜头。
 - [场景](scenery/README.md)列鼓心、桩面、门扇和顶绳的逐帧边界。[声音](sound/README.md)列六套鼓和环境声的落点、采样与响度。对着 F023 看第一件新礼，三挂都戴时还要检查转身、捧花与收腕。

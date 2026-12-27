@@ -30,7 +30,7 @@ module.exports = function probe({route,inputs,fps=30}) {
     Type.prototype.choose=function(...args) {
       const key=route[this.steps-1]
       if(!key || this.nextTouch)return choose.apply(this,args)
-      if(Library[key].from!==this.position)throw new Error('接点不同 '+key)
+      if((Library[key] || window.Daily61?.[this.lion]?.[key])?.from!==this.position)throw new Error('接点不同 '+key)
       this.tour=[]
       return key
     }
@@ -92,7 +92,7 @@ module.exports = function probe({route,inputs,fps=30}) {
         data.errors.push('60 帧与产品进度不符 '+frame)
       if(v!==visible){
         visible=v
-        if(!/^(exit|watch|quiet|chase)\d+$/.test(key))ordinal++
+        if(!/^(exit|watch|quiet|chase|listen|knead|doze)\d+$/.test(key))ordinal++
         clip=LionFilms.get(lion,key==='idle' && v.src.endsWith('/intro.webm')?'intro':key)
         if(fps===60){
           const track=Tempo61[lion]

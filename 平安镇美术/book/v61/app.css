@@ -1,5 +1,8 @@
 @import url("../v60/app.css");
 
+/* 松尾后梢尖向左舒展，保留欢迎页的地面线。 */
+#phone[data-view=welcome] #stage{width:min(133cqw,76cqh);left:54.8%}
+
 /* 六场各有道具，取消旧舞台固定在同一位置的信绳。 */
 #phone[data-view=show] #stage::after{content:none}
 

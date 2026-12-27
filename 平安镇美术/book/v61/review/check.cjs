@@ -162,7 +162,7 @@ async function review(p,{check,hit,touch,partial}){
     await click('#dress')
     for(const [i,shot] of shows.entries()){
       if(i)await hit($('#cast button').nth(i))
-      for(const key of ['tap','gift','intro','walk','passby','run','dash']){
+      for(const key of ['tap','gift','intro','walk','passby','run','dash','pet','stroke','nuzzle']){
         const info=await p.evaluate(([id,key])=>{
           const clip=LionFilms.get(id,key),old=OldFilms.get(id,key)
           return {n:clip.n,src:clip.src,old:old.src,oldN:old.n}
@@ -187,6 +187,19 @@ async function review(p,{check,hit,touch,partial}){
         await seek(f)
         await exact(f)
         if(key==='watch'&&f===55)await check('pink-mirror',true)
+      }
+    }
+    await select('solo')
+    for(const [i,shot] of shows.entries()){
+      await hit($('#cast button').nth(i))
+      for(const [key,f] of [['listen',51],['knead',82],['scent',31],['doze',94]]){
+        await $('#film').selectOption(key)
+        await p.waitForFunction(src=>document.querySelector('#latest video').getAttribute('src')===src,
+          'films/'+shot.id+'/'+key+'.webm')
+        await seek(f)
+        await exact(f)
+        assert.match(await $('#detail').getAttribute('href'),/cat\.html/)
+        await check(key+'-'+shot.id,['black','white'].includes(shot.id))
       }
     }
     await select('daily')

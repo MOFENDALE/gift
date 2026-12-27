@@ -1,147 +1,170 @@
-// 片段边界仍用 V5.8 的落脚姿。每串从 stand 起，触摸可在下个接点改意。
+// 在已经落稳的姿势上选下一件事。预读只改副本，手指可以打断尚未动身的计划。
 ;(() => {
-  // 一趟只从站姿出发。转正是 meet，真正的迎面步须先走到远处的 far。
-  const left='meet turn passby halt', right='meet right walk brake'
-  const near='meet right away back seek approach', run='meet right run brake'
-  const arrivals=['halt','brake','approach','chase']
+  // 各自偏好的小事、玩兴、两次远行间隔和见到礼物后的回答。
   const habits = {
-    // 招呼从右斜前起，先看人，再朝画左探身。小院每趟之间留足歇息的秒数。
-    red: {
-      trial: 'tap meet turn square right run brake petface', wait: 'meet hello',
-      walks: [left,right,near,'chase'], garden: 'chase', pause: 15,
-      nap: 'settle snuggle bellyup bellyrub curlback lieback peek rise',
-      front: 'petface', follow: 'meet nose'
-    },
-    black: {
-      trial: 'tap meet turn dash halt right away back seek approach watch', wait: 'meet watch',
-      walks: [near,left,right], pause: 14,
-      nap: 'settle peek rise meet watch', front: 'watch', follow: 'meet hop'
-    },
-    gold: {
-      trial: 'tap meet turn square right away back seek approach home sit wash', wait: 'sit wash up',
-      first: 'meet turn passby halt right walk brake',
-      walks: [left,near,right], pause: 18, nap: 'settle yawn rise sit up',
-      front: 'hello', follow: 'sit'
-    },
-    white: {
-      trial: 'tap meet turn square right walk brake nose home settle nuzzle', wait: 'settle peek nuzzle rise',
-      first: 'meet right walk brake turn passby halt',
-      walks: [right,near,left], pause: 21,
-      nap: 'settle snuggle siderub lieback yawn stretch',
-      front: 'nose', follow: 'settle nuzzle'
-    },
-    jade: {
-      trial: 'tap meet turn dash halt right center sniff', wait: 'meet sniff',
-      walks: ['meet turn dash halt',run,near], garden: run, pause: 13,
-      nap: 'settle stretch meet sniff',
-      front: 'hop', follow: 'meet turn dash halt'
-    },
-    pink: {
-      trial: 'tap meet turn square right center petface home pet', wait: 'sit up tap',
-      walks: ['meet turn lantern passby halt',right,near], pause: 17,
-      nap: 'settle yawn peek nuzzle rise', front: 'petface', follow: 'pet'
-    }
+    red:   {like:'knead',  play:5, pause:26, front:'petface', follow:'meet nose'},
+    black: {like:'watch',  play:4, pause:28, front:'watch',   follow:'meet hop'},
+    gold:  {like:'wash',   play:2, pause:41, front:'hello',   follow:'sit'},
+    white: {like:'doze',   play:1, pause:48, front:'nose',    follow:'settle nuzzle'},
+    jade:  {like:'listen', play:7, pause:24, front:'hop',     follow:'meet sniff'},
+    pink:  {like:'scent',  play:4, pause:32, front:'petface', follow:'pet'}
   }
-  const active = ['chase','dash','run','hop']
-  const quiet = {stand:'idle', front:'quiet', down:'peek', side:'siderub', belly:'bellyrub', sit:'wash'}
   const home = {front:'home', left:'square', right:'center', west:'halt', east:'brake',
     away:'back', distant:'seek', far:'approach', down:'rise', sit:'up', side:'lieback', belly:'curlback'}
+  const calm = {stand:'idle', front:'quiet', down:'peek', side:'siderub', belly:'bellyrub', sit:'wash'}
+  const arrival = ['halt','brake','approach','chase','hop']
+  // 补绘过的旧转面可能只有覆盖字段，起落姿仍在原片表。
+  const shot = (id,key) => Library[key] || window.Daily61?.[id]?.[key]
 
   window.Mind61 = class Mind61 extends Mind {
-    constructor(lion, scene, random=Math.random) {
-      super(scene, random)
+    constructor(lion,scene,random=Math.random) {
+      super(scene,random)
       this.lion=lion
       this.position='stand'
-      this.lastPlan=''
-      this.untilWalk=4
-    }
-    done(key,seconds) {
-      super.done(key,seconds)
-      // 触摸截掉原出游后，陪人一会儿再走。接片和等触摸都以实际播过的时长计。
-      this.untilWalk=this.nextTouch || arrivals.includes(key) ? habits[this.lion].pause : this.untilWalk-seconds
+      this.cooldown=9
+      this.bond=0
+      this.moth=0
+      this.elapsed=0
+      this.lastSeen=new Map()
     }
     clone() {
-      return Object.assign(Object.create(Mind61.prototype), this,
-        {history:new Map(this.history),tour:this.tour.slice()})
+      return Object.assign(Object.create(Mind61.prototype),this,
+        {history:new Map(this.history),lastSeen:new Map(this.lastSeen),tour:this.tour.slice()})
     }
-    trial() {
-      this.tour=habits[this.lion].trial.split(' ')
-      this.lastPlan='trial'
+    trial(welcome=false) {
+      // 进镇时它正忙着看萤火；点选另一只才会招呼人。
+      this.tour=[welcome?'listen':'tap']
+      this.focus=welcome?'萤火':'你'
+    }
+    touch(kind,side) {
+      super.touch(kind,side)
+      this.bond=16
+    }
+    done(key,seconds) {
+      // 四个新片首尾同姿，沿用原站姿或伏姿的能量、计时和接点规则。
+      if (Library[key]) super.done(key,seconds)
+      else {
+        this.position=shot(this.lion,key).to
+        this.history.set(key,this.steps++)
+        this.rest+=seconds
+        this.energy=Math.min(1,this.energy+seconds*.034)
+      }
+      if(key==='doze') this.rest=0
+      this.elapsed+=seconds
+      this.lastSeen.set(key,this.elapsed)
+      this.bond=this.nextTouch ? 16 : Math.max(0,this.bond-seconds)
+      this.cooldown=arrival.includes(key) ? habits[this.lion].pause : this.cooldown-seconds
+      this.last=key
     }
     choose(available=()=>true) {
-      const h=habits[this.lion], s=this.position
+      const h=habits[this.lion], s=this.position, last=this.last
       const ago=k=>this.steps-(this.history.get(k)??-100)
-      const fresh=active.every(k=>ago(k)>=5) && this.energy>=.35
-      const fits=k=>Library[k]?.from===s && available(k)
-      const usable=path=>path.every(k=>available(k) && (fresh || !active.includes(k)))
+      // 坐下、洗脸、站起就占了三段。按真实动作时长留出空隙，别把三次转场当成长休息。
+      const rested=(k,seconds)=>this.elapsed-(this.lastSeen.get(k)??-Infinity)>=seconds
+      const fits=k=>k && shot(this.lion,k)?.from===s && available(k)
       const take=(key,focus='你')=>{ this.focus=focus; return key }
-      const route=(path,focus)=>{
-        const [first,...rest]=path
-        this.tour=rest
+      const path=(keys,focus)=>{
+        const [first,...more]=keys.split(' ')
+        this.tour=more
         return take(first,focus)
       }
-
-      // Gift and surprise survive the walk back. A tap or stroke uses the first
-      // stable contact on its own side instead of sending a lying cub to its feet.
+      const usable=keys=>fits(keys.split(' ')[0]) && keys.split(' ').every(available)
       const touch=this.nextTouch
-      if (touch==='gift' || touch==='surprise') {
-        if (s!=='stand') return fits(home[s]) ? take(home[s]) : undefined
-        this.nextTouch=null
-        if (touch==='gift' && fits('gift')) return take('gift','新礼')
-        const path=h.follow.split(' ')
-        if (usable(path)) return route(path,'你')
-        if (fits('tap')) return take('tap')
-      }
-      if (this.nextTouch) {
-        if (s==='front' && touch==='tap' && usable([h.front])) {
+      if(touch) {
+        this.moth=0
+        if(touch==='gift'||touch==='surprise'){
+          if(s!=='stand') return fits(home[s]) ? take(home[s]) : undefined
+          this.nextTouch=null
+          if(touch==='gift'&&fits('gift'))return take('gift','新礼')
+          if(usable(h.follow))return path(h.follow,'新礼')
+        } else if(s==='stand' && (touch==='nose'||touch==='tap'&&this.target==='left') && fits('scent')) {
+          this.nextTouch=null
+          return take('scent','手心')
+        } else if(s==='front'&&touch==='tap'&&fits(h.front)){
           this.nextTouch=null
           return take(h.front)
+        } else {
+          const key=super.choose()
+          if(fits(key))return key
         }
-        const key=super.choose()
-        if (fits(key)) return key
       }
-      if (this.tour.length) {
-        const key=this.tour.shift()
-        if (fits(key)) return take(key,this.focus)
+      if(this.tour.length){
+        const k=this.tour.shift()
+        if(fits(k))return k
         this.tour=[]
       }
-      if (s==='stand') {
-        // 以到达记录轮换，预读被摸头取消不算走过。缺片或还没恢复体力就先选别的路。
-        // B 景的百福图仍用原来各狮的一条出游路线和权重。
-        const walk=this.scene==='B' ? (h.garden??h.walks[0]).split(' ') :
-          h.walks.map(path=>path.split(' ')).filter(usable)
-            .sort((a,b)=>ago(b.at(-1))-ago(a.at(-1)))[0]
-        if (this.scene!=='B' && walk && this.untilWalk<=0) {
-          this.lastPlan='move'
-          // 曜阳、霜雪第一次散步各从一端起，收住脚再换向，之后一次只走一趟。
-          if (this.scene==='C' && h.first && !arrivals.some(k=>this.history.has(k))) {
-            const pair=h.first.split(' ')
-            if (usable(pair)) return route(pair,'庭院')
-          }
-          return route(walk,walk[0]==='chase'?'尾尖':'远处')
-        }
-        if (this.steps===1 && ago('idle')===1) this.lastPlan=''
-        const eligible=[
-          ['tap',['tap'],this.lastPlan ? 2 : 12,'你'],
-          ['wait',h.wait.split(' '),this.scene==='B'?7:4,'庭院'],
-          ['move',this.scene==='C'?null:walk,this.scene==='A'?8:2,'远处'],
-          ['nap',h.nap.split(' '),(this.scene==='C'?5:2)+(this.rest>27?3:0),'软垫'],
-          ['rest',['idle'],3,'窗外']
-        ].filter(([id,path])=>path && id!==this.lastPlan && ago(path[0])>1 &&
-          usable(path) && (id!=='tap' || ago('tap')>3))
-        let chance=this.random()*eligible.reduce((sum,row)=>sum+row[2],0)
-        for (const [id,path,weight,focus] of eligible) {
-          if ((chance-=weight)>0) continue
-          this.lastPlan=id
-          if (id==='nap') this.rest=0
-          return route(path,focus)
-        }
+      this.moth=0
+      const yard=this.scene==='C', book=this.scene==='B'
+      const play=!book && !this.bond && this.cooldown<=0 && this.energy>=.35
+      const tired=yard && (this.rest>45 || this.energy<.3)
+      const options=[]
+      function offer(keys,weight,focus) {
+        if(weight<=0 || !usable(keys))return
+        const first=keys.split(' ')[0]
+        if(ago(first)===1)return
+        options.push({keys,weight:weight*(ago(first)<4?.28:1),focus})
       }
-      if (s==='front' && ago('home')>3 && fits('home') &&
-          (ago('meet')>3 || this.scene==='C' || this.random()<.42)) return take('home')
-      const auto=super.choose()
-      if (fits(auto)) return auto
-      return [home[s],quiet[s],'tap','meet','hello'].find(fits)
+
+      // 一段行动留给一个目标。只在真有落脚点时出发，收步后停下看，绝不立刻折返。
+      if(s==='stand'){
+        const first=this.steps<=1
+        const cuddle=this.bond>0 || first
+        if(!first || book)offer('idle',book?8:4,'窗外')
+        if(!book && rested('listen',h.like==='listen'?45:60))offer('listen',h.like==='listen'?11:5,'萤火')
+        if(!book && cuddle && ago('scent')>4)offer('scent',h.like==='scent'?10:4,'手心')
+        if(yard && rested('knead',45))offer('knead',this.bond||h.like==='knead'?10:4,'软垫')
+        if(!book && rested('wash',50))offer('sit wash',h.like==='wash'?10:3,'前掌')
+        if(yard && last!=='rise' && last!=='stretch')
+          offer('settle',tired?16:last==='knead'||h.like==='doze'?9:3,'软垫')
+        if(play && !tired && ago('chase')>13)offer('chase',this.lion==='red'?5:2,'尾尖')
+        if(last!=='home')offer('meet',book?16:h.like==='watch'||play?8:3,'你')
+      } else if(s==='front'){
+        if(last==='halt'||last==='brake'||last==='approach'){
+          offer('watch',5,'远处')
+          offer('quiet',5,'你')
+          if(last==='approach')offer('hello',6,'你')
+        } else {
+          if(last!=='meet')offer('home',tired?9:3,'身边')
+          offer('quiet',book?10:4,'你')
+          if(ago('watch')>3)offer('watch',h.like==='watch'?9:3,'窗外')
+          if(ago('sniff')>5)offer('sniff',book?1:3,'前掌')
+          if(!book && this.bond)offer('hello',3,'你')
+          if(play && !tired){
+            if(ago('sniff')>3) {
+              const fast=this.random()<h.play/9
+              offer(fast?'sniff turn dash halt':'sniff turn passby halt',h.play,'左蝶')
+              offer(fast?'sniff right run brake':'sniff right walk brake',h.play,'右蝶')
+            }
+            if(!yard && ago('lantern')>10)offer('turn lantern square',3,'桥灯')
+            if(ago('approach')>18)offer('right away back seek approach',yard?1:3,'远处')
+            if(ago('hop')>9 && last==='sniff')offer('hop',h.play,'脚边')
+          }
+        }
+      } else if(s==='down'){
+        if(yard && rested('doze',35))offer('doze',last==='yawn'||h.like==='doze'?12:6,'软垫')
+        if(this.bond && ago('nuzzle')>2)offer('nuzzle',9,'掌心')
+        offer('peek',last==='doze'?5:2,'窗外')
+        if(yard && ago('yawn')>7)offer('yawn',tired?6:2,'软垫')
+        if(yard && ago('snuggle')>9)offer('snuggle',this.lion==='red'?5:3,'软垫')
+        if(last!=='settle'){
+          offer('stretch',last==='doze'||last==='yawn'?8:3,'软垫')
+          offer('rise',2,'窗外')
+        }
+      } else if(s==='side'){
+        if(ago('bellyup')>8)offer('bellyup',this.lion==='red'?7:3,'软垫')
+        offer('siderub',this.bond?6:1,'软垫')
+        offer('lieback',last==='snuggle'?1:5,'软垫')
+      } else if(s==='belly'){
+        offer('bellyrub',this.bond?7:2,'软垫')
+        offer('curlback',4,'软垫')
+      } else if(s==='sit' && rested('wash',50))offer('wash',3,'前掌')
+      let pick=this.random()*options.reduce((sum,item)=>sum+item.weight,0)
+      for(const item of options){
+        if((pick-=item.weight)>0)continue
+        this.moth=item.focus==='左蝶'?-1:item.focus==='右蝶'?1:0
+        return path(item.keys,item.focus)
+      }
+      return [home[s],calm[s],'tap','meet','hello'].find(fits)
     }
   }
 })()
