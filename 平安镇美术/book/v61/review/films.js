@@ -58,7 +58,10 @@ window.ReviewFilms=(()=>{
     cancelAnimationFrame(raf)
     clearTimeout(hold)
     hold=null
-    for(const p of panels)p.v.pause()
+    for(const p of panels){
+      p.v.pause()
+      if(p.v.playbackRate!==rate)p.v.playbackRate=rate
+    }
     play.textContent='播放'
     play.setAttribute('aria-pressed','false')
   }
@@ -93,20 +96,15 @@ window.ReviewFilms=(()=>{
     master=null
     for(const el of [play,$('replay'),$('prev'),$('next'),slider])el.disabled=true
   }
-  function finishSegment(){
-    // 原速到末格才停，解码器偶尔还会送出下一格。最后一步改用双窗定格。
-    const ticket=run
-    const end=()=>{
-      locate(last())
-      const wait=()=>{
-        if(ticket!==run)return
-        if(!settled()){raf=requestAnimationFrame(wait);return}
-        hold=setTimeout(()=>{pause();done()},1000/fps/rate)
-      }
-      wait()
-    }
-    if(panels.every(p=>p.frame===last()-1))hold=setTimeout(end,1000/fps/rate)
-    else end()
+  function align(v){
+    // 双窗只微调无声原片。逐次跳到另一窗的当前时刻，会把解码等待带进下一次校正。
+    const old=panels[0].v
+    if(old.paused||old.seeking||old.readyState<2)return
+    const gap=(v.currentTime-old.currentTime)*fps
+    const drift=Math.abs(gap)
+    if(drift>=.5&&drift<=1.25)return
+    const target=drift<.5?rate:rate*(gap>0?1.06:.94)
+    if(old.playbackRate!==target)old.playbackRate=target
   }
   function tick(p,f){
     // 定位期间仍显示上一幅，帧签和三挂只跟随浏览器实际交出的画面。
@@ -115,25 +113,25 @@ window.ReviewFilms=(()=>{
     if(p.frame!==f)mark(p,f,running)
     if(entering&&panels.every(q=>q.frame>=first()))$('frames').classList.remove('opening')
     if(p===master)readout(p.frame)
-    if(!running||p.v.seeking||p.v.readyState<2||p.v.paused)return
-    if(range&&f>=last()-1){
+    if(!running)return
+    // 让解码器顺播到末格。只有回调跨过末格时，才补一次定位。
+    if(range&&f>=last()){
+      if(p.v.seeking&&frame!==last())return
       p.v.pause()
-      if(p===master)timeline(Math.min(f,last()))
-      if(panels.every(q=>q.v.paused))finishSegment()
+      if(f>last()){
+        clearTimeout(hold)
+        hold=null
+        seek(p,last())
+        return
+      }
+      if(p===master)timeline(f)
+      if(hold==null&&panels.every(q=>q.frame===last()))hold=setTimeout(()=>{pause();done()},1000/fps/rate)
       return
     }
+    if(p.v.paused||p.v.seeking||p.v.readyState<2)return
     p.voice?.sync()
-    if(p!==master)return
-    timeline(Math.min(f,last()))
-    for(const other of panels){
-      if(other===master||other.v.seeking||other.v.paused||other.v.ended)continue
-      if(f>=other.clip.n-1){
-        other.v.pause()
-        seek(other,f)
-      }else if(Math.abs(other.v.currentTime-p.v.currentTime)>2/fps){
-        other.v.currentTime=p.v.currentTime
-      }
-    }
+    if(!p.old&&panels.length===2)align(p.v)
+    if(p===master)timeline(f)
   }
   function start(replay=false){
     if(!master)return
@@ -149,8 +147,15 @@ window.ReviewFilms=(()=>{
         raf=requestAnimationFrame(launch)
         return
       }
-      for(const p of panels){
-        if(frame>=p.clip.n-1)continue
+      const latest=panels.at(-1)
+      const from=latest.v.currentTime, startFrame=frame
+      function begin(p){
+        if(ticket!==run||startFrame>=p.clip.n-1)return
+        // 声音设备冷启动时，playing 事件比有声窗的时钟早到。
+        if(p.old&&!latest.v.muted&&!latest.v.paused&&latest.v.currentTime===from){
+          raf=requestAnimationFrame(()=>begin(p))
+          return
+        }
         p.v.playbackRate=rate
         p.v.play().catch(error=>{
           if(ticket!==run||error.name==='AbortError')return
@@ -163,6 +168,8 @@ window.ReviewFilms=(()=>{
           }
         })
       }
+      begin(latest)
+      if(panels.length===2)begin(panels[0])
       if(!master.v.requestVideoFrameCallback){
         const follow=()=>{
           if(ticket!==run)return
@@ -189,9 +196,11 @@ window.ReviewFilms=(()=>{
     v.onerror=()=>fail(p,'这段片还没有打开，请换一场。')
     v.onended=()=>{
       if(!running)return
+      if(!p.old&&panels.length===2)panels[0].v.playbackRate=rate
       mark(p,p.clip.n-1,true)
       if(p===master){
         pause()
+        for(const q of panels)if(q.frame!==q.clip.n-1)seek(q,last())
         timeline(last())
         readout(last())
         done()

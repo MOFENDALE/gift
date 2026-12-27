@@ -6,8 +6,12 @@
 |---|---|
 |[v60.csv](v60.csv)|V6.0 六款各 48 条，288 条 32,706 格。含短版入院 90 格，表内实际读取两次，独立动作数不重复计。|
 |[daily.csv](daily.csv)|V6.1 六款各 24 条，144 条 14,694 格。包含新增点按与收礼、十一条回正、[接缝补片](../seams/README.md)及关联对照。其他直引旧片见上一行。|
-|[shows.csv](shows.csv)|迎面换步后，重新解码六场 2,760 格透明片的峰值表。见[迎面](../review.html#stride/gold)、[转面](../review.html#turn/red)、[闭眼前后](eyes.webp)与[腕趾、颈根和信件](../review.html#repair/red)。|
+|[shows.csv](shows.csv)|换重及侧转收边后，重新解码六场新 30 帧共 2,760 格。见[迎面](../review.html#stride/gold)、[转面](../review.html#turn/red)、[闭眼前后](eyes.webp)与[腕趾、颈根和信件](../review.html#repair/red)。|
 |[contacts.csv](../seams/contacts.csv)|五款各十组首尾或转向交接，另记脸窗像素变化。|
+
+## 原生半拍
+
+[快动作审片](../tempo/index.html#black)在 30 拍刻度下保留半格。运行 [turns.py](turns.py) 时，除画笔边界外，另按六只的实际转头速度取样。把头心、倾角和倍率对齐后，分别量远眼下沿、鼻梁和须根的轮廓，避免微角测试通过，实际一拍仍收掉一整片脸颊。比较三档片源、挂饰轨迹和音频用 [tempo.compare](../tempo/compare.py)，体积、峰值和重建步骤见[同拍复验](../tempo/README.md)。
 
 ## 迎面与换重
 

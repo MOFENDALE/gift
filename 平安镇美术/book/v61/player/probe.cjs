@@ -1,6 +1,7 @@
 // 由 measure.cjs 装在独立的测试页，产品不加载。只记录元数据，计时期间不读回画布。
-module.exports = function probe({route,inputs}) {
+module.exports = function probe({route,inputs,fps=30}) {
   const stage=document.getElementById('stage')
+  const readTick=()=>Number(stage.dataset.tick??stage.dataset.frame)
   const phone=document.getElementById('phone')
   const start=performance.now()
   const ms=n=>Math.round(n*100)/100
@@ -83,48 +84,57 @@ module.exports = function probe({route,inputs}) {
       draws=0
     }
     function change(){
-      const {clip:key,frame}=node.dataset
+      const {clip:key}=node.dataset
       const v=members.find(el=>el.style.visibility==='visible')
       if(!v || closed)return
+      const frame=readTick()
+      if(fps===60 && (node.dataset.tick==null || Math.floor(frame/2)!==+node.dataset.frame))
+        data.errors.push('60 帧与产品进度不符 '+frame)
       if(v!==visible){
         visible=v
         if(!/^(exit|watch|quiet|chase)\d+$/.test(key))ordinal++
         clip=LionFilms.get(lion,key==='idle' && v.src.endsWith('/intro.webm')?'intro':key)
+        if(fps===60){
+          const track=Tempo61[lion]
+          clip={src:'tempo/'+lion+'.webm',n:track.length,track}
+        }
         const src=v.getAttribute('src')
         if(new URL(clip.src,location.href).href!==v.src)data.errors.push('片源 '+src)
         current={lion,key,n:clip.n,src,show:now(),samples:[],layerMismatch:[],sync:[],media:[]}
         if(key==='greet'){
           const cut=window.Shows61?.[lion]??{appear:171,catch:322,drop:478,open:clip.n-1}
           current.marks={appear:cut.appear,catch:cut.catch,endLine:cut.endLine,drop:cut.drop,open:cut.open}
+          if(fps===60)for(const name in current.marks)
+            current.marks[name]=current.marks[name]*2+(name==='endLine'?1:0)
         }
         data.clips.push(current)
         // 隐藏预载的 F000 只在换片后记为可见，不算入该片原速间隔。
         if(first.get(v)?.src===v.currentSrc)current.prepared=first.get(v).sample
         first.delete(v)
       }
-      checkLayer(+frame)
-      current.published=+frame
+      checkLayer(frame)
+      current.published=frame
       const input=inputs?.[ordinal]
-      if(input && !current.intent && +frame>=input.at && key===input.key){
-        current.intent={kind:input.kind,frame:+frame,t:now()}
+      if(input && !current.intent && frame>=input.at && key===input.key){
+        current.intent={kind:input.kind,frame,t:now()}
         mark('request',current.intent)
         api.react(input.kind)
       }
     }
     const members=videos()
     const observer=new MutationObserver(change)
-    observer.observe(stage,{attributes:true,attributeFilter:['data-frame','data-clip']})
+    observer.observe(stage,{attributes:true,attributeFilter:['data-frame','data-tick','data-clip']})
     for(const v of members) {
       for(const name of ['play','playing','pause','waiting','ended','volumechange','seeking','seeked']){
         v.addEventListener(name,()=>{
           if(closed || visible!==v)return
-          current.media.push([name,now(),Math.round(v.currentTime*30),v.muted])
+          current.media.push([name,now(),Math.round(v.currentTime*fps),v.muted])
           if(name==='ended'){current.ended=now();quality(current,v)}
         })
       }
       function frame(_,m){
         if(closed)return
-        const f=Math.round(m.mediaTime*30), t=now()
+        const f=Math.round(m.mediaTime*fps), t=now()
         const sample=[f,t,m.presentedFrames,ms(m.presentationTime-start),
           ms(m.expectedDisplayTime-start),v.getVideoPlaybackQuality().droppedVideoFrames]
         if(f===0 && v!==visible)first.set(v,{src:v.currentSrc,sample})
@@ -144,8 +154,8 @@ module.exports = function probe({route,inputs}) {
           }
           // 本次合成前对照已发布帧。避免将回调注册顺序误算为叠层滞后。
           requestAnimationFrame(()=>{
-            if(!closed && current===r && +stage.dataset.frame!==f)
-              r.sync.push([f,+stage.dataset.frame,now()])
+            if(!closed && current===r && readTick()!==f)
+              r.sync.push([f,readTick(),now()])
           })
         }
         ids.set(v,v.requestVideoFrameCallback(frame))
@@ -172,5 +182,5 @@ module.exports = function probe({route,inputs}) {
   new MutationObserver(()=>mark('view',phone.dataset.view)).observe(phone,{attributes:true,attributeFilter:['data-view']})
   const modern=!!window.Shows61
   new MutationObserver(()=>mark('cord',[modern?stage.dataset.line==='on':stage.classList.contains('cord'),
-    Number(stage.dataset.frame)])).observe(stage,{attributes:true,attributeFilter:[modern?'data-line':'class']})
+    readTick()])).observe(stage,{attributes:true,attributeFilter:[modern?'data-line':'class']})
 }

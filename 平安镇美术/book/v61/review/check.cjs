@@ -52,17 +52,21 @@ async function review(p,{check,hit,touch,partial}){
   if(steps){
     // 核对每次绘屏，不等 seek 完成后才检查。挂点从两版原表反查实际所用的帧。
     await p.evaluate(()=>{
-      const indices=new Map()
-      for(const lib of [OldFilms,LionFilms])lib.get('red','greet').track.forEach((r,f)=>indices.set(r[4],f))
+      const indices=[OldFilms,LionFilms].map(lib=>new Map(lib.get('red','greet').track.map((r,f)=>[r[4],f])))
       const bands=Ornaments.bands
       Ornaments.bands=(ctx,t,...rest)=>{
-        ctx.canvas.pins=indices.get(t)
+        ctx.canvas.pins=indices[ctx.canvas.closest('figure').id==='previous'?0:1].get(t)
         return bands(ctx,t,...rest)
       }
     })
+    const at=async f=>{
+      await exact(f)
+      const tick=await $('#latest video').evaluate(v=>Math.floor(v.currentTime*30))
+      assert.equal(tick,Math.min(f,shows[0].n-1),'新版定格时钟')
+    }
     await click('#dress')
     await seek(201)
-    await exact(201)
+    await at(201)
     await p.evaluate(()=>{
       const clips=[...document.querySelectorAll('#frames figure')].map(box=>({
         v:box.querySelector('video'),label:box.querySelector('output'),canvas:box.querySelector('canvas')
@@ -86,12 +90,13 @@ async function review(p,{check,hit,touch,partial}){
     const expected=[201,202,203,202,201,202,203,204,205,204,203,202,203]
     // F203 途中也会经过，等两窗均完整走完再验顺序。
     await p.waitForFunction(n=>probe.shown.every(a=>a.length>=n),expected.length)
-    await exact(203)
+    await at(203)
     for(const frames of await p.evaluate(()=>probe.shown))assert.deepEqual(frames,expected)
     for(const rate of ['.25','.5']){
       await click('[data-rate="'+rate+'"]')
       await click('#play')
       await p.waitForFunction(()=>document.querySelector('#previous video').decoded>=213)
+      assert.equal(await $('#latest video').evaluate(v=>v.playbackRate),+rate,'新版须保持所选速度')
       await p.evaluate(()=>{
         const clips=[...document.querySelectorAll('#frames figure')].map(box=>({
           video:box.querySelector('video'),layer:box.querySelector('canvas')
@@ -103,11 +108,11 @@ async function review(p,{check,hit,touch,partial}){
         probe.frozen=()=>clips.every(({video,layer},i)=>video.decoded!==before[i].f||
           read(layer).every((x,j)=>x===before[i].pixels[j]))
       })
-      await exact(+await $('#scrub').inputValue())
+      await at(+await $('#scrub').inputValue())
       assert(await p.evaluate(()=>probe.frozen()),'解码暂停后挂饰不得在原帧重置')
       if(rate==='.25')await check('pause',true)
       await seek(201)
-      await exact(201)
+      await at(201)
     }
     // 排着的步进不应把拖动到的新位置又带回去。
     await p.evaluate(()=>{
@@ -117,10 +122,10 @@ async function review(p,{check,hit,touch,partial}){
       bar.value=220
       bar.dispatchEvent(new Event('input'))
     })
-    await exact(220)
+    await at(220)
     for(const f of [448,449,450,451,449,448]){
       await seek(f)
-      await exact(f)
+      await at(f)
     }
     await check('step',true)
     const {ticks,wrong}=await p.evaluate(()=>{
@@ -189,6 +194,12 @@ async function review(p,{check,hit,touch,partial}){
     await check('daily-pink',true)
     return
   }
+  if(full)await p.evaluate(()=>{
+    window.finals=[]
+    const v=document.querySelector('#latest video')
+    v.addEventListener('ended',()=>finals.push([v.getAttribute('src'),Math.round(v.currentTime*30),
+      v.getVideoPlaybackQuality().droppedVideoFrames]),{capture:true})
+  })
   for(const [i,shot] of shows.entries()){
     if(!partial)assert.notEqual(shot.old,shot.src,'仍沿用旧场 '+shot.id)
     assert.equal(shot.track,shot.n)
@@ -218,6 +229,11 @@ async function review(p,{check,hit,touch,partial}){
     }
   }
   await p.waitForFunction(()=>document.querySelector('#latest video').ended,null,{timeout:35000})
+  if(full){
+    const results=await p.evaluate(()=>finals)
+    assert.deepEqual(results.map(r=>r.slice(0,2)),shows.map(s=>[s.src,s.n]),'六场须逐场播到片尾')
+    console.log('六场原速连映，浏览器各场掉帧数',results.map(r=>r[2]).join('/'))
+  }
   assert.equal(await $('#scrub').inputValue(),await $('#scrub').getAttribute('max'))
   await click('#audio')
   await select('compare')

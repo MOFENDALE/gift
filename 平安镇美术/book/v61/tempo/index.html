@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102e2c">
+  <title>快动作审片 · 六狮迎春</title>
+  <link rel="stylesheet" href="bench.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="../../v57/marks/A.svg" alt="平安镇">
+    <h1>快动作审片</h1>
+    <nav aria-label="其他入口">
+      <a href="../review.html">演出审片</a>
+      <a href="../index.html?fps=60#choose">体验 60 帧 ↗</a>
+    </nav>
+  </header>
+  <div class="desk">
+    <nav id="cast" aria-label="选择醒狮"></nav>
+    <section class="viewer" aria-labelledby="title">
+      <div class="head">
+        <h2 id="title"><span id="name"></span><span id="show"></span></h2>
+        <div id="sources" role="group" aria-label="同一时刻切换片源">
+          <button data-src="before" title="5b470df · 旧版 30 帧">旧 30</button>
+          <button data-src="now" title="新版 30 帧">新 30</button>
+          <button data-src="native" title="原生 60 帧" aria-pressed="true">原生 60</button>
+        </div>
+      </div>
+      <button id="stage" aria-label="播放或暂停">
+        <video muted playsinline preload="auto" disablepictureinpicture></video>
+        <span id="notice" role="status" hidden></span>
+      </button>
+      <div class="readout">
+        <span>基准 <output id="frame" for="scrub" aria-live="off"></output></span>
+        <span>片帧 <output id="sourceFrame" aria-live="off"></output></span>
+        <output id="time" aria-live="off"></output>
+      </div>
+      <div class="timeline">
+        <div id="marks" aria-hidden="true"></div>
+        <input id="scrub" type="range" min="0" max="1" value="0" aria-label="定位时间">
+      </div>
+      <div class="controls">
+        <button id="prev" aria-label="上一帧" title="上一帧（←）">
+          <svg viewBox="0 0 20 20"><path d="M3 3h2v14H3zM17 3 7 10l10 7z"/></svg>
+        </button>
+        <button id="play" aria-label="播放" title="播放或暂停（空格）">
+          <svg viewBox="0 0 20 20"><path id="glyph" d="M5 2 18 10 5 18Z"/></svg>
+        </button>
+        <button id="next" aria-label="下一帧" title="下一帧（→）">
+          <svg viewBox="0 0 20 20"><path d="M15 3h2v14h-2zM3 3l10 7-10 7z"/></svg>
+        </button>
+        <button id="restart">重播</button>
+        <div id="rates" role="group" aria-label="播放速度">
+          <button data-rate=".25">¼×</button>
+          <button data-rate=".5">½×</button>
+          <button data-rate="1" aria-pressed="true">原速</button>
+        </div>
+      </div>
+      <p class="hint">基准按 30 帧计，.5 为两帧之间。<span>片帧按当前版本计。</span></p>
+    </section>
+    <section class="cues" aria-labelledby="cueTitle">
+      <h2 id="cueTitle">动作定位</h2>
+      <p>点动作提前 0.8 秒原速连看</p>
+      <div id="jumps"></div>
+    </section>
+  </div>
+  <footer>
+    <span>单窗 · 静音 · 无挂饰</span>
+    <span>旧 30　5b470df</span>
+    <span class="keys">空格　播放 / 暂停　　 ← →　逐帧　　 1 / 2 / 3　切版</span>
+  </footer>
+</main>
+<script src="../shows.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

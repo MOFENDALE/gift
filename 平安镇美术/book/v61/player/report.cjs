@@ -7,7 +7,8 @@ function stats(values){
   return {p95:rank(.95),p99:rank(.99),max:a.at(-1)}
 }
 module.exports=function report(d,series) {
-  const intervals=[],submits=[],callbackLag=[],all=[],switches=[]
+  const limit=1500/(d.fps||30)
+  const intervals=[],submits=[],callbackLag=[],all=[],switches=[],joins=[]
   const clips=d.clips.map((r,i)=>{
     const {media}=r
     const s=r.prepared?[r.prepared,...r.samples]:r.samples
@@ -30,7 +31,7 @@ module.exports=function report(d,series) {
       if(f===a)same++
       coalesced+=Math.max(0,n-c-1)
       unobserved+=Math.max(0,f-a-1)
-      if(type || callback>=50 || submit>=50 || f!==a+1 || n!==c+1 || dropped>q)
+      if(type || callback>=limit || submit>=limit || f!==a+1 || n!==c+1 || dropped>q)
         exceptions.push({from:a,to:f,callback,submit,type,presented:n-c,drops:dropped-q})
       if(type!=='pause')all.push(a===0?ms(t-r.show):callback)
       if(type)continue
@@ -40,6 +41,10 @@ module.exports=function report(d,series) {
     intervals.push(...times)
     submits.push(...gaps)
     const firstMove=s.find(v=>v[0]>0)
+    // 两片接点同姿，F000 可能在后台早已提交。只比较同次挂载的旧片最后回调和新片首动。
+    const join=handoff!==null && firstMove ? {from:prev[0],to:firstMove[0],
+      callback:ms(firstMove[1]-prev[1]),submit:ms(firstMove[3]-prev[3])}:null
+    if(join)joins.push(join.submit)
     const action=d.events.filter(e=>e[1]<=r.show&&['click','enter','pointerup','pointerdown'].includes(e[0])).at(-1)
     const landmarks={}
     for(const [label,f] of Object.entries(r.marks||{})){
@@ -50,7 +55,7 @@ module.exports=function report(d,series) {
       prepared:r.prepared?ms(r.show-r.prepared[1]):0,
       firstMove:firstMove&&ms(firstMove[1]-r.show),actionToShow:action&&ms(r.show-action[1]),
       playToMove:firstMove&&play&&ms(firstMove[1]-play),
-      transition:handoff,callback:stats(times),submit:stats(gaps),
+      transition:handoff,join,callback:stats(times),submit:stats(gaps),
       same,coalesced,unobserved,dropped:r.dropped,sync:r.sync.length,layer:r.layerMismatch.length,exceptions}
   })
   const replies=[]
@@ -68,8 +73,8 @@ module.exports=function report(d,series) {
   const total={clips:clips.length,seen:sum('seen'),dropped:sum('dropped'),same:sum('same'),
     coalesced:sum('coalesced'),unobserved:sum('unobserved'),sync:sum('sync'),layer:sum('layer'),
     callback:stats(intervals),submit:stats(submits),callbackLag:stats(callbackLag),
-    withStart:stats(all),transition:stats(switches)}
-  if(series)for(const [name,list] of Object.entries({intervals,submits,callbackLag,all,switches}))
+    withStart:stats(all),transition:stats(switches),joinSubmit:stats(joins)}
+  if(series)for(const [name,list] of Object.entries({intervals,submits,callbackLag,all,switches,joins}))
     (series[name]??=[]).push(...list)
   return {total,clips,replies}
 }
@@ -85,16 +90,22 @@ if(require.main===module){
     for(const file of readdirSync(join(root,folder)).filter(s=>/^\d+-\d+\.json$/.test(s))){
       const d=JSON.parse(readFileSync(join(root,folder,file),'utf8'))
       const temp=d.hot?'热':'冷'
-      const key=d.suite==='greet'?d.suite+temp:d.suite
+      const key=d.suite==='greet'?d.suite+temp+(d.fps===60?'60fps':''):d.suite
       if(!groups.has(key))groups.set(key,{series:{},runs:[]})
       const group=groups.get(key)
       const summary=module.exports(d,group.series)
       const {clips,total:t}=summary
       group.runs.push(t)
       const first=clips[0]
-      const outliers=clips.flatMap(r=>r.exceptions.filter(v=>!v.type)
-        .map(v=>(r.key==='greet'?'':r.key)+' F'+v.from+'→'+v.to+' '+v.callback+'/'+v.submit))
-      const title=[d.suite,d.lion,d.wear,d.sound,d.viewport.width,d.round+temp].join(' ')
+      const outliers=clips.flatMap(r=>{
+        const rows=r.exceptions.filter(v=>!v.type)
+          .map(v=>(r.key==='greet'?'':r.key)+' F'+v.from+'→'+v.to+' '+v.callback+'/'+v.submit)
+        const j=r.join
+        if(d.suite==='path' && j && (j.to!==1 || j.submit>=50 || j.callback>=50))
+          rows.unshift('接 '+r.key+' F'+j.to+' '+j.callback+'/'+j.submit)
+        return rows
+      })
+      const title=[d.suite,d.lion,d.wear,d.sound,d.viewport.width,d.round+temp,(d.fps||30)+'fps'].join(' ')
       rows.push([title,t.seen,t.dropped,t.unobserved,t.coalesced,t.same,t.sync,t.layer,
         first.actionToShow,first.firstMove,t.callback?.p95,t.callback?.p99,t.callback?.max,t.submit?.max,
         outliers.join('、')||'—'])

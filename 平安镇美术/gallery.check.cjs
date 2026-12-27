@@ -79,10 +79,20 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   // 各期共用首映样式，按作品地址验证入口，保留原有历史画册回归。
-  for (const href of ['book/v61/index.html', 'book/v61/review.html#daily', 'book/v61/review.html#compare',
+  for (const href of ['book/v61/tempo/index.html#gold', 'book/v61/index.html?fps=60#choose',
+    'book/v61/index.html', 'book/v61/review.html#daily', 'book/v61/review.html#compare',
     'book/v61/review.html#blind', 'book/v58/album.html', 'book/v57/index.html']) {
     assert(await page.locator(`.hero a[href="${href}"]`).isVisible(), href)
   }
+  await page.locator('.hero a[href="book/v61/index.html?fps=60#choose"]').click()
+  await page.locator('[data-go="try:gold"]').click()
+  await page.locator('[data-go="audition"]').click()
+  await page.waitForFunction(() => {
+    const s = document.getElementById('stage')
+    return s.dataset.clip === 'greet' && +s.dataset.tick >= 3
+  })
+  assert.equal(await page.locator('#stage video').getAttribute('src'), 'tempo/gold.webm')
+  await page.goto(album)
   await page.locator('.hero a[href="book/v61/review.html"]').click()
   await page.locator('#cast button').first().waitFor()
   assert.equal(await page.locator('#cast button').count(), 6)

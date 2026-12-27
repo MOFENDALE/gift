@@ -43,6 +43,10 @@
     const events=new AbortController()
     const listen=(el,name,fn)=>el.addEventListener(name,fn,{signal:events.signal})
     const interactive=mode==='home'||mode==='trial'
+    let opening=!interactive && mode!=='still' && LionFilms.has(lion,mode) ? LionFilms.get(lion,mode) : null
+    const track=mode==='greet' && window.Tempo61?.[lion]
+    const fps=Array.isArray(track) && track.length===opening?.n*2 ? 60 : 30
+    if(fps===60) opening={...opening,src:'tempo/'+lion+'.webm',n:track.length,track}
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
     const stage=document.createElement('div')
     stage.style.cssText=layer+'transform-origin:50% 89.3%;'
@@ -120,10 +124,13 @@
       painted=worn.some(i=>i!==-1)
       if (painted) Ornaments.bands(ctx,clip.track[f][4],worn,dt)
     }
-    function publish(frame) {
-      const elapsed=frame-current.f
-      current.f=frame
-      container.dataset.frame=frame
+    function publish(tick) {
+      const elapsed=tick-current.f
+      current.f=tick
+      // 专场可用原生 60 帧。佩带逐样本绘制，产品进度和收线仍按原 30 帧编号。
+      const frame=fps===60?Math.floor(tick/2):tick
+      if(fps===60)container.dataset.tick=tick
+      if(fps===30 || +container.dataset.frame!==frame)container.dataset.frame=frame
       if(current.key==='greet'){
         voice?.sync()
         // 夹住信后吊绳仍在回收，画外接线要保持到片内绳尾离开的末格。
@@ -136,7 +143,7 @@
         }
       }
       frameStage()
-      draw(elapsed>0 ? Math.min(.08,elapsed/30) : 0)
+      draw(elapsed>0 ? Math.min(.08,elapsed/fps) : 0)
     }
     function notify(key) {
       if (dead || missing.has(key)) return
@@ -243,7 +250,7 @@
       canvas.style.visibility='visible'
       v.style.visibility='visible'
       v.muted=mode!=='greet'||muted
-      if(mode==='greet' && window.LionVoice && clip.src==='films/'+lion+'/greet.webm'){
+      if(mode==='greet' && window.LionVoice && (fps===60 || clip.src==='films/'+lion+'/greet.webm')){
         voice=window.LionVoice.attach(v,'films/'+lion+'/voice.webm',{onBlocked(){
           muted=true
           container.dispatchEvent(new Event('lionmuted'))
@@ -308,7 +315,7 @@
       if (job.first && v.requestVideoFrameCallback) {
         const id=v.requestVideoFrameCallback((_,meta)=>{
           if (dead || stopped || job!==next && job!==current) return
-          job.presented=Math.round(meta.mediaTime*30)===0
+          job.presented=Math.round(meta.mediaTime*fps)===0
           ready()
         })
         events.signal.addEventListener('abort',()=>v.cancelVideoFrameCallback(id),{once:true})
@@ -371,7 +378,7 @@
       frameRequest=0
       if (dead || waiting || stopped) return
       const {v,clip,key}=current
-      const frame=Math.min(clip.n-1,Math.round((meta?.mediaTime??v.currentTime)*30))
+      const frame=Math.min(clip.n-1,Math.round((meta?.mediaTime??v.currentTime)*fps))
       if (suspended()) {
         if (meta && frame!==current.f) publish(frame)
         return
@@ -508,14 +515,13 @@
       }
       stage.remove()
       mounted.delete(container)
-      for (const k of ['clip','frame','lion','line']) delete container.dataset[k]
+      for (const k of ['clip','frame','tick','lion','line']) delete container.dataset[k]
     }
     const api={destroy,react,pause,play(){paused=false;resume()},
       mute,
       dress(value){ if (!dead) { wear=outfit(value);draw() } }}
     mounted.set(container,api)
     container.dataset.lion=lion
-    const opening=!interactive && mode!=='still' && LionFilms.has(lion,mode) ? LionFilms.get(lion,mode) : null
     if (opening) current={key:mode,clip:opening,f:0}
     container.dataset.clip=current.key
     poster.onload=()=>{ canvas.style.visibility='visible' }

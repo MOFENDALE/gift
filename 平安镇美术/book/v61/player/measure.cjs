@@ -1,5 +1,5 @@
 // node measure.cjs [--baseline] [--suite greet|path|touch|exits|switch] [--lion red] [--wear=142]
-//   [--sound on|off|toggle] [--rounds 2] [--hot 1] [--loops 1] [--desktop] [--out 目录]
+//   [--sound on|off|toggle] [--fps 30|60] [--rounds 2] [--hot 1] [--loops 1] [--desktop] [--out 目录]
 'use strict'
 const assert=require('node:assert/strict')
 const {mkdirSync,writeFileSync}=require('node:fs')
@@ -12,7 +12,7 @@ const report=require('./report.cjs')
 const {values:p}=parseArgs({options:{
   ...Object.fromEntries(['baseline','desktop','final'].map(k=>[k,{type:'boolean',default:false}])),
   ...Object.fromEntries(Object.entries({suite:'greet',lion:'red',wear:'142',sound:'on',
-    rounds:'2',hot:'1',loops:'1',out:process.env.LION_PROOF}).map(([k,v])=>[k,{type:'string',default:v}]))
+    fps:'30',rounds:'2',hot:'1',loops:'1',out:process.env.LION_PROOF}).map(([k,v])=>[k,{type:'string',default:v}]))
 }})
 for(const k of ['rounds','hot','loops']){
   assert(/^\d+$/.test(p[k])&&+p[k]>=(k==='hot'?0:1),k)
@@ -22,11 +22,14 @@ assert(/^[0-7-]{3}$/.test(p.wear))
 assert(['red','black','gold','white','jade','pink'].includes(p.lion))
 assert(['on','off','toggle'].includes(p.sound))
 assert(['greet','path','touch','switch','exits'].includes(p.suite))
+assert(p.fps==='30' || p.fps==='60' && p.suite==='greet' && !p.baseline,'60 帧只用于 V6.1 专场')
+const fps=Number(p.fps)
+const sampleAttr=fps===60?'data-tick':'data-frame'
 assert(p.out && isAbsolute(p.out),'请用 --out 指定库外绝对目录')
 const outside=relative(resolve(__dirname,'../../../..'),p.out)
 assert(isAbsolute(outside)||outside.startsWith('..'+sep),'测量记录请放在工程外')
 const version=p.baseline?'v60':'v61'
-const url=pathToFileURL(resolve(__dirname,'..','..',version,'index.html')).href
+const url=pathToFileURL(resolve(__dirname,'..','..',version,'index.html')).href+(fps===60?'?fps=60':'')
 const route='meet right walk brake turn dash halt right run brake hop home sit up settle stretch chase'.split(' ')
 const chain=Array.from({length:p.loops},()=>route).flat()
 // 固定前置动作，触发点调用公开 react。回应动作由本狮当时的 Mind 决定。
@@ -43,7 +46,7 @@ const script={
   exits:{route:'pet idle tap pet meet quiet hello watch petface home chase tap'.split(' '),inputs}
 }
 const viewport=p.desktop?{width:1366,height:768}:{width:390,height:844}
-const tag=[version,p.suite,p.lion,p.wear,p.sound,viewport.width].join('-')
+const tag=[version,p.suite,p.lion,p.wear,p.sound,viewport.width].join('-')+(fps===60?'-60fps':'')
 const out=resolve(p.out,tag)
 mkdirSync(out,{recursive:true})
 
@@ -57,7 +60,11 @@ async function run(page,round,hot,errors){
   },[key,n])
   if(!hot){
     await page.goto(url+'#public/2028',{waitUntil:'load'})
-    await page.evaluate(probe,script[p.suite]||{route:[]})
+    if(fps===60)assert(await page.evaluate(id=>{
+      const track=window.Tempo61?.[id]
+      return Array.isArray(track) && track.length===LionFilms.get(id,'greet').n*2
+    },p.lion),'缺少本狮 60 帧轨迹')
+    await page.evaluate(probe,{route:[],...script[p.suite],fps})
     await page.evaluate(({lion,wear})=>{
       const S=TownStore
       S.choose(lion,lion==='red'?'owned':'single')
@@ -119,20 +126,21 @@ async function run(page,round,hot,errors){
         await frame('greet',70)
         await page.evaluate(()=>{meter.mark('pause');meter.actor.pause()})
       }else{
-        await page.evaluate(()=>{meter.pauseAt=70})
+        await page.evaluate(f=>{meter.pauseAt=f},70*fps/30)
         await when(()=>meter.pauseAt===0)
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
         const pauseFrame=await page.evaluate(()=>meter.data.events.findLast(e=>e[0]==='pause')[2])
-        assert.equal(await page.locator('#stage').getAttribute('data-frame'),String(pauseFrame))
+        assert.equal(await page.locator('#stage').getAttribute(sampleAttr),String(pauseFrame))
       }
-      const t=await page.locator('#stage').getAttribute('data-frame')
+      const t=await page.locator('#stage').getAttribute(sampleAttr)
       await page.waitForTimeout(350)
-      assert.equal(await page.locator('#stage').getAttribute('data-frame'),t)
+      assert.equal(await page.locator('#stage').getAttribute(sampleAttr),t)
       await page.evaluate(()=>{meter.mark('resume');meter.actor.play()})
     }
     const n=await page.evaluate(l=>lengths[l],p.lion)
     await when(()=>document.getElementById('showNext')?.textContent==='展开年信',null,n*1000/30+15000)
     assert.equal(await page.locator('#stage').getAttribute('data-frame'),String(n-1))
+    assert.equal(await page.locator('#stage').getAttribute('data-tick'),fps===60?String(2*n-1):null)
     // 读布局放在计时结束之后，保留实际取景的版次依据。
     await page.evaluate(()=>{
       const w=id=>document.getElementById(id)?.getBoundingClientRect().width
@@ -214,7 +222,7 @@ async function run(page,round,hot,errors){
       elapsed:Math.round(performance.now()-start)}
   },stamp)
   if(p.suite==='path')data.clips=data.clips.slice(0,chain.length+1)
-  const result={version,round,hot,viewport,browser:page.context().browser().version(),final:p.final,
+  const result={version,round,hot,viewport,fps,browser:page.context().browser().version(),final:p.final,
     date:new Date().toISOString(),suite:p.suite,lion:p.lion,wear:p.wear,sound:p.sound,...data}
   const name=join(out,round+'-'+hot)
   writeFileSync(name+'.json',JSON.stringify(result))

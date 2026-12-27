@@ -42,7 +42,10 @@ module.exports=async(p,{check,hit,click,select,seek,exact,partial,full,shows})=>
     window.pinErrors=[]
     window.oldAudible=false
     window.flash=[]
+    window.liveSeeks=[]
+    window.steady=[]
     const previous=document.querySelector('#previous video')
+    const scrub=document.querySelector('#scrub')
     for(const event of ['volumechange','playing']){
       previous.addEventListener(event,()=>{if(!previous.muted)window.oldAudible=true})
     }
@@ -58,8 +61,15 @@ module.exports=async(p,{check,hit,click,select,seek,exact,partial,full,shows})=>
     }
     for(const v of document.querySelectorAll('#frames video')){
       v.shown=[]
+      v.addEventListener('seeking',()=>{
+        if(!v.paused)liveSeeks.push([location.hash,v.closest('figure').id,+v.dataset.frame])
+      })
       const watch=(t,m)=>{
         v.shown.push(Math.round(m.mediaTime*30))
+        if(v!==previous&&!v.paused&&!previous.paused&&!v.seeking&&!previous.seeking&&
+           v.shown.at(-1)>+scrub.min+15&&v.shown.at(-1)<+scrub.max-5){
+          steady.push(Math.abs(v.currentTime-previous.currentTime)*30)
+        }
         if(!m.mediaTime&&+document.querySelector('#scrub').min&&getComputedStyle(v.parentElement).opacity!=='0'){
           flash.push(location.hash)
         }
@@ -86,6 +96,7 @@ module.exports=async(p,{check,hit,click,select,seek,exact,partial,full,shows})=>
     return v.muted&&a?.getAttribute('src')==='films/gold/voice.webm'&&!a.paused&&!a.muted&&
       a.readyState>=2&&Math.abs(a.currentTime-v.currentTime)<.1
   })
+  await p.waitForFunction(()=>steady.length>=30)
   await pause()
   await p.waitForFunction(()=>lastVoice.paused)
   await click('#audio')
@@ -160,6 +171,11 @@ module.exports=async(p,{check,hit,click,select,seek,exact,partial,full,shows})=>
   }
   await p.waitForFunction(()=>!ReviewFilms.playing,null,{timeout:20000})
   await exact(old.black.open)
+  assert.deepEqual(await p.evaluate(()=>liveSeeks.slice(0,5)),[],'双窗顺播中不可跳帧追赶')
+  const gaps=await p.evaluate(()=>steady.sort((a,b)=>a-b))
+  const quantile=q=>gaps[Math.ceil(q*gaps.length)-1]
+  console.log('双窗稳态时钟差，样本',gaps.length,'中位 / P95 格',quantile(.5).toFixed(2),quantile(.95).toFixed(2))
+  assert(quantile(.5)<=1.25,'双窗稳态时钟差中位数超过校正起点')
   assert.equal(await p.evaluate(()=>oldAudible),false,'原步窗不可开声')
   assert.deepEqual(await p.evaluate(()=>flash),[],'切入选段时不得闪现 F000')
   await click('#audio')

@@ -17,7 +17,7 @@ module.exports = async function lifecycle(source,Mind) {
     getContext(...args) { this.contextArgs=args; return {clearRect(){}} }
     requestVideoFrameCallback(f) { this.tick=f; return 1 }
     cancelVideoFrameCallback() { this.tick=null }
-    frame(f) { const callback=this.tick;this.tick=null;callback(0,{mediaTime:f/30}) }
+    frame(f,fps=30) { const callback=this.tick;this.tick=null;callback(0,{mediaTime:f/fps}) }
     play() { this.paused=false;return Promise.resolve() }
     pause() { this.paused=true }
     load() { this.readyState=0;this.currentTime=0 }
@@ -28,9 +28,9 @@ module.exports = async function lifecycle(source,Mind) {
   let audio
   document.createElement=tag=>tag==='audio'?(audio=new Element()):new Element()
   class Size { observe() {} disconnect() {} }
-  let reduced=false, last, ends=0
+  let reduced=false, last, delta, ends=0
   const api=Object.assign(new EventTarget(),{Mind61})
-  const pen={bands(_,track,wear) { last={track,wear} }}
+  const pen={bands(_,track,wear,dt) { last={track,wear};delta=dt }}
   const frames=new Map()
   let time=0, id=0
   function paint(gap=16,lag=0) {
@@ -88,6 +88,7 @@ module.exports = async function lifecycle(source,Mind) {
     a.frame(84)
     assert(!a.paused && b.paused)
     a.frame(85)
+    assert(b.paused,'仅有首帧时仍要等合成')
     paint()
     const key=host.dataset.clip
     const clip=LionFilms.get(lion,key)
@@ -148,9 +149,18 @@ module.exports = async function lifecycle(source,Mind) {
   start(face)
   face.frame(38)
   side.ready()
+  side.readyState=4
+  face.frame(49)
+  assert(!face.paused && side.paused && host.dataset.clip==='meet','预读不得提早交接')
   face.frame(50)
-  paint()
   assert.equal(host.dataset.clip,'right')
+  assert(face.paused && side.paused && frames.size===1,'已缓冲也先合成首姿，不能抢播')
+  assert.equal(+host.dataset.frame,0)
+  assert.deepEqual(last,{track:LionFilms.get('black','right').track[0][4],wear})
+  paint()
+  assert(!side.paused)
+  side.frame(1)
+  assert.equal(+host.dataset.frame,1)
   side.frame(36)
   const scale=Number(host.children.at(-1).style.transform.match(/scale\(([^)]+)\)/)[1])
   assert.equal(1280*scale,392)
@@ -392,6 +402,51 @@ module.exports = async function lifecycle(source,Mind) {
   assert.equal(ends,1)
   assert.equal(+host.dataset.frame,LionFilms.get('pink','gift').n-1)
   assert(thanks.paused)
+  // 实际轨迹，模拟到帧。奇数格读新挂点，进度仍显示原片帧号。
+  const tempo=__dirname+'/../tempo/tracks.js'
+  if(require('node:fs').existsSync(tempo)){
+    require(tempo)
+    api.Tempo61=global.Tempo61
+    let count=0
+    for(const id of Object.keys(Family)){
+      const film=films.get(id,'greet'), rows=api.Tempo61[id]
+      assert.equal(rows.length,film.n*2)
+      const {actor,videos:[v]}=mount(id,'greet')
+      assert.equal(v.src,'tempo/'+id+'.webm')
+      assert.equal(host.children.at(-1).children[0].src,film.poster)
+      start(v)
+      for(let i=0;i<rows.length;i++){
+        if(i)v.frame(i,60)
+        const f=Math.floor(i/2)
+        assert.equal(+host.dataset.frame,f)
+        assert.equal(+host.dataset.tick,i)
+        assert.equal(last.track,rows[i][4])
+        assert.equal(delta,i?1/60:0)
+        assert.equal(host.dataset.line,f>=film.appear && f<=film.endLine?'on':undefined)
+        count++
+      }
+      actor.mute(true)
+      actor.mute(false)
+      assert(v.muted && !audio.paused && audio.src==='films/'+id+'/voice.webm')
+      const prior=ends
+      v.onended()
+      v.onended()
+      assert.equal(ends,prior+1)
+      assert.equal(+host.dataset.frame,film.n-1)
+      assert.equal(+host.dataset.tick,rows.length-1)
+      actor.destroy()
+      gone(audio)
+    }
+    console.log('专场 60 帧挂饰、进度与收线',count,'格')
+    api.Tempo61={...api.Tempo61,black:[]}
+    for(const [id,key] of [['black','greet'],['red','gift']]){
+      const normal=mount(id,key)
+      assert.equal(normal.videos[0].src,films.get(id,key).src)
+      assert(!('tick' in host.dataset))
+      normal.actor.destroy()
+    }
+    delete api.Tempo61
+  }
   reduced=true
   const rest=mount('red','home')
   assert(rest.videos.every(v=>!v.src))

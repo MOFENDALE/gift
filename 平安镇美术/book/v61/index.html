@@ -35,6 +35,13 @@
 <script src="cuts.js"></script>
 <script src="mind61.js"></script>
 <script src="shows.js"></script>
+<script>
+if (new URLSearchParams(location.search).get('fps') === '60') {
+  const tracks = document.createElement('script')
+  tracks.src = 'tempo/tracks.js'
+  document.head.append(tracks)
+}
+</script>
 <script src="films.js"></script>
 <script src="player/voice.js"></script>
 <script src="player.js"></script>
