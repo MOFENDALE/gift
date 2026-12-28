@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <base href="../../v61/">
+  <title>V6.1 小院</title>
+  <link rel="stylesheet" href="review/cat/page.css">
+  <style>
+    html,body{height:100%;margin:0;overflow:hidden}
+    body{position:relative;container-type:size}
+    body[data-scene=A] #stage{top:62.35%}
+    body[data-scene=A].short #stage{top:61.3%}
+  </style>
+</head>
+<body>
+<div id="stage" class="lion"></div>
+<script src="../v58/library.js"></script>
+<script src="../v58/mind.js"></script>
+<script src="../v54/tracks.js"></script>
+<script src="../v60/motion/films.js"></script>
+<script src="../v60/gifts/ornaments.js"></script>
+<script src="../v60/family.js"></script>
+<script src="app.js"></script>
+<script src="daily/data.js"></script>
+<script src="daily/listen.js"></script>
+<script src="daily/knead.js"></script>
+<script src="daily/doze.js"></script>
+<script src="daily/scent.js"></script>
+<script src="daily/listen_cuts.js"></script>
+<script src="daily/knead_cuts.js"></script>
+<script src="daily/doze_cuts.js"></script>
+<script src="seams/data.js"></script>
+<script src="cuts.js"></script>
+<script src="mind61.js"></script>
+<script src="films.js"></script>
+<script src="player.js"></script>
+<script>
+  // 在自己的全局环境里加载 5dbb403 的播放器和片表，避免新版换表后改到旧窗。
+  const stage=document.getElementById('stage')
+  let player,session
+  function report(){
+    const {lion,clip}=stage.dataset
+    if(!lion)return
+    const shown=Array.from(stage.querySelectorAll('video')).find(v=>v.style.visibility==='visible')
+    const key=clip==='idle'&&shown?.getAttribute('src')?.endsWith('/intro.webm')?'intro':clip
+    parent.postMessage({session,key,title:key==='still'?'静候':LionFilms.get(lion,key).title},'*')
+  }
+  new MutationObserver(report).observe(stage,{attributes:true,attributeFilter:['data-clip']})
+  addEventListener('message',({source,data})=>{
+    if(source!==parent||!data)return
+    const {cmd,scene,lion,wear}=data
+    if(cmd==='open'){
+      if(!['A','C'].includes(scene)||!Object.hasOwn(Family,lion))return
+      session=data.session
+      document.body.dataset.scene=scene
+      document.body.classList.toggle('short',data.short)
+      player=LionPlayer.mount(stage,{lion,scene,mode:scene==='C'?'home':'trial',wear})
+    }else if(session===data.session){
+      if(cmd==='dress')player?.dress(wear)
+      if(cmd==='size')document.body.classList.toggle('short',data.short)
+      if(cmd==='pause')player?.pause()
+      if(cmd==='play')player?.play()
+      if(cmd==='close')player?.destroy()
+    }
+  })
+</script>
+</body>
+</html>

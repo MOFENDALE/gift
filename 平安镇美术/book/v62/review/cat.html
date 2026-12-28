@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f3e">
+  <base href="../../v61/">
+  <title>小院同看 · 平安镇</title>
+  <link rel="stylesheet" href="../v60/album/book.css">
+  <link rel="stylesheet" href="review/cat/page.css">
+  <link rel="stylesheet" href="../v62/review/cat.css">
+</head>
+<body>
+<main id="book" data-scene="C">
+  <header>
+    <a id="back" href="../v62/index.html" aria-label="回到平安镇"><img src="../v57/marks/B.svg" alt="平安镇"></a>
+    <h1>小院同看</h1>
+    <a id="daily" href="../v62/index.html">去小院 ›</a>
+  </header>
+  <div id="controls">
+    <div role="group" aria-label="查看方式">
+      <button data-mode="C">小院</button>
+      <button data-mode="A">试养</button>
+      <button data-mode="step">定机位</button>
+      <button data-mode="proof">同帧核对</button>
+    </div>
+    <div id="views" role="group" aria-label="查看版本">
+      <button data-view="both" aria-pressed="true">同看</button>
+      <button data-view="old" aria-pressed="false">旧版</button>
+      <button data-view="new" aria-pressed="false">新版</button>
+      <button id="restart">一起重来</button>
+    </div>
+    <div id="inspect" role="group" aria-label="动作与取景" hidden>
+      <select id="action" aria-label="指定动作"></select>
+      <button data-zoom="1" aria-pressed="true">全幅</button>
+      <button data-zoom="2" aria-pressed="false">2×</button>
+      <button data-zoom="4" aria-pressed="false">4×</button>
+    </div>
+    <button id="dress" aria-pressed="false">试挂三件</button>
+  </div>
+  <section id="pair" aria-label="同一地点，各自活动">
+    <figure id="old">
+      <figcaption><b>V6.1</b><span></span><output></output></figcaption>
+      <div class="scene"><div class="room"></div></div>
+    </figure>
+    <figure id="new">
+      <figcaption><b>V6.2</b><span></span><output></output></figcaption>
+      <div class="scene"><div class="room"><div class="lion" id="stage" role="button" tabindex="0" aria-label="轻点鼻尖或抚摸头顶"></div></div></div>
+    </figure>
+  </section>
+  <section id="bench" aria-label="固定机位" hidden>
+    <div id="points" role="group" aria-label="选帧" hidden></div>
+    <div id="frames">
+      <figure id="previous">
+        <figcaption><b>V6.1</b><span></span><output></output></figcaption>
+        <div class="stage"><div class="lens">
+          <video muted playsinline disablepictureinpicture></video><canvas width="1280" height="720"></canvas>
+        </div><p class="notice" hidden></p></div>
+      </figure>
+      <figure id="original" hidden>
+        <figcaption><b>原画</b><span>PNG</span><output></output></figcaption>
+        <div class="stage"><div class="lens">
+          <img alt="编码前原画" draggable="false"><canvas width="1280" height="720"></canvas>
+        </div></div>
+      </figure>
+      <figure id="latest">
+        <figcaption><b>V6.2</b><span></span><output></output></figcaption>
+        <div class="stage"><div class="lens">
+          <video muted playsinline disablepictureinpicture></video><canvas width="1280" height="720"></canvas>
+        </div><p class="notice" hidden></p></div>
+      </figure>
+      <figure id="actual" hidden>
+        <figcaption><b>实页</b><span>小院</span><output></output></figcaption>
+        <div class="stage"><div class="lens" data-view="home"><div id="sample"></div></div></div>
+      </figure>
+    </div>
+    <div id="transport">
+      <div class="time">
+        <output id="frame" for="scrub"></output>
+        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="定位帧">
+        <span id="elapsed"></span>
+      </div>
+      <div class="commands">
+        <div class="group">
+          <button id="prev">上一帧</button><button id="play" class="primary">播放</button>
+          <button id="next">下一帧</button><button id="replay">重播</button>
+        </div>
+        <div class="group" aria-label="播放速度">
+          <button data-rate="1" aria-pressed="true">原速</button>
+          <button data-rate=".5" aria-pressed="false">半速</button>
+          <button data-rate=".25" aria-pressed="false">¼ 速</button>
+          <button id="audio" hidden>开锣鼓</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p id="status" role="status" hidden></p>
+  <p id="note"></p>
+  <div id="cast" role="group" aria-label="选狮"></div>
+</main>
+<script src="../v58/library.js"></script>
+<script src="../v58/mind.js"></script>
+<script src="../v54/tracks.js"></script>
+<script src="../v60/motion/films.js"></script>
+<script src="../v60/gifts/ornaments.js"></script>
+<script src="../v60/family.js"></script>
+<script src="app.js"></script>
+<script src="daily/data.js"></script>
+<script src="daily/listen.js"></script>
+<script src="daily/knead.js"></script>
+<script src="daily/doze.js"></script>
+<script src="daily/scent.js"></script>
+<script src="daily/listen_cuts.js"></script>
+<script src="daily/knead_cuts.js"></script>
+<script src="daily/doze_cuts.js"></script>
+<script src="seams/data.js"></script>
+<script src="cuts.js"></script>
+<script src="mind61.js"></script>
+<script src="films.js"></script>
+<script src="player.js"></script>
+<script>window.Before62={LionFilms,LionPlayer}</script>
+<script src="../v62/tracks.js"></script>
+<script src="../v62/rest/data.js"></script>
+<script src="../v62/gaze/gaze.js"></script>
+<script src="../v62/mind.js"></script>
+<script src="../v62/yard.js"></script>
+<script src="../v62/proof/data.js"></script>
+<script src="review/films.js"></script>
+<script src="../v62/review/cat.js"></script>
+</body>
+</html>

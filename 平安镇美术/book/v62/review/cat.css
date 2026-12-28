@@ -1,0 +1,52 @@
+#controls{gap:1.5cqw}
+#dress{color:var(--cinnabar);white-space:nowrap}
+#controls #restart{min-width:6em}
+#old iframe{border:0;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#new .lion{width:100%;left:50%}
+#new .lion[data-ground]::before{display:none}
+#note,#status{font:16px/1.5 var(--kai);text-align:center;color:#724025;text-wrap:balance;min-height:0;padding:10px 0}
+#status{color:var(--cinnabar)}
+#action{width:auto;max-width:42cqw;color:var(--pine);border-color:var(--gilt);font:inherit}
+#frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4cqw}
+#frames.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+#frames figcaption b{color:#7c512b}
+#latest figcaption b,#actual figcaption b{color:var(--cinnabar)}
+#frames output,#frame{font:15px/1.4 Consolas,monospace;font-variant-numeric:tabular-nums}
+#frames .stage{
+  background:radial-gradient(ellipse at 50% 45%,#fffcf2,#f6e6c6);
+  border:0;box-shadow:inset 0 0 0 1px var(--rule),inset 0 0 0 4px #fff7e099,inset 0 0 0 5px #ae855233
+}
+#frames .stage:before{display:none}
+.lens,.lens>img,#sample{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#frames.pending .lens{opacity:0}
+#frames.zoom .stage{touch-action:none;cursor:grab}
+#frames.zoom .stage:active{cursor:grabbing}
+#points{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 1.2cqw;padding:0 0 6px}
+#points button{color:var(--pine);font:15px/1.4 Consolas,monospace;padding:6px .75em;border-bottom:2px solid transparent;min-height:36px}
+#points [aria-pressed=true]{color:var(--cinnabar);border-color:var(--cinnabar)}
+#bench .commands{gap:6px}
+@container book (max-width:760px){
+  #controls{flex-wrap:wrap;gap:0;font-size:clamp(14px,4cqw,17px)}
+  #controls>div:first-child{gap:2.8cqw}
+  #controls #views,#controls #inspect{order:1;flex:0 0 100%;justify-content:space-between;border-top:1px solid #b78d513b}
+  #controls #action{min-height:34px}
+  #frames,#frames.triple{grid-template-columns:1fr;gap:6px;justify-items:center}
+  #frames figure{width:min(100%,max(340px,52dvh))}
+  #frames.triple figure{width:min(100%,max(205px,calc((100svh - 255px)*16/27)))}
+  #bench figcaption{padding:1px 0;font-size:15px}
+  #bench .commands .group{justify-content:center;gap:4px;width:100%}
+  #bench .group button{font-size:clamp(14px,4cqw,16px);padding:6px 2cqw}
+  #points button{font-size:14px;padding:4px .35em}
+  #frames output,#frame,#note,#status{font-size:14px}
+  #note,#status{padding:6px 0}
+}
+@media(max-width:400px) and (max-height:690px){
+  #controls button{min-height:34px}
+  #pair:not(.single) .scene{aspect-ratio:1/.695}
+  #pair figcaption{line-height:1.15}
+  #bench .commands{gap:3px}
+  #frames{gap:2px}
+  #frames.triple figure{width:min(100%,max(194px,calc((100svh - 230px)*16/27)))}
+  #points{gap:2px;padding:1px 0}
+  #points button{font-size:13px;min-width:38px;padding:2px .18em}
+}

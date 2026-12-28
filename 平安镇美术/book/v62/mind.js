@@ -105,7 +105,9 @@
       if(s==='down'){
         if(this.last==='doze'&&ago('stretch')>55&&r()<.55)return see('stretch','窗外')
         if(this.last==='settle'&&ago('hesitation')>34&&r()<.52)return see('hesitation','窗外')
-        if(this.last==='hesitation'||this.last==='yawn')return see('doze','软垫')
+        // 刚睡醒的哈欠不再强制重播整次入睡。休息足够时先看人或舒展。
+        if(ago('doze')>32 && (this.last==='hesitation'||this.last==='yawn'&&this.energy<.76))
+          return see('doze','软垫')
         if(this.last==='settle'&&ago('snuggle')>64&&r()<.37)return see('snuggle','软垫')
         if(ago('doze')>32&&r()<(h.like==='doze'?.89:.54))return see('doze','软垫')
         if(ago('peek')>14&&r()<.69)return see('peek','你')

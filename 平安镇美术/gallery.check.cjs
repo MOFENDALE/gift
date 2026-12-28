@@ -79,12 +79,20 @@ async function check(browser, width) {
   assert.equal(await page.textContent('#play'), '暂停')
   assert.deepEqual(errors, [])
   // 各期共用首映样式，按作品地址验证入口，保留原有历史画册回归。
-  for (const href of ['book/v61/tempo/index.html#gold', 'book/v61/index.html?fps=60#choose',
+  for (const href of ['book/v62/index.html','book/v62/review/cat.html#C/red',
+    'book/v62/portrait/angles-left.jpg','book/v62/portrait/angles.jpg','book/v62/portrait/turn.jpg',
+    'book/v62/review/cat.html#step/red/right/36','book/v62/review/cat.html#proof/gold/turn/36',
+    'book/v61/tempo/index.html#gold', 'book/v61/index.html?fps=60#choose',
     'book/v61/index.html', 'book/v61/review/cat.html#C/red', 'book/v61/review.html#flow/jade',
     'book/v61/review.html#daily', 'book/v61/review.html#compare',
     'book/v61/review.html#blind', 'book/v58/album.html', 'book/v57/index.html']) {
     assert(await page.locator(`.hero a[href="${href}"]`).isVisible(), href)
   }
+  await page.locator('.hero a[href="book/v62/index.html?quiet=red"]').click()
+  await page.waitForFunction(() => +document.querySelector('#stage').dataset.frame > 0)
+  assert.equal(await page.locator('#page').isVisible(),false)
+  assert.equal(await page.locator('#stage').getAttribute('data-ground'),'0')
+  await page.goto(album)
   await page.locator('.hero a[href="book/v61/index.html?fps=60#choose"]').click()
   await page.locator('[data-go="try:gold"]').click()
   await page.locator('[data-go="audition"]').click()

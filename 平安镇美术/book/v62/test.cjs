@@ -40,6 +40,9 @@ for(const id of Object.keys(Family)){
   assert.equal(rest.choose(),'stroke')
   assert.equal(rest.position,'down')
   assert.equal(rest.x,96)
+  const waking=new Mind62(id,'C',random)
+  for(const key of ['settle','doze','yawn'])waking.arrive(key,get(key),get(key).n/30)
+  assert(['peek','stretch','rise'].includes(waking.choose()))
   const seen=new Set()
   for(let i=0;i<80;i++){
     const m=new Mind62(id,i%3===0?'A':'C',random)
@@ -48,6 +51,7 @@ for(const id of Object.keys(Family)){
       if(i%4===0 && random()<.23)m.touch(random()<.5?'tap':'stroke','left')
       const key=m.choose(),clip=LionFilms.get(id,key)
       if(key==='sniff')assert(m.time-(m.lastSeen.sniff??-100)>41)
+      if(key==='doze')assert(m.time-(m.lastSeen.doze??-100)>32)
       if(key==='stretch')assert(m.time-(m.lastSeen.stretch??-100)>55)
       assert(clip?.n && clip.n===clip.track.length,key)
       assert.equal(clip.from,m.position,id+' '+key)
