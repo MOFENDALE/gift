@@ -1,4 +1,4 @@
-// 实开 cat.html，在右窗挂载时旁听。无 --route 时不改选路，计时不截图。
+// 实开 cat.html 右窗或 --quiet 单窗小院。无 --route 时不改选路，计时不截图。
 'use strict'
 const assert=require('node:assert/strict')
 const {mkdirSync,writeFileSync,existsSync}=require('node:fs')
@@ -16,7 +16,7 @@ function install(config){
     if(e.target.tagName!=='SCRIPT'||!new URL(e.target.src,document.baseURI).pathname.endsWith(script))return
     const original=window.LionPlayer
     window.LionPlayer={...original,mount(el,opts){
-      if(!el.closest('#new') || window.qa)return original.mount(el,opts)
+      if(!el.closest(config.quiet?'#stage':'#new') || window.qa)return original.mount(el,opts)
       if(route.length&&version==='61'){
         const choose=Mind61.prototype.choose
         Mind61.prototype.choose=function(...args){
@@ -28,7 +28,7 @@ function install(config){
         }
       }
       const ms=t=>Math.round(t*100)/100,now=()=>ms(performance.now())
-      const data={start:now(),clips:[],events:[],errors:[],mode:opts.mode,lion:opts.lion,scene:opts.scene}
+      const data={start:now(),clips:[],events:[],errors:[],mode:opts.mode,lion:opts.lion,scene:opts.scene??(config.quiet?'C':undefined)}
       const mark=(type,detail={})=>{
         const ev={type,t:now(),key:el.dataset.clip,frame:+el.dataset.frame,...detail}
         data.events.push(ev)
@@ -137,8 +137,8 @@ async function run(p){
         messages.push({type:msg.type(),text:msg.text().slice(0,320),url:msg.location().url})
     })
     await page.addInitScript(install,p)
-    const pagePath=resolve(__dirname,'../../v'+p.version,'review/cat.html')
-    await page.goto(pathToFileURL(pagePath).href+'#'+p.scene+'/'+p.lion)
+    const pagePath=resolve(__dirname,'../../v'+p.version,p.quiet?'index.html':'review/cat.html')
+    await page.goto(pathToFileURL(pagePath).href+(p.quiet?'?quiet=':'#'+p.scene+'/')+p.lion)
     await page.waitForFunction(()=>window.qa?.data.clips.length>0,null,{timeout:10000})
     if(p.touch){
       const [key,f]=p.touch.split(':')
@@ -187,7 +187,10 @@ async function run(p){
 module.exports=install
 if(require.main===module){
   const opts={version:'62',scene:'C',lion:'red',width:'390',seconds:'180',route:'',touch:'',hold:'0',out:''}
-  const {values:p}=parseArgs({options:Object.fromEntries(Object.entries(opts).map(([k,v])=>[k,{type:'string',default:v}]))})
+  const options=Object.fromEntries(Object.entries(opts).map(([k,v])=>[k,{type:'string',default:v}]))
+  options.quiet={type:'boolean'}
+  const {values:p}=parseArgs({options})
+  if(p.quiet)assert(p.version==='62'&&p.scene==='C'&&!p.route,'单窗静观只测 V6.2 小院自主选路')
   assert(['61','62'].includes(p.version) && ['A','C'].includes(p.scene))
   assert(['red','black','gold','white','jade','pink'].includes(p.lion))
   assert(!p.touch||/^[a-zA-Z0-9]+:\d+$/.test(p.touch))

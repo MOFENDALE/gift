@@ -52,6 +52,8 @@
       this.x+=clip.move||0
       this.time+=seconds
       this.lastSeen[key]=this.time
+      if(clip.from==='down')this.lastSeen[this.previous+'/'+this.last+'/'+key]=this.time
+      this.previous=this.last
       this.last=key
       const lying=['down','belly','side'].includes(clip.to)
       this.energy=Math.min(1,Math.max(0,this.energy+(lying?.052:-.009)*seconds-
@@ -103,16 +105,18 @@
         return see(s==='down'?'nuzzle':s==='front'?'nose':'scent','手心')
       }
       if(s==='down'){
-        if(this.last==='doze'&&ago('stretch')>55&&r()<.55)return see('stretch','窗外')
-        if(this.last==='settle'&&ago('hesitation')>34&&r()<.52)return see('hesitation','窗外')
+        // 同一小段时间内，第二次踩完垫子伏下，允许它换个打算。
+        const fresh=(k,gap)=>ago(k)>gap && ago(this.previous+'/'+this.last+'/'+k)>90
+        if(this.last==='doze'&&fresh('stretch',55)&&r()<.55)return see('stretch','窗外')
+        if(this.last==='settle'&&fresh('hesitation',34)&&r()<.52)return see('hesitation','窗外')
         // 刚睡醒的哈欠不再强制重播整次入睡。休息足够时先看人或舒展。
-        if(ago('doze')>32 && (this.last==='hesitation'||this.last==='yawn'&&this.energy<.76))
+        if(fresh('doze',32) && (this.last==='hesitation'||this.last==='yawn'&&this.energy<.76))
           return see('doze','软垫')
-        if(this.last==='settle'&&ago('snuggle')>64&&r()<.37)return see('snuggle','软垫')
-        if(ago('doze')>32&&r()<(h.like==='doze'?.89:.54))return see('doze','软垫')
-        if(ago('peek')>14&&r()<.69)return see('peek','你')
-        if(ago('yawn')>42&&r()<.45)return see('yawn','软垫')
-        return see(ago('stretch')>55&&r()<.47?'stretch':'rise','窗外')
+        if(this.last==='settle'&&fresh('snuggle',64)&&r()<.37)return see('snuggle','软垫')
+        if(fresh('doze',32)&&r()<(h.like==='doze'?.89:.54))return see('doze','软垫')
+        if(fresh('peek',14)&&r()<.69)return see('peek','你')
+        if(fresh('yawn',42)&&r()<.45)return see('yawn','软垫')
+        return see(fresh('stretch',55)&&r()<.47?'stretch':'rise','窗外')
       }
       const canHunt=!book && !tired && this.time>=this.after && ago('sniff')>41
       if(s==='front'){

@@ -74,4 +74,10 @@ assert(hit.syncHand)
 assert.equal(hit.reply,'nose')
 assert.deepEqual([ignored.eyes,ignored.reply,ignored.move],[null,null,null])
 assert.equal(report({...data,clips:[{key:'scent',show:150,samples:[[8,220,215,1,0]],drop:0}]}).missed,7)
+// 静观入口只传狮名，舞台不在新旧对照的右窗中。
+env.qa=null
+runInNewContext('('+install+')({version:"62",route:[],quiet:true})',env)
+loaded({target:{tagName:'SCRIPT',src:'file:///book/v62/yard.js'}})
+env.LionPlayer.mount({...stage,closest:k=>k==='#stage'},{lion:'red'})
+assert.equal(env.qa.finish().scene,'C')
 console.log('QA 事件自检通过。眼神、触摸、回应、漏号、合并、重复和掉帧分计。')

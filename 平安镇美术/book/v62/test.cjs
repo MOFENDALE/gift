@@ -43,6 +43,14 @@ for(const id of Object.keys(Family)){
   const waking=new Mind62(id,'C',random)
   for(const key of ['settle','doze','yawn'])waking.arrive(key,get(key),get(key).n/30)
   assert(['peek','stretch','rise'].includes(waking.choose()))
+  const bed=new Mind62(id,'C',()=>.1)
+  const play=k=>bed.arrive(k,get(k),get(k).n/30)
+  play('knead');play('settle')
+  assert.equal(bed.choose(),'hesitation')
+  play('hesitation');play('rise')
+  bed.time+=40
+  play('knead');play('settle')
+  assert.notEqual(bed.clone().choose(),'hesitation')
   const seen=new Set()
   for(let i=0;i<80;i++){
     const m=new Mind62(id,i%3===0?'A':'C',random)
