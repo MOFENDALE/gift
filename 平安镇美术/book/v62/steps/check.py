@@ -97,6 +97,7 @@ def ink():
         "home": (47,),
     }
     images = {}
+    fronts = {}
     for key, (n, start, end) in steps.clips.items():
         poses = shoot.poses(key)
         margin = np.full(4, np.inf)
@@ -115,6 +116,13 @@ def ink():
             assert np.all(margin > 0), (key, f, margin)
             if f in (0, n - 1):
                 state = start if f == 0 else end
+                if state == "front":
+                    # 无论从哪侧回正，虹膜边沿与颊花都应接同一张正脸。
+                    for lion in shoot.IDS:
+                        face = shoot.dress(rgba, p, lion, key)[22:420, 259:701, :3]
+                        ref = fronts.setdefault(lion, face.astype(np.int16))
+                        diff = np.max(np.abs(ref - face))
+                        assert diff <= 5, (key, f, lion, diff)
                 if p.dx:
                     # 96 单位正好是透明片的 72 像素。直接对齐实绘末格。
                     rgba = np.roll(rgba, -round(p.sign * p.dx * w / 1280), axis=1)

@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from copy import copy
 from pathlib import Path
 from types import FunctionType
 
@@ -92,7 +93,45 @@ def actor(p):
 def dress(a, p, lion, key):
     if lion == "red":
         return a
-    return eyes.daily(a.copy(), p, lion, key, paint)
+    tip = paint
+    if lion == "pink" and p.sign < 0 and p.face[2] < 0.3:
+        # 颊花沿原稿的非对称中心入位。左右近远眼的标点在正脸相差三粒。
+        shift = 3 * (1 - drive.ease(p.face[2] / 0.3))
+
+        def stamp(rgb, tex, x, *args, **kwargs):
+            return brush.stamp(
+                rgb,
+                tex,
+                x + (shift if tex is brush.plate("pink", "cheek") else 0),
+                *args,
+                **kwargs,
+            )
+
+        tip = FunctionType(paint.__code__, dict(paint.__globals__, stamp=stamp))
+    rgba = eyes.daily(a.copy(), p, lion, key, tip)
+    if p.sign < 0 and p.face[2] < 0.3 and p.lid < 0.91:
+        # 正脸两眼大小相同。左转时沿用正稿的着色窗，直到近远关系展开。
+        # 仅转移同一原画上的虹膜色差，不混合两副眼睛或眉饰。
+        q = copy(p)
+        q.face = p.face.copy()
+        q.face[2] = -1e-9
+        reference = eyes.daily(a.copy(), q, lion, key, paint)
+        q.lid = 1
+        reference_base = paint(a.copy(), q, lion, key)
+        q.face = p.face
+        base = tip(a.copy(), q, lion, key)
+        y, x = round(p.face[1] * 0.75), round(480 - (p.face[0] - 640) * 0.75)
+        eye = np.s_[y - 72 : y + 44, x - 132 : x + 132, :3]
+        pigment = reference[eye].astype("f") - reference_base[eye]
+        t = drive.ease(p.face[2] / 0.3)
+        rgba[eye] = cv.addWeighted(
+            rgba[eye], t, np.clip(base[eye] + pigment, 0, 255).astype("uint8"), 1 - t, 0
+        )
+    if lion == "black":
+        import beard
+
+        return beard.repair(rgba, a, p)
+    return rgba
 
 
 def iris(p):

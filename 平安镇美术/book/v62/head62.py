@@ -15,13 +15,16 @@ import driver  # noqa: F401
 import front61
 import head56
 import head58
-from v62.portrait import profile
+from v62.portrait import crest, profile
 
 
 def draw(img, p):
     x, y, w, roll = map(float, p.face[:4])
     if -1 <= w < 1:
-        front61.draw(img, p)
+        plate = front61.project(img, p)
+        if w < -0.5 and plate is not None:
+            crest.cap(img, p, plate)
+        front61.draw(img, p, plate)
         return
     if w <= 1.4 or w >= 2:
         head58.face(img, p)
