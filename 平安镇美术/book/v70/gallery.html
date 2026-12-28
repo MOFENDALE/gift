@@ -1,0 +1,12 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平安镇 · 年桔画册</title>
+<style>body{background:#251710;color:#ffebc6;text-align:center;margin:3vw;font-family:KaiTi,serif}a,button{color:inherit;background:none;font:17px KaiTi;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:5px}section{display:flex;justify-content:center;gap:1.6vw;margin:20px auto}figure{margin:0;width:min(29vw,43vh)}iframe{border:0;aspect-ratio:9/16;width:100%;display:block;margin-bottom:10px}h1{font-weight:400}h2{margin-top:60px}p{opacity:.8} @media(max-width:680px){section{display:block}figure{width:94vw;margin:20px auto}}</style>
+<style>img{display:block;width:100%;margin-bottom:10px}</style>
+<h1>平安镇 · 年桔三景</h1><p>先看空树，再看五份心意与除夕灯火</p><a href="index.html">走进小院</a>
+<script>
+for(const [i,title] of ['迎春 · 空树','挂福 · 五份心意','除夕 · 三十份心意','守岁 · 同院有金绣','迎桔 · 实际界面'].entries()){
+ const h=document.createElement('h2');h.textContent=title;document.body.append(h)
+ const s=document.createElement('section')
+ s.innerHTML=['花窗暖阳','月门金枝','雪桥灯市'].map((name,j)=>'<figure><a href="proof/'+j+i+'.jpg"><img loading="lazy" alt="'+name+title+'" src="proof/'+j+i+'.jpg"></a>'+name+'</figure>').join('')
+ document.body.append(s)
+}
+</script></html>
