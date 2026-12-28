@@ -3,6 +3,8 @@
 const $ = id => document.getElementById(id)
 const phone = $('phone'), page = $('page'), stage = $('stage'), sheet = $('sheet')
 const S = window.TownStore
+// 跨版复用素材时 base 指向素材目录，页内路由始终归当前文档。
+const setRoute = path => history.replaceState(null,'',new URL('#'+path,location.href))
 const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const btn = (go, label, css='sub', more='') => `<button type="button" data-go="${go}" class="${css}" ${more}>${label}</button>`
 const main = (go, label) => btn(go, label, 'primary' + (label.length>6?' long':''))
@@ -486,7 +488,7 @@ function publicPage(){
   if(pub?.lion){
     year=pub.year
     lantern(true,pub)
-    if(!match[1])history.replaceState(null,'','#public/'+year)
+    if(!match[1])setRoute('public/'+year)
   }else{
     scene('B',title('B','百福图','这幅画暂时无法打开')+foot(btn('start','离开净图')))
   }
@@ -592,7 +594,7 @@ function dispatch(action){
     case 'audition':case 'perform':case 'rehearse':playing=view;return go('show')
     case 'replay':return go('show')
     case 'sound':return setMuted(!muted)
-    case 'public':history.replaceState(null,'','#public/'+year);return publicPage()
+    case 'public':setRoute('public/'+year);return publicPage()
     case 'collection':return collection()
     case 'portrait':{
       const s=S.state(year)
@@ -627,7 +629,7 @@ function go(key){
   const route=key==='visit'?'visit/'+cardId:['receive','read','sent'].includes(key)?key+'/'+letterId:
     ['album','eve','lantern'].includes(key)?key+'/'+year:
     ['welcome','home','choose','write','invite'].includes(key)?key:''
-  history.replaceState(null,'','#'+route)
+  setRoute(route)
 }
 function start(){
   const [key,id]=location.hash.slice(1).split('/')
