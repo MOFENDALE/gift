@@ -102,7 +102,7 @@ def over(top, back):
 
 
 def paint(p, u, v, full):
-    t = (float(p.face[2]) - 1.4) / 0.6
+    t = min(1.0, (float(p.face[2]) - 1.4) / 0.6)
     i = min(11, int(12 * t))
     phase = t * 12 - i
     field = cv.addWeighted(grid(i), 1 - phase, grid(i + 1), phase, 0.0)
@@ -126,6 +126,8 @@ def paint(p, u, v, full):
         np.minimum(ink[:, :, :3], ink[:, :, 3:], out=ink[:, :, :3])
         return ink
 
+    if t == 1:
+        return surface(True)
     a, b = surface(False), surface(True)
     x, y = u + shift[:, :, 0], v + shift[:, :, 1]
     phase = 0.255 + 0.32 * ease(x, 140, 338) + 0.035 * ease(y, 175, 260)

@@ -220,14 +220,21 @@ def verify():
         "halt": list(range(29, 36)),
         "glanceL": list(range(24, 40)),
     }, windows
-    for w, eps in ((1.4, 1e-5), (2, -1e-5)):
+    for w, eps in ((1, 1e-5), (1.4, 1e-5), (2, -1e-5)):
         for lid in (0, 1):
             p = study(w)
             p.lid = lid
             old = np.asarray(portrait(p, head58.face, z=1))
-            assert np.array_equal(old, portrait(p, z=1))
+            current = np.asarray(portrait(p, z=1))
+            # 鬃毛和下颌换稿，近眼和眉根应仍取原稿。45° 必须整张不变。
+            delta = cv.absdiff(old, current)
+            assert delta[161:300, 244:402].max() <= 5
+            if w == 1:
+                assert not delta.any()
+            elif w == 2:
+                assert (delta[190:370, :128].max(2) > 40).sum() > 5000
             p.face[2] += eps
-            diff = cv.absdiff(old, np.asarray(portrait(p, z=1)))
+            diff = cv.absdiff(current, np.asarray(portrait(p, z=1)))
             assert (diff.max(axis=2) > 40).sum() < 30, (w, lid)
     # 角尖、角箍及部分额绣。镜向侧稿在 45° 处接手。
     p = study(-1)

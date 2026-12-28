@@ -1,5 +1,7 @@
 # 平安镇 · V6.2 自然运动
 
+**12 月 28 日侧身修订**　[左旧右新，原速与半速](portrait/side.mp4) · [右转九姿](portrait/angles.jpg) · [左转九姿](portrait/angles-left.jpg)。先看耳后和肩膀相接的地方，再看侧着身子扭头时，下巴有没有突然收成一条尖线。视频左边是 `91666a1`，小院对照页左窗仍为 V6.1。
+
 [静静陪金绣一会儿](index.html?quiet=red) · [完整年信](index.html) · [新旧同看](review/cat.html#C/red) · [固定镜头](review/cat.html#step/red/right/36) · [曜阳左转](review/cat.html#proof/gold/turn/36)
 
 保留整个仓库的目录关系，桌面 Edge 或 Chrome 直接打开。小院观察入口不需要命名、试选或写信。把地址中的 red 换成 black、gold、white、jade、pink 即可分别看玄雷、曜阳、霜雪、青岚、桃夭。此页保留手势，关闭声音、题签与操作栏。系统若设置“减少动态效果”，自动行为在首姿停住，轻点唤起。
