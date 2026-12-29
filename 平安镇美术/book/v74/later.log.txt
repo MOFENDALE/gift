@@ -1,0 +1,8 @@
+1 initial [ 347, 50 ]
+{"rate":1,"i":0,"book":[187,127,62,24,30],"draw":[785,481,329],"gap":[191,28,30],"tasks":[],"JSEventListeners":155,"Nodes":1570,"JSHeapUsedSize":2954644}
+{"rate":1,"i":1,"book":[42,46,36,28,23],"draw":[325,324,354],"gap":[16,24,31],"tasks":[],"JSEventListeners":155,"Nodes":1570,"JSHeapUsedSize":2978908}
+{"rate":1,"i":2,"book":[34,50,32,25,28],"draw":[330,357,367],"gap":[20,34,50],"tasks":[],"JSEventListeners":155,"Nodes":1570,"JSHeapUsedSize":3160456}
+4 initial [ 615, 50 ]
+{"rate":4,"i":0,"book":[197,93,86,78,85],"draw":[459,385,351],"gap":[121,55,51],"tasks":[139,90,77,68,67,51,73,57,65,51,116,52,50],"JSEventListeners":155,"Nodes":1570,"JSHeapUsedSize":2947844}
+{"rate":4,"i":1,"book":[118,90,83,101,82],"draw":[385,410,374],"gap":[67,62,54],"tasks":[81,67,68,50,70,50,79,60,68,59,66,59,54],"JSEventListeners":155,"Nodes":1570,"JSHeapUsedSize":2974440}
+{"rate":4,"i":2,"book":[157,83,79,101,78],"draw":[408,431,335],"gap":[84,60,55],"tasks":[90,58,60,69,50,69,54,82,69,68,51,83,58,54],"JSEventListeners":155,"Nodes":1570,"JSHeapUsedSize":3156116}

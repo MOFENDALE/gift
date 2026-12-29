@@ -1,0 +1,23 @@
+﻿.ink-editor{
+ --size:min(100%,44dvh,375px);
+ width:100%;
+}
+.ink-paper{
+ position:relative;width:var(--size);aspect-ratio:1;margin:0 auto;
+ background:radial-gradient(ellipse at 32% 21%,#e4351c,#b61711 78%,#960e0a);
+ box-shadow:inset 0 0 0 1px #8c220d,inset 0 0 0 4px #b71c0d,inset 0 0 0 5px #ffcd6c9c,0 3px 8px #7d341425;
+ border-radius:4px;
+}
+.ink-paper:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 1.5px 1px at 32% 27%,#f9c16f4a,transparent) 0 0/31px 47px,radial-gradient(ellipse 2px 3px at 67% 85%,#ffe8a538,transparent) 0 0/71px 57px,linear-gradient(90deg,transparent 49.8%,#ffa36b45 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#ffa36b45 50%,transparent 50.2%)
+}
+.ink-paper canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.ink-paper .ink-pad{pointer-events:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ink-paper .ink-guide{opacity:.21}
+.ink-tools{display:flex;align-items:center;justify-content:center;margin:8px auto 0;gap:2px}
+.ink-tools button{min-width:0;padding:4px 6px;min-height:44px;border-radius:9px;color:#6b341c;background:transparent;font-size:16px;white-space:nowrap}
+.ink-tools button:first-child{color:#864401}
+.ink-tools button[aria-pressed=true]{color:#fff2c1;background:#922517}
+.ink-tools button:disabled{opacity:.55}
+@media(max-width:350px){.ink-tools button{font-size:15px;padding-inline:4px}}

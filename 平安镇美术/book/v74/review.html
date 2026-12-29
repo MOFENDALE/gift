@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../v70/"><title>平安镇 · 丁未百福图</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f6efdf;color:#4a291d;text-align:center;font:16px/1.55 "Microsoft YaHei",sans-serif;padding:clamp(18px,4vw,40px) 14px;max-width:1170px}
+h1,h2,b,strong{font-family:STKaiti,KaiTi,serif;font-weight:normal;margin:0}
+strong{letter-spacing:.35em;font-size:19px;color:#982b1c}
+h1{font-size:clamp(35px,5.4vw,58px);line-height:1.35;margin:6px 0}
+p{margin:4px auto 16px;color:#7b5846}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:14px auto}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;border-radius:8px}
+nav a,button{background:transparent;border:1px solid #a88b686e;padding:10px 15px;min-height:45px}
+nav a:first-child,[aria-pressed=true]{background:#962a1c;color:#fff6dd}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);padding:12px 0 20px}
+canvas{display:block;width:100%;aspect-ratio:3/4;box-shadow:0 6px 15px #502d1e22}
+h2{font-size:25px;margin-top:14px}
+small{color:#846551;font-size:15px}
+section{margin:28px auto 12px;border-top:1px solid #dfc9aa;padding-top:14px}
+@media(max-width:660px){main{grid-template-columns:1fr;max-width:400px;margin:auto}nav a,button{padding:9px 12px}p{font-size:15px}}
+</style>
+<strong>平安镇 · 丁未新春</strong>
+<h1>亲手写下的中国年</h1>
+<p>今年过年，想收一个你亲手写的福。</p>
+<nav><a href="../v74/index.html?guest=b&write=1">动笔写福</a><a href="../v74/index.html">我的小院</a><a href="../v74/index.html?night=1">除夕拆福</a></nav>
+<section>
+<b>画心试样</b> · 程序样字，不计入小院
+<nav id="sizes"></nav>
+<small id="legend"></small>
+<main></main>
+<nav><a id="yard">看福字挂树</a><a id="eve">看除夕样例</a><a href="../v73/index.html">回看 V7.3</a></nav>
+</section>
+<p>本机体验。写完后用同一浏览器打开自己的小院。首次进院先免费迎桔，随后点「百福图」。</p>
+<script>const charms=[]</script>
+<script src="tree.js"></script><script src="../v74/ink.js"></script><script src="../v74/scroll.js"></script>
+<script>
+const sizes=document.querySelector('#sizes'),scene=new Image()
+for(const n of [1,2,5,10,20,30,50,100,200]){
+ const b=document.createElement('button')
+ b.textContent=n+' 份';b.onclick=()=>paint(n);sizes.append(b)
+}
+function paint(n){
+ const prefix='../v74/index.html?fu&sample='+n,pages=Math.ceil(n/25)
+ for(const b of sizes.children)b.setAttribute('aria-pressed',parseInt(b.textContent)===n)
+ document.querySelector('#yard').href=prefix
+ document.querySelector('#eve').href=prefix+'&night=1'
+ document.querySelector('#legend').textContent='共 '+pages+' 页 · 点画面翻阅和保存'
+ const marks=Array.from({length:Math.min(25,n)},(_,i)=>{
+  const c=document.createElement('canvas')
+  c.width=c.height=360
+  return Ink.draw(c,Ink.sample(i),'white')
+ })
+ const grid=document.querySelector('main')
+ grid.replaceChildren()
+ for(const [design,title,caption] of [['A','万福迎春','朱砂织锦 · 金字入画'],['B','福满枝头','花窗暖阳 · 桔下留笺'],['C','百福团圆','双羊衔春 · 一家团圆']]){
+  const a=document.createElement('a'),c=document.createElement('canvas')
+  a.href=prefix+'&design='+design;c.width=720;c.height=960
+  paintScroll(c,{design,scene,marks,page:1,pages})
+  const h=document.createElement('h2'),p=document.createElement('small')
+  h.textContent=title;p.textContent=caption;a.append(c,h,p);grid.append(a)
+ }
+}
+art(0).then(async src=>{scene.src=src;await scene.decode();paint(5)})
+</script></html>

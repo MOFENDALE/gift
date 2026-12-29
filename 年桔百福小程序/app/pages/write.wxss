@@ -1,0 +1,5 @@
+.tools button{font-size:29rpx;padding:0 16rpx;margin:4rpx}
+input{width:83%;padding:17rpx 24rpx;border-radius:14rpx;background:#fffcf3;text-align:left;margin:14rpx auto;height:58rpx}
+switch{transform:scale(.78)}
+.send{margin-top:22rpx}
+.heading{font-size:37rpx;letter-spacing:1rpx}

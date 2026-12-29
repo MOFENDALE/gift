@@ -1,0 +1,7 @@
+.wrap{height:100vh;width:100%;background:#492415;color:#fff6d7;overflow:hidden;position:relative}
+.scene{position:absolute;width:100vw;height:177.778vw;max-width:61vh;max-height:108.444vh;left:50%;top:47%;transform:translate(-50%,-50%)}
+.tree,#canvas{position:absolute;width:100%;height:100%;left:0;top:0}
+.tag{position:absolute;top:24rpx;left:24rpx;border-radius:60rpx;background:#3f180acc;color:#ffebbd;padding:14rpx 23rpx}
+.actions{position:absolute;bottom:0;left:0;right:0;padding-top:74rpx;background:linear-gradient(transparent,#341404dd 42%,#341404);text-shadow:0 1px 4px #3d1409}
+.actions button{text-shadow:none}
+.sheet{position:fixed;bottom:0;left:0;right:0;padding:24rpx 24rpx max(50rpx,env(safe-area-inset-bottom));background:#fff2d9;border-radius:42rpx 42rpx 0 0;box-shadow:0 -10rpx 80rpx #2d110963;word-break:break-all}

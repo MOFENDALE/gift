@@ -1,0 +1,10 @@
+{
+  "pages":["pages/yard","pages/write","pages/art"],
+  "window":{
+    "navigationBarTitleText":"平安镇 · 丁未新春",
+    "navigationBarBackgroundColor":"#fff1d6",
+    "navigationBarTextStyle":"black",
+    "backgroundColor":"#fff1d6"
+  },
+  "lazyCodeLoading":"requiredComponents"
+}

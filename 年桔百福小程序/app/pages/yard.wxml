@@ -1,0 +1,33 @@
+<view class="wrap">
+  <view class="scene">
+    <image class="tree" src="/tree.jpg" mode="scaleToFill" bindload="loaded"/>
+    <canvas type="2d" id="canvas" bindtouchend="pick"/>
+  </view>
+  <view class="tag">平安镇　·　{{guest?'来做客':'我的小院'}}</view>
+  <view class="actions bottom">
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <block wx:elif="{{guest}}">
+      <view class="heading">想收一个你亲手写的福</view>
+      <view class="note">免费参与，不必回礼 · 本机试送</view>
+      <button class="primary write" bindtap="write">写一个福</button>
+      <button wx:if="{{sent}}" bindtap="withdraw">撤回刚送的福</button>
+    </block>
+    <block wx:elif="{{!home}}">
+      <view class="heading">一棵年桔，满树祝福</view>
+      <button class="primary welcome" bindtap="welcome">免费迎桔回家</button>
+    </block>
+    <block wx:else>
+      <view>已收 {{count}} 份 · 仅在本机保存</view>
+      <button class="primary invite" bindtap="visit">模拟邀请写福</button>
+      <button class="art" bindtap="art">百福图</button>
+      <view wx:if="{{count}}"><button class="link eve" bindtap="eve">模拟除夕拆福</button></view>
+    </block>
+  </view>
+</view>
+<view wx:if="{{letter}}" class="sheet bottom">
+  <view class="heading">{{letter.from}}</view>
+  <view class="note">{{letter.text}}</view>
+  <button wx:if="{{letter.more}}" class="primary next" bindtap="next">拆下一份</button>
+  <button bindtap="close">合上</button>
+  <button class="link" bindtap="remove">删除这份</button>
+</view>

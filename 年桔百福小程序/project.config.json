@@ -1,0 +1,8 @@
+{
+  "projectname":"pingan-baifu-2027",
+  "compileType":"miniprogram",
+  "miniprogramRoot":"app/",
+  "appid":"touristappid",
+  "libVersion":"3.8.0",
+  "setting":{"es6":true,"minified":true}
+}
