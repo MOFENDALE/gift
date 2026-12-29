@@ -1,0 +1,159 @@
+﻿<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平安镇 · 双院同看</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#201712;color:#fce8c3;font:15px/1.6 "Microsoft YaHei",sans-serif;text-align:center}
+h1{font:30px KaiTi,serif;margin:12px 0}nav,section,footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:8px}
+button,a,select{color:inherit;background:#382820;border:1px solid #936c4c;border-radius:10px;font:inherit;text-decoration:none;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true],#replay{background:#98321c;border-color:#ffb964}button:disabled{opacity:.45;cursor:default}
+#pair{display:flex;justify-content:center;gap:14px}figure{margin:0;width:min(46vw,360px)}iframe{display:block;width:100%;border:0;aspect-ratio:9/16;background:#382820}
+figcaption{height:36px;font-size:16px}span{color:#e7b480;font-size:13px}p,small{color:#e5c6a2;margin:6px 12px}
+footer{margin:16px auto 30px}#pause{min-width:6em}
+@media(max-width:680px){#pair{flex-direction:column;align-items:center}figure{width:min(98vw,360px)}nav{display:grid;grid-template-columns:1fr 1fr}button,a,select{padding:7px 10px}}
+</style>
+<h1>平安镇 · 双院同看</h1>
+<section id="roles"><a href="index.html">我的小院</a><a href="index.html?guest=b">去挂福</a><a href="index.html?night=1">除夕拆福</a><a href="art/index.html">十二件春礼</a></section>
+<nav aria-label="试映场景"></nav>
+<section>
+<select aria-label="小院"><option>花窗暖阳</option><option>月门金枝</option><option>雪桥灯市</option></select>
+<select aria-label="样例份数" id="count"></select>
+<button id="half" aria-pressed="false">半速</button>
+<button id="replay">原速重播</button><button id="manual">自己操作</button>
+</section>
+<section id="examples">单开 V7.3 样例</section>
+<p>树上最多展示 50 件，其余全在祝福册。左侧旧版只收 50 份。</p><p id="note"></p>
+<div id="pair"><figure><figcaption>V7.2　<span></span></figcaption><iframe title="V7.2 小院"></iframe></figure><figure><figcaption>V7.3　<span></span></figcaption><iframe title="V7.3 小院"></iframe></figure></div>
+<p>两窗只用样例。重播会还原样例。半速放慢动画与示范间隔，文件读取和制卡仍按实际速度。</p>
+<small>要体验自己的树，请从下方进入独立页面。仅本地模拟，不发送、不扣款。</small>
+<footer></footer>
+<script>
+const scenes=['初见年桔','风过枝头','亲友挂福','两次制卡','试住昼夜','连续拆福','点灯与年画']
+const frames=[...document.querySelectorAll('iframe')]
+const count=document.querySelector('#count'),theme=document.querySelector('select')
+const half=document.querySelector('#half'),manual=document.querySelector('#manual'),note=document.querySelector('#note')
+const counts=[0,1,5,10,30,50,100,200]
+for(const n of counts)count.add(new Option(n+' 份',n))
+for(const v of [72,73]){
+ const group=document.createElement('section')
+ group.append('V7.'+v%10)
+ for(const [title,q] of [['主人',''],['访客 A','?guest=a'],['访客 B','?guest=b'],['除夕','?night=1']]){
+  const a=document.createElement('a');a.href='../v'+v+'/index.html'+q;a.textContent=title;group.append(a)
+ }
+ document.querySelector('footer').append(group)
+}
+function examples(){
+ const area=document.querySelector('#examples')
+ area.replaceChildren('单开 V7.3 样例')
+ for(const [title,extra] of [['主人',''],['访客','&guest=b'],['除夕','&night=1']]){
+  const a=document.createElement('a')
+  a.textContent=title+' · '+count.value+'份'
+  a.href='index.html?sample='+count.value+'&fine=1&theme='+theme.selectedIndex+extra
+  area.append(a)
+ }
+}
+let scene=1,token=0
+scenes.forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name
+ b.onclick=()=>{scene=i;count.value=[0,5,5,5,5,50,10][i];play()}
+ document.querySelector('nav').append(b)
+})
+// file:// 的独立页面无法共享审片时钟。两窗各自载入对应版本的产品脚本和样例。
+function stage(v,query,rate){
+ const dir='../v'+v+'/'
+ return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><base href="../v70/">
+ <link rel="stylesheet" href="${dir}style.css">
+ ${v===73?'<link rel="stylesheet" href="../v73/eve.css"><link rel="stylesheet" href="../v73/art.css">':''}
+ <main><div id="view"><img id="scene" alt="小院年桔"><div id="tree"></div><button id="plaque" hidden></button></div>
+ <header></header><footer></footer><output role="status"></output></main><dialog></dialog>
+ <script>
+ const charms=[]
+ window.reviewQuery='${query}'
+ Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem(){throw Error('仅限样例')}}})
+
+ if(${rate}===.5){
+  const original=Element.prototype.animate
+  Element.prototype.animate=function(...args){const a=original.apply(this,args);a.playbackRate=.5;return a}
+ }
+ document.addEventListener('click',e=>{
+  if(e.target.closest('button')?.textContent==='我也迎桔'){e.stopPropagation();e.preventDefault()}
+ },true)
+ <\/script>
+ <script src="tree.js"><\/script><script src="../v72/wind.js"><\/script>
+ <script src="${dir}assets.js"><\/script> ${v===73?'<script src="../v73/eve.js"><\/script><script src="../v73/album.js"><\/script>':''}<script src="${dir}app.js"><\/script><script>if(window.reviewQuery.includes("welcome=1")){state.home=false;state.owner=""}<\/script>`
+}
+async function play(rate=1,free=false){
+ examples()
+ const current=++token,i=scene,n=+count.value,t=theme.selectedIndex
+ const query='?sample='+n+'&theme='+t+(i===2?'&guest=b':'')+(i>=5?'&night=1':'')+(!free&&(i===1)?'&pure=1':'')+(i===1?'&fine=1':'')+(i===0?'&welcome=1':'')
+ half.setAttribute('aria-pressed',rate===.5)
+ manual.setAttribute('aria-pressed',free)
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ count.disabled=i===0
+ note.textContent=free?'两窗可分别操作，切换场景后还原样例。':['看迎桔首屏，再进入小院。','同树同挂位，右侧前两件换为青花平安瓶和珐琅莲灯。',n>=50?'左侧已满，右侧可继续送到祝福册。':'选择锦鲤，写下祝福，亲手系好。','从同一张邀请卡退出，再打开一次。','从试住庭院入夜，再回到白天。',n?'双窗同步拆前 50 份，更多请进独立样例。':'无人来访，照样可以守岁。','先看点灯，再进入除夕小院生成纪念画。'][i]
+ const labels=[...document.querySelectorAll('figcaption span')]
+ const status=s=>labels.forEach(x=>x.textContent=s)
+ function check(){if(current!==token)throw Error('已换场')}
+ const pause=async ms=>{await new Promise(r=>setTimeout(r,ms/rate));check()}
+ async function until(fn){
+  const start=performance.now()
+  while(!frames.every(f=>fn(f.contentDocument))){
+   if(performance.now()-start>15000)throw Error('画面未就绪，请重播')
+   await pause(45)
+  }
+ }
+ async function load(q){
+  status('正在入院')
+  await Promise.all(frames.map((f,j)=>new Promise(done=>{
+   f.onload=done;f.srcdoc=stage(72+j,q,rate)
+  })))
+  check()
+  await until(d=>d.querySelector('#scene')?.naturalWidth)
+  status(free?'自主操作':rate===1?'原速':'半速')
+ }
+ async function tap(text,delay=740){
+  const target=d=>[...d.querySelectorAll('dialog[open] button,main button')].find(b=>b.textContent.includes(text)&&b.offsetWidth&&!b.disabled&&(!d.querySelector('dialog[open]')||b.closest('dialog')))
+  await until(target);await pause(delay)
+  for(const f of frames){
+   const b=target(f.contentDocument)
+   if(b.closest('dialog'))b.scrollIntoView({block:'nearest',container:'nearest'})
+   b.click()
+  }
+ }
+ const card=()=>until(d=>d.querySelector('dialog[open] img.card')?.naturalWidth)
+ try{
+  await load(query)
+  if(free)return
+  if(i===0)await tap('免费迎桔回家',2000)
+  if(i===1)return
+  if(i===2){
+   await tap('免费挂个福')
+   if(n<50){
+    await tap('锦鲤')
+    for(const f of frames){
+     const d=f.contentDocument
+     d.querySelector('input').value='阿杏'
+     d.querySelector('textarea').value='新一年，咱们再一起去逛花市！'
+    }
+    await tap('自己选枝',1200);await pause(1000);frames[0].contentDocument.querySelector('.spot').click();frames[1].contentDocument.querySelector('.bud').click();await pause(400);frames[1].contentDocument.querySelector('footer .primary').click();await pause(2000)
+   }else{await pause(900);frames[1].contentDocument.querySelector('dialog .primary').click()}
+  }
+  if(i===3){await tap('邀请亲友');await card();await tap('关闭',1450);await tap('邀请亲友');await card()}
+  if(i===4){
+   await tap('我的小院');await tap('换庭院');await tap('试住');await tap('看夜景',1200)
+   await tap('看白天',3000)
+  }
+  if(i===5&&n){
+   await tap('拆一份祝福')
+   for(let k=1;k<Math.min(n,50);k++){status(k+' / '+n);await tap('拆下一份',820)}
+  }
+  if(i===6){await pause(4600);await tap('保存年画',1900);await card()}
+  status('示范结束')
+ }catch(error){if(current===token)status(error.message)}
+}
+theme.onchange=count.onchange=()=>play()
+manual.onclick=()=>play(1,true)
+half.onclick=()=>play(.5)
+document.querySelector('#replay').onclick=()=>play()
+count.value=30
+play()
+</script></html>

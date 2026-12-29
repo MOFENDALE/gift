@@ -1,0 +1,26 @@
+﻿/* 颜色和静态阴影只施在挂件上，不占用外层支点的 transform。 */
+#tree button:not(.lit) img {
+  filter:contrast(1.06) brightness(1.09) drop-shadow(.6px 1.4px .8px #251408cf)
+}
+#tree button:not(.lit) img:is([alt="如意"],[alt="青花平安瓶"],[alt="双鱼莲佩"],[alt="金元宝"]){
+  filter:drop-shadow(.5px 1.3px .8px #190e06dc)
+}
+main.night #tree button:not(.lit) img{
+  filter:sepia(.09) brightness(.94) drop-shadow(.4px 1.3px 1px #140514e8)
+}
+#tree button.lit img{
+  filter:brightness(1.11) drop-shadow(0 0 2.5px #ffb632cc)
+}
+#tree button.lit:before {
+  background:radial-gradient(ellipse 51% 33% at 50% 46%,#ffd86d99,#ff982847 53%,transparent)
+}
+#tree button.lit img[alt="珐琅莲灯"]{
+  filter:brightness(1.05) drop-shadow(0 0 3px #ff9a47)
+}
+dialog img.large,.grid button img{
+  filter:drop-shadow(0 2px 1.5px #76360942)
+}
+dialog img.large{
+  display:block;margin-inline:auto;
+  filter:drop-shadow(1px 5px 4px #5e2e1238)
+}
