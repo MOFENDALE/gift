@@ -43,6 +43,7 @@ if(!demo){
  window.addEventListener('storage',sync)
 }
 let theme=state.theme,placing=null,preview=null,version=0,sent=false
+let previewNight=false
 function save(){
  if(demo)return
  try{localStorage.setItem(key,JSON.stringify(state))}catch{say('无法保存，请勿关闭页面')}
@@ -54,17 +55,24 @@ function swing(b){
 }
 function paint(){
  tree.replaceChildren()
- const layout=geometry(theme,gifts)
- gifts.forEach((g,i)=>{
+ // 试挂与落位用同一组挂点，修改时原位替换，不写入信件。
+ const shown=gifts.slice()
+ if(preview&&preview!=='yard'){
+  const i=preview.edit?shown.findIndex(g=>g.slot===preview.edit.slot):shown.length
+  shown[i]=preview
+ }
+ const layout=geometry(theme,shown)
+ shown.forEach((g,i)=>{
   const {x,y,w}=layout[i],b=btn('',()=>read(i)),img=icon(g.type)
   b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%'
   b.style.rotate=((g.slot*7)%9-4)+'deg'
   img.style.height=(100-(g.slot%4)*2)+'%'
   b.append(img,veil(x+w/2,y));b.ariaLabel=guest?titles[g.type]:g.name+'的'+titles[g.type]
-  if(night&&[0,8].includes(g.type))b.classList.add('lit')
+  if((night||previewNight)&&[0,8].includes(g.type))b.classList.add('lit')
   if(night&&!guest&&!g.open&&!pure)b.classList.add('unread')
   b.disabled=!!placing
   tree.append(b)
+  if(g!==gifts[i])swing(b)
  })
  if(placing)empty().slice(0,4).forEach(i=>{
   const [x,y]=points[theme][i],b=btn('+',()=>hang(i),'spot')
@@ -73,12 +81,21 @@ function paint(){
 }
 function empty(){return points[theme].map((_,i)=>i).filter(i=>!gifts.some(g=>g.slot===i))}
 async function render(){
- const id=++version,src=await art(theme+(night?3:0))
+ if(preview&&preview!=='yard'&&!preview.edit&&gifts.length>=50){
+  preview=null
+  say('枝头已满，未模拟购买')
+ }
+ if(preview&&preview!=='yard'&&preview.slot!==preview.edit?.slot&&!empty().includes(preview.slot)){
+  preview.slot=preview.edit?.slot??empty()[0]
+  say('枝头已被选，已调整试挂位置')
+ }
+ const dark=night||previewNight
+ const id=++version,src=await art(theme+(dark?3:0))
  if(id!==version)return
  if(scene.src!==src){
   scene.src=src;main.style.setProperty('--wall','url('+src+')')
-  breeze(view,theme,night)
-  if(night&&motion){
+  breeze(view,theme,dark)
+  if(dark&&motion){
    scene.animate([{filter:'brightness(.54) sepia(.42)'},{filter:'brightness(1.09)'},{filter:'none'}],1700)
    if(pure)lightUp()
   }
@@ -95,6 +112,8 @@ async function render(){
   foot.append(el('p','点枝头的＋，也可以自动选位置'),row(btn('返回修改',()=>{let d=placing;placing=null;render();write(d)}),primary('帮我挂好',()=>hang(empty()[0]))))
  }else if(preview!==null){
   const buy=preview==='yard'
+  if(buy)head.append(btn('看卡面',()=>poster('trial')))
+  if(!night)head.append(btn(previewNight?'看白天':'看夜景',()=>{previewNight=!previewNight;render()}))
   foot.append(el('p',buy?names[theme]+' · 当年庭院':'赠送'+titles[preview.type]+' · 一份'),
    row(btn('返回',cancelPreview),primary('模拟购买 ¥'+(buy?6:1),confirmBuy)),el('p','体验演示，不会扣款'))
  }else if(guest){
@@ -143,50 +162,51 @@ function yards(){
  },'item')))
 }
 function cancelPreview(){
+ previewNight=false
  const last=preview;preview=null;theme=state.theme;render()
  if(last==='yard')yards();else write(last)
 }
 function confirmBuy(){
+ if(!preview)return
+ previewNight=false
  const d=preview;preview=null
  if(d==='yard'){state.owned.push(theme);state.theme=theme;save();render();say('已模拟换院 · 未扣款')}
- else {render();place({...d,paid:true});say('模拟赠礼 · 未扣款')}
+ else {hang(d.slot,{...d,paid:true});say('已模拟挂福 · 未扣款')}
 }
 function write(d={}){
  if(gifts.length>=50&&!d.edit)return modal('枝头已满',el('p','这棵树已挂好五十份心意。'))
  let type=d.type??0
  const grid=el('div',null,'grid'),hint=el('small'),name=input('署名（可不填）',12,d.name||''),msg=input(guest?'写句话，或送出上面的祝福':'写下心愿，除夕再读',160,d.msg||'',true)
- const data=()=>({type,name:guest?name.value.trim()||'一位朋友':'我',msg:msg.value.trim(),paid:d.paid&&d.type===type,edit:d.edit})
- const auto=primary('挂上树',()=>hang(d.edit?.slot??empty()[0],data()))
+ const data=()=>({type,name:guest?name.value.trim():'我',msg:msg.value.trim(),paid:d.paid&&d.type===type,edit:d.edit,slot:d.slot,free:type<8?type:d.free??0})
+ const backToFree=()=>write({...data(),type:data().free,paid:false})
+ const auto=primary('挂上树',()=>hang(empty().includes(d.slot)?d.slot:d.edit?.slot??empty()[0],data()))
  const manual=btn('自己选枝',()=>place(data()))
  function choose(i){
   type=i;hint.textContent='「'+wishes[i]+'」 · 留空即送这句话'
   Array.from(grid.children).forEach((b,j)=>b.classList.toggle('selected',j===i))
   auto.textContent=i>=8&&!data().paid?'试挂 ¥1':'挂上树'
-  manual.hidden=(i>=8&&!data().paid)||gifts.length===50
+  manual.hidden=gifts.length===50
+  manual.textContent=i>=8&&!data().paid?'选枝试挂':'自己选枝'
  }
  titles.slice(0,8).forEach((s,i)=>{const b=btn(s,()=>choose(i));b.prepend(icon(i));grid.append(b)})
  choose(type)
  const premium=btn('看看两款特别礼物',()=>{
-  modal('特别礼物',el('small','单份 ¥1 · 模拟赠送，不扣款'),...[8,9].map(i=>btn(titles[i]+' · '+wishes[i],()=>write({...data(),type:i,paid:false}),'item')),btn('返回免费款',()=>write({...data(),type:0})))
+  modal('特别礼物',el('small','单份 ¥1 · 模拟赠送，不扣款'),...[8,9].map(i=>btn(titles[i]+' · '+wishes[i],()=>write({...data(),type:i,paid:false}),'item')),btn('返回免费款',backToFree))
   ;[...dlg.querySelectorAll('.item')].forEach((b,j)=>b.prepend(icon(8+j)))
  })
- modal(guest?'挂一份祝福':'我的新年愿望',...(type>=8?[icon(type,'large'),el('p',titles[type]),btn('换回免费款',()=>write({...data(),type:0}))]:[grid]),hint,...(guest?[name]:[]),msg,row(manual,auto),...(guest?[premium]:[]))
+ modal(guest?'挂一份祝福':'我的新年愿望',...(type>=8?[icon(type,'large'),el('p',titles[type]),btn('换回免费款',backToFree)]:[grid]),hint,...(guest?[name]:[]),msg,row(manual,auto),...(guest?[premium]:[]))
 }
 function place(d){placing=d;dlg.close();render()}
 function hang(slot,d=placing){
- if(slot==null||!d)return
+ if(!d)return
+ if(slot==null){placing=null;render();return say('枝头已满，未送出')}
  dlg.close()
- if(d.type>=8&&!d.paid){preview=d;render().then(()=>example(d.type,slot));return}
- const {edit,...details}=d
+ if(d.type>=8&&!d.paid){placing=null;preview={...d,slot};render();return}
+ const {edit,free,...details}=d
  const i=edit?gifts.findIndex(g=>g.slot===edit.slot):gifts.length
- gifts[i]={...details,msg:d.msg||wishes[d.type],slot,time:new Date().toLocaleDateString('zh-CN'),open:false}
+ gifts[i]={...details,name:d.name||'一位朋友',msg:d.msg||wishes[d.type],slot,time:new Date().toLocaleDateString('zh-CN'),open:false}
  placing=null;sent=guest?gifts[i]:false;save()
  render().then(()=>{swing(tree.children[i]);tug(...points[theme][slot]);if(!guest)say('愿望已封好，除夕见')})
-}
-function example(type,slot){
- const [x,y]=points[theme][slot],b=btn('',()=>{},'lit')
- b.disabled=true;b.style.cssText='width:15%;left:'+(x-7.5)+'%;top:'+y+'%'
- b.append(icon(type),veil(x,y));tree.append(b);swing(b)
 }
 function undo(){
  write({...sent,edit:{slot:sent.slot}})
@@ -233,6 +253,7 @@ async function poster(mode){
  }
  const img=el('img',null,'card'),a=el('a',keep?'保存年画':'保存邀请卡','primary')
  img.src=a.href=canvas.toDataURL('image/jpeg',.95);a.download=keep?'年桔年画.jpg':'平安镇邀请.jpg'
+ if(mode==='trial')return modal('邀请卡预览',img,el('small','只展示小院和公开署名，不含亲友留言。'),primary('继续试住',()=>dlg.close()))
  modal(keep?'收藏这一年':'邀请亲友',...(!keep?[row(btn('送颗大吉',()=>poster('b'),mode==='b'?'selected':''),btn('请来挂福',()=>poster('a'),mode==='a'?'selected':''))]:[]),img,el('small',keep?'年画不印亲友落款或留言。':'仅本地演示，卡片不含私人祝福。'),row(a,...(!keep?[btn('修改署名',()=>sign(mode))]:[])))
 }
 render()
