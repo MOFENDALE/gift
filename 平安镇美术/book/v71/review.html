@@ -1,0 +1,46 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平安镇 · 年桔试映</title>
+<style>
+body{margin:0;background:#251710;color:#ffedcb;text-align:center;font:16px/1.5 "Microsoft YaHei",sans-serif}
+h1,h2{font-family:KaiTi,serif;font-weight:400;margin:16px 0 10px}
+nav,section{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:5px}
+button,a,select{font:inherit;background:#452d20;color:inherit;border:1px solid #a47e55;border-radius:22px;text-decoration:none;padding:8px 15px;cursor:pointer}
+.active,a:first-child{background:#9e321f}
+#pair{display:flex;justify-content:center;gap:10px;margin:12px auto}
+figure{margin:0;width:min(47vw,36vh)}iframe{display:block;width:100%;aspect-ratio:9/16;border:none;margin:5px 0}
+small{color:#e0c3a0}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(38vw,180px),1fr));gap:12px;max-width:1080px;margin:auto;padding:15px}
+article div{border-radius:12px;background:#f6e7cb;padding:14px 3px;color:#562713}
+img{display:block;height:clamp(170px,25vh,330px);max-width:100%;margin:auto;object-fit:contain}
+p{margin:6px auto 15px}footer{padding:0 12px 34px}
+</style>
+<h1>平安镇 · 年桔试映</h1>
+<nav><a href="index.html">迎桔 · 主人</a><a href="index.html?guest=a">来挂福 · A</a><a href="index.html?guest=b">送大吉 · B</a><a href="index.html?night=1">除夕 · 拆福</a></nav>
+<small>同一浏览器依次打开，返回此页切换角色。仅模拟，不发送、不扣款。</small>
+<h2>同一棵树 · 轻触新枝看回弹</h2>
+<section><select aria-label="庭院"><option>花窗暖阳</option><option>月门金枝</option><option>雪桥灯市</option></select>
+<button data-stage="0">空树</button><button data-stage="1" class="active">五福</button><button data-stage="2">除夕三十福</button>
+<button id="fine">试挂宫灯与双鱼</button><button id="replay">重播</button></section>
+<div id="pair"><figure>V7.0<iframe title="原画"></iframe></figure><figure>V7.1<iframe title="新稿"></iframe></figure></div>
+<h2>试挂数量 · 独立样例</h2>
+<section id="samples"></section>
+<small>沿用上方庭院和昼夜。样例不改自己的树。</small>
+<h2>新春百工 · 八件常礼与两件特别礼物</h2>
+<article></article>
+<footer>点上方「送大吉」体验赠礼，进主人小院可试住庭院。所有金额只作试选。</footer>
+<script src="pieces.js"></script><script>
+const sel=document.querySelector('select'),frames=document.querySelectorAll('iframe')
+let stage=1,premium=false
+function play(){
+ const t=sel.selectedIndex,base='index.html?theme='+t+'&night='+Number(stage===2)+'&sample='
+ frames[0].src='../v70/index.html?plate='+t+stage
+ frames[1].src=base+[0,5,30][stage]+'&pure=1'+(premium?'&fine=1':'')
+ document.querySelectorAll('[data-stage]').forEach(b=>b.classList.toggle('active',stage===+b.dataset.stage))
+ fine.classList.toggle('active',premium)
+ samples.replaceChildren(...[0,1,5,10,30,50].map(n=>{let a=document.createElement('a');a.href=base+n+(premium?'&fine=1':'');a.textContent=n+' 份';return a}))
+}
+sel.onchange=replay.onclick=play
+document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.stage;if(!stage)premium=false;play()})
+fine.onclick=()=>{premium=!premium;if(!stage)stage=1;play()}
+document.querySelector('article').innerHTML='红灯笼 福袋 中国结 金元宝 锦鲤 平安符 如意 小葫芦 团圆宫灯 双鱼莲佩'.split(' ').map((s,i)=>'<div><img alt="'+s+'" src="'+pieces[i]+'">'+s+(i<8?'':' · 试选 ¥1')+'</div>').join('')
+play()
+</script></html>
