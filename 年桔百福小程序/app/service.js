@@ -1,9 +1,23 @@
 const store=require('./store')
-const {base}=require('./config')
-const online=!!base
+const {base,envId}=require('./config')
+const online=!!(envId||base)
+let initialized=false
+function preview(){
+ return !online&&wx.getAccountInfoSync().miniProgram.envVersion==='develop'
+}
+let role=1
+function actor(n){
+ local()
+ if(n!==undefined){
+  if(![1,2,3].includes(n))throw Error('未知体验身份')
+  role=n
+ }
+ return role
+}
+function receipt(token){return 'receipt:'+token+(online||role===1?'':':'+role)}
 let session,logging
 function local(){
- if(online||wx.getDeviceInfo().platform!=='devtools'||wx.getAccountInfoSync().miniProgram.envVersion!=='develop')throw Error('尚未连接送福服务')
+ if(!preview())throw Error('尚未连接送福服务')
 }
 function post(path,data,token){
  return new Promise((resolve,reject)=>{
@@ -27,6 +41,16 @@ async function login(){
  return logging
 }
 async function call(path,data){
+ if(envId){
+  if(base)throw Error('请只配置一个服务环境')
+  let result
+  try{
+   if(!initialized){wx.cloud.init({env:envId,traceUser:false});initialized=true}
+   result=(await wx.cloud.callFunction({name:'baifu',data:{action:path,data}})).result
+  }catch(e){throw Error('连接失败，请检查网络后重试')}
+  if(!result||result.ok!==true||!result.data)throw Error(result&&result.error||'服务暂不可用')
+  return result.data
+ }
  const token=session||await login()
  try{return await post(path,data,token)}catch(e){
   if(e.status!==401)throw e
@@ -65,10 +89,13 @@ async function room(invite){
  const token=invite||wx.getStorageSync(store.HOME)
  const gifts=layout(token?store.items(token).map(store.record):[])
  const revealed=!invite&&!!wx.getStorageSync('eve:'+token)
- const last=invite&&wx.getStorageSync('receipt:'+token)
+ const last=invite&&wx.getStorageSync(receipt(token))
  return {token,mine:!invite,owner:wx.getStorageSync('name:'+token),revealed,
   gifts:gifts.map(g=>{
-   if(invite)return g.publish||last===g.id?{id:g.id,slot:g.slot,publish:g.publish,strokes:g.strokes,black:g.black,preset:g.preset,frame:g.frame}:{slot:g.slot,sealed:true}
+   if(invite){
+    const own=g.actor===role||(!g.actor&&last===g.id)
+    return g.publish||own?{id:g.id,own,slot:g.slot,publish:g.publish,strokes:g.strokes,black:g.black,preset:g.preset,frame:g.frame}:{slot:g.slot,sealed:true}
+   }
    if(!revealed)delete g.text
    return g
   })}
@@ -83,7 +110,9 @@ async function send(invite,gift){
  local()
  const all=layout(store.items(invite).map(store.record))
  const free=Array.from({length:50},(_,i)=>i).filter(i=>!all.some(g=>g.slot===i))
- store.send(invite,{...gift,slot:free.includes(gift.slot)?gift.slot:(free.length?free[0]:null)})
+ const previous=store.record(gift.id)
+ if(previous&&previous.actor!==role)throw Error('送福编号冲突')
+ store.send(invite,{...gift,actor:role,slot:free.includes(gift.slot)?gift.slot:(free.length?free[0]:null)})
  return gift.id
 }
 async function change(path,data={}){
@@ -91,6 +120,13 @@ async function change(path,data={}){
  local()
  const token=wx.getStorageSync(store.HOME)
  if(path==='enroll')return store.ensure()
+ if(path==='withdraw'||path==='amend'){
+  const g=store.record(data.id)
+  if(!g||g.actor!==role||!store.items(token).includes(g.id))throw Error('仅可管理自己送出的福')
+  if(path==='withdraw')return store.remove(token,g.id)
+  if(g.read||typeof data.text!=='string'||data.text.length>100)throw Error('这份祝福不可修改')
+  return wx.setStorageSync('pingan74:item:'+g.id,{...g,text:data.text})
+ }
  if(path==='remove')return store.remove(token,data.id)
  if(path==='sign')return wx.setStorageSync('name:'+token,data.name)
  if(path==='eve')return wx.setStorageSync('eve:'+token,!wx.getStorageSync('eve:'+token))
@@ -108,4 +144,4 @@ async function current(snapshot){
  const data=await call('yard',{})
  return data.mine&&data.yard===snapshot.token&&data.version===snapshot.version
 }
-module.exports={online,room,send,change,current}
+module.exports={online,room,send,change,current,preview,actor,receipt}

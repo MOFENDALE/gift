@@ -1,1 +1,1 @@
-{"enablePullDownRefresh":true,"backgroundTextStyle":"dark","usingComponents":{"ad-slot":"/ads/slot"}}
+{"navigationStyle":"custom","navigationBarTextStyle":"white","enablePullDownRefresh":true,"backgroundTextStyle":"dark","usingComponents":{"ad-slot":"/ads/slot"}}

@@ -1,9 +1,9 @@
-.tools button{font-size:29rpx;padding:0 16rpx;margin:4rpx}
+.tools button{font-size:30rpx;padding:0 14rpx;margin:4rpx}
 input{width:83%;padding:17rpx 24rpx;border-radius:14rpx;background:#fffcf3;text-align:left;margin:14rpx auto;height:58rpx}
 switch{transform:scale(.78)}
 .send{margin-top:22rpx}
-.heading{font-size:37rpx;letter-spacing:1rpx}
-#preview{width:158rpx;height:253rpx;margin:10rpx auto}
+.heading{font-size:39rpx;letter-spacing:1rpx;color:#792717;padding-top:4vh}
+#preview{width:182rpx;height:291rpx;margin:10rpx auto}
 label{font-size:29rpx}
 .branches{position:relative;overflow:hidden;width:96vw;height:82vw;margin:auto;border-radius:20rpx}
 .branches image{position:absolute;left:0;top:-31.25%;width:100%;height:208%}
@@ -11,3 +11,12 @@ label{font-size:29rpx}
 .bud::before{content:"";width:24rpx;height:24rpx;background:#fff4ae;border-radius:50%;border:4rpx solid #992308}
 .branches .picked{background:#a92317;color:#ffe894;z-index:2;border:3rpx solid #ffe894}
 .picked::before{display:none}
+
+.paper{display:block;width:min(89vw,59vh);height:min(89vw,59vh);border:3rpx solid #80190e;box-shadow:0 10rpx 32rpx #65150738;margin:28rpx auto 24rpx}
+.brushes{display:flex;margin:auto;width:92vw;justify-content:center}
+.brushes button{flex:1;padding:0 2rpx;min-height:100rpx;border-radius:20rpx;background:#f8e6c7;font-size:31rpx;color:#632d13}
+.brushes .preset{flex:1.35}
+.brushes .active{background:#9b2b15;color:#fff0cf}
+.brushes .dark{background:#34241b;color:#fff4d0}
+.done{width:72vw;margin-top:36rpx;font-size:38rpx;min-height:106rpx;letter-spacing:6rpx}
+@media(max-height:620px){.heading{padding-top:14rpx}.done{margin-top:16rpx}.paper{margin:14rpx auto;width:84vw;height:84vw}}

@@ -30,6 +30,7 @@ async function check(){
   assert(!await data('night'),'请先回到白天')
   const count=await data('count')
   await tap('.invite')
+  await tap('.try')
   await wait(500)
   assert(await data('guest'))
   await tap('.write')

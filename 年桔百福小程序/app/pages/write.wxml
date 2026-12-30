@@ -1,24 +1,24 @@
 <view class="bottom">
   <view hidden="{{confirming}}">
     <view class="heading">字可以不好看，福一定要你写</view>
-    <view class="note">直接用手指写在红纸上</view>
-    <canvas type="2d" disable-scroll="{{true}}" class="paper" id="canvas" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="end"/>
-    <view class="tools">
+    <view class="note">用手指写一个福，或选一份现成福</view>
+    <canvas type="2d" disable-scroll="{{true}}" aria-label="手写福字红纸" class="paper" id="canvas" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="end"/>
+    <view class="tools brushes">
       <button bindtap="undo">撤销</button><button bindtap="clear">重写</button>
-      <button bindtap="color">{{black?'金字':'黑墨'}}</button>
-      <button bindtap="guide">{{guided?'关描红':'描红'}}</button>
+      <button class="{{black?'dark':''}}" bindtap="color">{{black?'金字':'黑墨'}}</button>
+      <button class="{{guided?'active':''}}" bindtap="guide">{{guided?'关描红':'描红'}}</button>
       <button class="preset" bindtap="preset">现成福</button>
     </view>
-    <button class="primary" bindtap="finish">写好了</button>
+    <button class="primary done" bindtap="finish">写好了</button>
   </view>
   <view hidden="{{!confirming}}">
-    <view class="heading">福到枝头</view>
+    <view class="heading">挑一枚福牌</view>
     <canvas type="2d" id="preview" wx:if="{{confirming}}"/>
     <view class="tools">
       <button wx:for="{{frames}}" wx:key="*this" data-frame="{{index}}" class="{{frame===index?'primary':''}}" bindtap="select" disabled="{{busy}}">{{item}}</button>
     </view>
-    <input placeholder="署名（可不填）" maxlength="12" bindinput="from" disabled="{{busy}}"/>
-    <input placeholder="想对主人说的话（可不填）" maxlength="100" bindinput="message" disabled="{{busy}}"/>
+    <input cursor-spacing="28" placeholder="署名（可不填）" maxlength="12" bindinput="from" disabled="{{busy}}"/>
+    <input cursor-spacing="28" placeholder="想对主人说的话（可不填）" maxlength="100" bindinput="message" disabled="{{busy}}"/>
     <view class="note">主人可收藏笔迹、查看署名，除夕揭晓留言。已下载的图片无法收回。</view>
     <label><switch checked="{{publish}}" bindchange="consent" color="#a12517" disabled="{{busy}}"/>允许访客看笔迹并用于公开百福图</label>
     <view wx:if="{{choose}}">

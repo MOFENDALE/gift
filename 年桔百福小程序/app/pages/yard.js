@@ -8,7 +8,9 @@ Page({
   wx.hideShareMenu()
   this.invite=query.invite
   this.seq=0
-  this.setData({guest:Object.prototype.hasOwnProperty.call(query,'invite')})
+  const cap=wx.getMenuButtonBoundingClientRect&&wx.getMenuButtonBoundingClientRect()
+  const top=cap&&cap.height?cap.top:44
+  this.setData({top,bar:top+(cap&&cap.height||32)+8,guest:Object.prototype.hasOwnProperty.call(query,'invite'),dev:api.preview(),role:api.preview()?api.actor():0})
  },
  onShow(){return this.refresh()},
  onHide(){this.seq++;this.stop()},
@@ -29,16 +31,24 @@ Page({
    const room=await api.room(this.invite)
    if(seq!==this.seq)return
    this.room=getApp().room=room
+   const previous=this.tiles
    this.tiles=new Map()
+   if(previous&&this.gifts&&this.gifts.filter(g=>g.slot!=null).length===room.gifts.filter(g=>g.slot!=null).length){
+    const old=new Map(this.gifts.filter(g=>g.id&&previous.has(g)).map(g=>[g.id,g]))
+    for(const g of room.gifts){
+     const prior=old.get(g.id)
+     if(prior&&prior.frame===g.frame&&prior.publish===g.publish&&prior.sealed===g.sealed)this.tiles.set(g,previous.get(prior))
+    }
+   }
    this.gifts=room.gifts
    const left=this.gifts.filter(g=>!g.read).length
    const night=room.mine&&room.revealed
-   const key='receipt:'+room.token
+   const key=api.receipt(room.token)
    if(this.data.guest){
     const own=this.gifts.filter(g=>g.own)
-    this.last=this.last||wx.getStorageSync(key)||own.length&&own[own.length-1].id
+    this.last=(api.online||this.arrived?this.last||wx.getStorageSync(key):null)||own.length&&own[own.length-1].id
    }
-   this.setData({loading:false,error:'',home:!!room.token,owner:room.owner||'',count:this.gifts.length,left,
+   this.setData({loading:false,error:'',home:!!room.token,owner:room.owner||'',count:this.gifts.length,left,canEdit:!api.online&&!!this.last&&this.gifts.some(g=>g.id===this.last&&g.own),
     night,letter:null,placing:false,sent:!!this.last,ritual:night&&!this.data.night&&!!left})
    if(this.data.book)this.filter()
    this.render()
@@ -72,13 +82,32 @@ Page({
   if(!room||!room.mine||!room.token)return {title:'平安镇 · 一棵年桔，满树祝福',path:'/pages/yard',imageUrl:'/cover.jpg'}
   return {title:(room.owner?room.owner+'的小院 · ':'')+'今年过年，想收一个你亲手写的福。免费参与',path:'/pages/yard?invite='+encodeURIComponent(room.token),imageUrl:'/cover.jpg'}
  },
- visit(){if(!api.online)wx.navigateTo({url:this.onShareAppMessage().path})},
+ invitePreview(){if(api.preview()){this.stop();this.setData({inviteOpen:true});this.render()}},
+ panel(){
+  if(!api.preview())return
+  if(!this.room||!this.room.token)return tell('先迎一棵年桔回家')
+  if(this.data.guest)return this.home()
+  const items=['访客一 · 写福','访客二 · 写福','第三方 · 查看公开内容',this.data.night?'回到白天':'模拟除夕']
+  wx.showActionSheet({itemList:items,success:r=>{if(r.tapIndex===3)this.eve();else this.visit(r.tapIndex+1)}})
+ },
+ visit(role){
+  if(!api.preview())return
+  if(Number.isInteger(role))api.actor(role)
+  this.back()
+  wx.navigateTo({url:this.onShareAppMessage().path})
+ },
+ amend(){
+  if(!api.preview()||!this.data.guest||!this.last)return
+  wx.showModal({title:'重写我的留言',editable:true,placeholderText:'除夕拆开前可改，最多100字',success:r=>{
+   if(r.confirm&&r.content)this.change('amend',{id:this.last,text:r.content})
+  }})
+ },
  home(){wx.reLaunch({url:'/pages/yard'})},
  write(){
   if(!this.invite||!this.room)return
   wx.navigateTo({url:'/pages/write?invite='+encodeURIComponent(this.invite),events:{sent:id=>{
    this.last=id;this.arrived=true
-   try{wx.setStorageSync('receipt:'+this.invite,id)}catch(e){tell('请保留本页以便撤回')}
+   try{wx.setStorageSync(api.receipt(this.invite),id)}catch(e){tell('请保留本页以便撤回')}
   }}})
  },
  art(){if(this.room&&this.room.mine)wx.navigateTo({url:'/pages/art'})},
@@ -88,9 +117,9 @@ Page({
   const c=this.ctx
   c.clearRect(0,0,750,1333)
   this.pins=[]
-  if(this.data.book||this.data.letter)return
+  if(this.data.book||this.data.letter||this.data.inviteOpen)return
   const visible=(this.gifts||[]).filter(g=>spots[g.slot])
-  const size=visible.length<=5?98:visible.length<=15?75:visible.length<=30?53:42
+  const size=visible.length<=5?104:visible.length<=15?74:visible.length<=30?52:42
   for(const g of visible){
    const x=spots[g.slot][0]*7.5,y=spots[g.slot][1]*13.33
    const pin={x,y,g,size}
@@ -105,8 +134,9 @@ Page({
   let tile=this.tiles.get(g)
   if(!tile&&wx.createOffscreenCanvas){
    try{
-    tile=wx.createOffscreenCanvas({type:'2d',width:size*2,height:Math.ceil(size*3.2)})
-    paint.charm(tile.getContext('2d'),mark,size,0,size*2)
+    const w=size<60?size:2*size
+    tile=wx.createOffscreenCanvas({type:'2d',width:w,height:Math.ceil(w*1.6)})
+    paint.charm(tile.getContext('2d'),mark,w/2,0,w)
     this.tiles.set(g,tile)
    }catch(e){tile=null}
   }
@@ -126,7 +156,7 @@ Page({
   const tick=()=>{
    const t=(Date.now()-start)/1000
    if(t>=1.25)return this.render()
-   if(this.pins.length<=10)this.render(g,.3*Math.sin(14*t)*Math.exp(-3*t))
+   if(this.pins.length<=10){this.render(g,.25*Math.sin(13*t)*Math.exp(-3.3*t));this.timer=setTimeout(tick,32);return}
    const c=this.ctx
    c.strokeStyle='#fff2b9';c.lineWidth=4;c.beginPath()
    c.arc(pin.x,pin.y+pin.size*.79,pin.size*.67,0,Math.PI*2);c.stroke()
@@ -143,7 +173,11 @@ Page({
   const p=this.pins.reduce((a,b)=>dist(a)<dist(b)?a:b)
   if(dist(p)<Math.max(47,p.size*.65))this.show(p.g)
  },
- book(){this.stop();this.term='';this.limit=12;this.setData({book:true,unread:false,letter:null});this.render();this.filter()},
+ book(){
+  this.stop();this.term='';this.limit=12
+  if(wx.setNavigationBarColor)wx.setNavigationBarColor({frontColor:'#000000',backgroundColor:'#ffefd0'})
+  this.setData({book:true,unread:false,letter:null});this.render();this.filter()
+ },
  filter(){
   const hits=this.gifts.filter(g=>(!this.data.unread||!g.read)&&(g.from||'一位朋友').includes(this.term||''))
   this.setData({rows:hits.slice(0,this.limit).map(g=>({id:g.id,name:g.from||'一位朋友',shown:g.slot!=null,read:g.read})),more:hits.length>this.limit})
@@ -174,7 +208,10 @@ Page({
   }
  },
  close(){this.setData({letter:null});this.render()},
- back(){this.setData({book:false,letter:null,placing:false});this.render()},
+ back(){
+  if(this.data.book&&wx.setNavigationBarColor)wx.setNavigationBarColor({frontColor:'#ffffff',backgroundColor:'#482414'})
+  this.setData({book:false,letter:null,placing:false,inviteOpen:false});this.render()
+ },
  locate(){this.back();this.swing(this.current)},
  archive(){return this.change('move',{items:[{id:this.current.id,slot:null}]})},
  place(){
@@ -200,7 +237,7 @@ Page({
   const id=this.data.guest?this.last:this.current.id
   wx.showModal({title:this.data.guest?'撤回刚送的福？':'删除这份福？',content:'笔迹和留言将一起删除，无法恢复。',success:async r=>{
    if(!r.confirm)return
-   try{await api.change('remove',{id});this.last=null;if(this.invite)wx.removeStorageSync('receipt:'+this.invite);await this.refresh()}
+   try{await api.change(this.invite&&!api.online?'withdraw':'remove',{id});this.last=null;if(this.invite)wx.removeStorageSync(api.receipt(this.invite));await this.refresh()}
    catch(e){tell('移除失败，请重试')}
   }})
  }

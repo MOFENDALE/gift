@@ -1,62 +1,9 @@
 const paint=require('../paint')
 const api=require('../service')
 const tell=title=>wx.showToast({title,icon:'none'})
-function pageArt(c,gifts,index,total){
-  const red=c.createLinearGradient(0,0,1536,2048)
-  ;['#680d13','#b7211d','#a61916','#630e12'].forEach((s,i)=>red.addColorStop(i/3,s))
-  c.fillStyle=red;c.fillRect(0,0,1536,2048)
-  c.fillStyle='rgba(255,218,133,.26)'
-  for(let j=1;j<320;j++)c.fillRect(j*937%1536,j*j*257%2048,1+j%4,2)
-  const gold=paint.foil(c,0,0,1400,2048)
-  c.strokeStyle=gold;c.fillStyle=gold;c.textAlign='center'
-  for(const d of [36,47,71]){
-    c.lineWidth=d===47?5:2
-    c.strokeRect(d,d,1536-2*d,2048-2*d)
-  }
-  for(const x of [0,1536])for(const y of [0,2048]){
-    c.save();c.translate(x,y);c.scale(x?-1:1,y?-1:1)
-    c.lineWidth=4;c.beginPath()
-    for(const [i,j] of [[71,225],[71,146],[121,146],[121,170],[97,170],[97,97],[170,97],[170,121],[146,121],[146,71],[225,71]]){
-      if(i===71&&j===225)c.moveTo(i,j)
-      else c.lineTo(i,j)
-    }
-    c.stroke()
-    for(let k=0;k<5;k++)paint.dot(c,142+12*Math.sin(1.257*k),142+12*Math.cos(1.257*k),8)
-    c.restore()
-  }
-  c.font='bold 107px serif';c.fillText('萬 福 迎 春',752,269)
-  c.lineWidth=2;c.strokeRect(1102,169,60,113)
-  c.font='42px serif';c.fillText('平',1132,218);c.fillText('安',1132,267)
-  const n=gifts.length,cols=Math.ceil(Math.sqrt(n)),step=1240/cols
-  gifts.forEach((gift,i)=>{
-    const row=Math.floor(i/cols),items=Math.min(cols,n-row*cols)
-    const [a,b]=n===5?[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]][i]:
-      [i%cols+(1-items)/2,row+(1-Math.ceil(n/cols))/2]
-    const x=768+a*step,y=1024+b*step
-    const round=n<=2||n===5
-    for(const factor of [.484,.465]){
-      const radius=step*factor
-      c.lineWidth=factor>.48?3:1.5
-      if(round){c.beginPath();c.arc(x,y,radius,0,2*Math.PI);c.stroke()}
-      else c.strokeRect(x-radius,y-radius,radius*2,radius*2)
-    }
-    if(n===1){
-      c.save();c.translate(x,y)
-      for(let j=0;j<48;j++){
-        c.rotate(Math.PI/24);c.beginPath()
-        c.moveTo(-29,574);c.quadraticCurveTo(-22,543,0,534)
-        c.quadraticCurveTo(22,543,29,574);c.quadraticCurveTo(0,553,-29,574);c.fill()
-      }
-      c.restore()
-    }
-    const size=step*(round ? .635 : .79)
-    paint.draw(c,gift,x-size/2,y-size/2,size,true)
-  })
-  c.font='52px serif';c.fillText('平安鎮　·　丁未新春',768,1816)
-  c.font='36px serif';c.fillText(n?(index+1)+' / '+total:'等一份亲手写的福',768,1890)
-}
+const compose=require('../family')
 Page({
-  data:{index:0,count:0,pages:0,file:'',busy:false,publicOnly:true},
+  data:{design:"C",index:0,count:0,pages:0,file:'',busy:false,publicOnly:true},
   onLoad(){wx.hideShareMenu()},
   onReady(){
     paint.canvas(this,c=>{
@@ -84,6 +31,27 @@ Page({
     tell('请从自己的小院打开')
   },
   toggle(){if(!this.data.busy){this.setData({publicOnly:!this.data.publicOnly});this.refresh()}},
+  choose(e){
+    const design=e.currentTarget.dataset.design
+    if(this.data.busy||!this.ctx||design===this.data.design)return
+    if(design==='B'&&!this.scene){
+      if(this.pending)return
+      this.pending=true
+      const img=this.canvas.createImage()
+      img.onload=()=>{
+        this.pending=false
+        this.scene=img
+        this.setData({design,busy:false})
+        this.render(this.data.index)
+      }
+      img.onerror=()=>{this.pending=false;this.setData({busy:false});tell('院景未能读取，请重试')}
+      this.setData({busy:true})
+      img.src='/tree.jpg'
+      return
+    }
+    this.setData({design})
+    this.render(this.data.index)
+  },
   back(){this.render(this.data.index-1)},
   next(){this.render(this.data.index+1)},
   render(index){
@@ -91,7 +59,7 @@ Page({
     this.setData({index,file:'',saved:false})
     const gifts=this.keys.slice(index*25,index*25+25)
     if(gifts.some(g=>!g||this.data.publicOnly&&g.publish!==true))return this.unavailable()
-    try{pageArt(this.ctx,gifts,index,this.data.pages)}
+    try{compose(this.ctx,gifts,this.data.design,index+1,this.data.pages,this.scene)}
     catch(error){this.unavailable()}
   },
   async stillValid(){

@@ -26,19 +26,31 @@ Page({
     })
   },
   measure(){
-    if(!this.data.confirming)this.createSelectorQuery().select('#canvas').boundingClientRect(r=>{this.rect=r}).exec()
+    if(!this.data.confirming)this.createSelectorQuery().select('#canvas').boundingClientRect(r=>{if(r&&r.width){this.rect=r;this.width=r.width}}).exec()
   },
+  onResize(){this.line=null;this.measure()},
+  onHide(){this.line=null},
   onPageScroll(){this.measure()},
   redraw(){
     if(!this.ctx)return
     const c=this.ctx
-    const red=c.createLinearGradient(0,0,440,1000)
-    red.addColorStop(0,'#a52017');red.addColorStop(.55,'#cc3220');red.addColorStop(1,'#95130b')
+    const red=c.createLinearGradient(0,0,480,1000)
+    red.addColorStop(0,'#981b12');red.addColorStop(.48,'#c02d1e');red.addColorStop(1,'#91160f')
     c.fillStyle=red;c.fillRect(0,0,1000,1000)
-    c.fillStyle='rgba(254,215,123,.14)'
-    for(let j=0;j<90;j++)c.fillRect((j*571)%1000,(j*j*137)%1000,4,2)
+    // 固定纸纹，撤销和换墨时不闪动。
+    c.fillStyle='rgba(255,206,110,.26)'
+    for(let j=0;j<185;j++){
+      const x=(j*571)%1000,y=(j*j*137+31*j)%1000
+      c.fillRect(x,y,1+j%5,1+j%3)
+      if(j%3===0)c.fillRect(x+6,y+4,2,1)
+    }
+    c.strokeStyle='rgba(255,224,144,.52)'
+    c.lineWidth=2;c.strokeRect(12,12,976,976)
+    for(const x of [22,937])for(const y of [22,937])c.strokeRect(x,y,41,41)
     if(this.data.guided&&!this.readyFu){
-      c.globalAlpha=.18;paint.draw(c,{preset:true},0,0,1000);c.globalAlpha=1
+      c.globalAlpha=.2
+      c.beginPath();c.moveTo(12,500);c.lineTo(988,500);c.moveTo(500,12);c.lineTo(500,988);c.stroke()
+      paint.draw(c,{preset:true},0,0,1000);c.globalAlpha=1
     }
     paint.draw(c,{black:this.data.black,preset:this.readyFu,strokes:this.strokes},0,0,1000)
     this.ink=this.data.black?'#241517':paint.foil(c,0,0,380,1000)
@@ -47,7 +59,7 @@ Page({
     if(!this.ctx||e.touches.length!==1||this.data.busy||this.data.confirming)return
     if(this.readyFu){this.readyFu=false;this.redraw()}
     this.finger=e.touches[0].identifier
-    this.line=[]
+    this.line=[];this.lastTime=0;this.pressure=17
     this.move(e)
   },
   move(e){
@@ -57,22 +69,36 @@ Page({
     const px=Number.isFinite(t.x)?t.x:this.rect?t.clientX-this.rect.left:NaN
     const py=Number.isFinite(t.y)?t.y:this.rect?t.clientY-this.rect.top:NaN
     if(!Number.isFinite(px)||!Number.isFinite(py))return
+    const outside=px<0||py<0||px>this.width||py>this.width
     const project=n=>Math.round(Math.min(960,Math.max(40,n*1000/this.width)))
     const x=project(px),y=project(py),a=this.line[this.line.length-1]
-    if(a&&a[0]===x&&a[1]===y)return
+    if(a&&a[0]===x&&a[1]===y){if(outside)this.line=null;return}
     const distance=a?Math.hypot(a[0]-x,a[1]-y):0
     const elapsed=Math.max(2,(e.timeStamp-this.lastTime)||16)
     this.lastTime=e.timeStamp
-    const radius=a?Math.round(a[2]*.55+(11+26/(1+distance*.48/elapsed))*.45):16
-    const p=[x,y,radius]
+    const before=this.line[this.line.length-2]
     this.ctx.fillStyle=this.ink
+    // 先显示窄笔锋，收到下一点再将上个笔锋展成笔腹。抬笔无需重绘整幅。
+    if(before){
+      a[2]=this.pressure
+      paint.trace(this.ctx,before,a)
+    }
+    if(a){
+      const speed=distance/elapsed
+      const target=10+26/(1+speed*.58)+Math.min(4,Math.abs(y-a[1])*.1)
+      this.pressure=Math.round(this.pressure+(target-this.pressure)*Math.min(.84,distance/40))
+    }
+    const radius=a?Math.round(Math.max(7,this.pressure-Math.min(distance*.55,this.pressure*.55))):15
+    const p=[x,y,radius]
     if(a)paint.trace(this.ctx,a,p)
     else {this.strokes.push(this.line);paint.dot(this.ctx,x,y,radius)}
     this.line.push(p)
+    if(outside)this.line=null
   },
   end(e){
+    if(e.type==='touchcancel'){this.line=null;return}
     if(!this.line||!e.changedTouches.some(t=>t.identifier===this.finger))return
-    if(e.type!=='touchcancel')this.move({touches:e.changedTouches,timeStamp:e.timeStamp})
+    this.move({touches:e.changedTouches,timeStamp:e.timeStamp})
     this.line=null
   },
   undo(){
@@ -83,7 +109,7 @@ Page({
     this.previous=null
     this.redraw()
   },
-  clear(){this.line=null;this.readyFu=false;this.previous=this.strokes;this.strokes=[];this.redraw()},
+  clear(){this.line=null;this.readyFu=false;if(this.strokes.length)this.previous=this.strokes;this.strokes=[];this.redraw()},
   preset(){this.line=null;this.readyFu=true;this.redraw()},
   color(){this.setData({black:!this.data.black});this.redraw()},
   guide(){this.setData({guided:!this.data.guided});this.redraw()},
@@ -108,7 +134,7 @@ Page({
     this.line=null
     this.setData({confirming:true},()=>{
       paint.canvas(this,c=>{
-        c.width=300;c.height=480
+        c.width=450;c.height=720
         this.preview=c.getContext('2d')
         this.showFrame()
       },'#preview')
@@ -118,8 +144,8 @@ Page({
   select(e){this.setData({frame:e.currentTarget.dataset.frame});this.showFrame()},
   showFrame(){
     if(!this.preview)return
-    this.preview.clearRect(0,0,300,480)
-    paint.charm(this.preview,this.gift(),150,0,286)
+    this.preview.clearRect(0,0,450,720)
+    paint.charm(this.preview,this.gift(),225,0,430)
   },
   choose(){this.setData({choose:!this.data.choose})},
   auto(){this.setData({slot:null,choose:false})},

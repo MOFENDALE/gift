@@ -1,0 +1,6 @@
+functions/baifu/paint.js
+functions/baifu/wechat.cjs
+.env*
+node_modules/
+*.pem
+*.key

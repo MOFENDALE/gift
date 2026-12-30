@@ -1,2 +1,2 @@
-// 仅填写已核准的 HTTPS 后端地址。留空时只有开发者工具可使用本机试送。
-module.exports={base:''}
+// 云环境开通、验证且获准接入后才填写 envId。base 仅保留旧版回归入口。
+module.exports={envId:'',base:''}

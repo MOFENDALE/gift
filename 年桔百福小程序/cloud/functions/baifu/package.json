@@ -1,0 +1,6 @@
+{
+ "name":"baifu",
+ "private":true,
+ "main":"index.js",
+ "dependencies":{"pg":"8.23.1","wx-server-sdk":"4.0.3","@napi-rs/canvas":"0.1.100","@wecom/crypto":"1.0.1"}
+}
