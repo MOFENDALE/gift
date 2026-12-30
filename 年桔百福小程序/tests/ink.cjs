@@ -14,11 +14,7 @@ page.ctx=paper.getContext('2d')
 page.width=1000
 page.rect={left:24,top:92}
 page.onLoad({invite:'test'})
-const samples=[
- [[330,145,465,95,380,145,280,235,155,386],[178,433,380,280,340,365,210,602,305,523],[355,344,310,534,267,855],[560,220,723,182],[520,345,484,446,519,462,606,439,718,351,711,314,561,337],[496,460,668,416],[465,578,403,668,382,812,426,875],[451,605,553,562,693,551,769,589,789,655,746,773,665,902,600,871],[655,470,587,575,535,715,468,812],[415,721,609,664],[441,830,588,824,664,856]],
- [[255,142,368,68,245,194,150,348,110,485,287,332,226,535,171,701,307,547],[321,317,302,655,273,919],[530,184,707,95],[472,286,521,448,636,442,775,279,722,247,558,295],[477,449,698,424],[419,652,452,843,487,915],[431,652,535,553,709,518,812,554,837,611,773,758,645,906,599,850],[630,516,572,681,522,818],[470,737,670,671],[470,865,563,835,624,855]],
- [[281,168,419,92,289,195,144,412,330,258,301,386,198,596,318,480],[364,268,330,459,295,737,322,889],[535,186,763,133],[500,314,553,449,702,392,841,286,806,249,645,292,506,348],[518,454,738,406],[442,607,439,749,479,902],[469,592,581,541,751,514,824,556,838,662,782,790,706,875,642,825],[627,563,603,680,546,803],[518,709,735,647],[464,844,605,813,731,844]]
-]
+const samples=require('./studies.cjs')
 const sheet=createCanvas(1230,1110),c=sheet.getContext('2d')
 c.fillStyle='#fcf2dc';c.fillRect(0,0,1230,1110)
 let tm=0
@@ -60,6 +56,26 @@ page.start({touches:[{identifier:3,clientX:74,clientY:152}]})
 assert.deepEqual(page.line[0].slice(0,2),[50,60])
 page.end({type:'touchcancel',changedTouches:[]});assert.equal(page.line,null)
 page.clear();page.clear();page.undo();assert.equal(page.strokes.length,2)
+const original=structuredClone(page.strokes)
+page.clear();page.start(event(280,310));page.undo();page.undo()
+assert.deepEqual(page.strokes,original,'移除误触后仍能恢复重写前的原稿')
+page.preset();page.start(event(-10,120));assert(page.readyFu)
+page.clear();page.undo();assert(page.readyFu)
+page.undo();assert.deepEqual(page.strokes,original)
+page.guide();page.color();page.guide();page.color()
+assert.deepEqual(page.gift().strokes,original)
+page.clear()
+page.start(event(100,200));page.move(event(300,200))
+page.onHide();page.move(event(700,500))
+page.createSelectorQuery=()=>({select(){return this},boundingClientRect(cb){cb(page.rect);return this},exec(){}})
+page.onShow()
+assert.equal(page.strokes[0].length,2)
+page.start(event(400,400));page.move(event(500,400));page.move(event(500,500))
+const bend=page.line[1][2]
+page.start(event(400,400));page.move(event(500,400));page.move(event(600,400))
+assert(page.line[1][2]<bend,'等速折角略厚于直线')
+page.start(event(400,400));page.move(event(500,400,55));page.move(event(600,400,55))
+assert(page.line[1][2]>page.strokes.at(-2)[1][2],'慢行略厚于快行')
 page.clear();page.start(event(100,160))
 const times=[]
 for(let i=1;i<=800;i++){

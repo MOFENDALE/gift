@@ -18,7 +18,7 @@ function service(transaction,audit,now=Date.now){
  const tx=fn=>transaction(async client=>{
   const all=async(sql,...params)=>(await client.query(sql,params)).rows
   const one=async(...args)=>(await all(...args))[0]
-  const bump=id=>one('UPDATE baifu.yards SET revision=revision+1 WHERE id=$1',id)
+  const bump=id=>one('UPDATE baifu.yards SET revision=revision+1 WHERE id=$1 RETURNING revision',id)
   return fn({one,all,bump})
  })
  async function send(user,{invite,ticket,gift}){
@@ -84,12 +84,24 @@ function service(transaction,audit,now=Date.now){
     await one('INSERT INTO baifu.yards(owner) VALUES($1) ON CONFLICT(owner) DO NOTHING',user)
     return one('SELECT id AS yard FROM baifu.yards WHERE owner=$1',user)
    }
-   if(path==='yard'){
-    const mine=d.invite===undefined,offset=d.offset??0,open=revealed()
+   if(path==='yard'||path==='details'){
+    const detail=path==='details',mine=d.invite===undefined,offset=d.offset??0,open=revealed()
     check(Number.isSafeInteger(offset)&&offset>=0)
     const y=await one('SELECT id,name,revision FROM baifu.yards WHERE '+(mine?'owner':'id')+'=$1 FOR SHARE',mine?user:d.invite)
     check(mine||y,403)
-    const rows=y?await all("SELECT id,slot,body,sender,opened,received FROM baifu.gifts WHERE yard=$1 AND status='pass' ORDER BY seq LIMIT 26 OFFSET $2",y.id,offset):[]
+    const version=(y?.revision||'0')+'/'+open
+    if(d.checkOnly)return {mine,version,yard:y?.id||null}
+    if(detail){
+     check(y&&mine,403)
+     check(d.version===version,409)
+     check(Array.isArray(d.ids)&&d.ids.length>0&&d.ids.length<=25)
+    }
+    const compact=!detail&&d.compact===true,limit=compact?250:25
+    const delivery=!mine&&d.receipt&&await one("SELECT status,slot FROM baifu.gifts WHERE yard=$1 AND sender=$2 AND id=$3",y.id,user,d.receipt)
+    const fields=compact?"CASE WHEN slot IS NULL THEN jsonb_build_object('publish',body->'publish','from',body->'from') ELSE body END":"body"
+    const rows=!y?[]:detail?
+     await all("SELECT id,slot,body,sender,opened,received FROM baifu.gifts WHERE yard=$1 AND status='pass' AND id=ANY($2::uuid[]) ORDER BY seq",y.id,d.ids):
+     await all(`SELECT id,slot,${fields} AS body,sender,opened,received FROM baifu.gifts WHERE yard=$1 AND status='pass' ${compact&&!mine?'AND slot IS NOT NULL':''} ORDER BY seq LIMIT $3 OFFSET $2`,y.id,offset,limit+1)
     const gifts=[]
     let bytes=0
     for(const r of rows){
@@ -99,22 +111,27 @@ function service(transaction,audit,now=Date.now){
      else item.sealed=true
      if(mine){item.from=g.from;item.read=r.opened;if(open)item.text=g.text}
      bytes+=Buffer.byteLength(JSON.stringify(item))
-     if(bytes>800000||gifts.length===25)break
+     if(bytes>800000||gifts.length===limit)break
      gifts.push(item)
     }
-    return {mine,owner:y?.name||'',yard:y?.id||null,revealed:open,version:(y?.revision||'0')+'/'+open,gifts,more:rows.length>gifts.length}
+    return {mine,owner:y?.name||'',yard:y?.id||null,revealed:open,version,delivery,gifts,more:rows.length>gifts.length}
    }
    if(path==='remove'){
     const r=await one("UPDATE baifu.gifts SET body=NULL,status='removed',slot=NULL,lease=NULL,trace=NULL WHERE id=$1 AND (sender=$2 OR yard IN(SELECT id FROM baifu.yards WHERE owner=$2)) RETURNING yard,proof",d.id,user)
     check(r,403);file=r.proof;await bump(r.yard)
    }else{
-    const y=await one('SELECT id FROM baifu.yards WHERE owner=$1 FOR UPDATE',user)
+    const y=await one('SELECT id,revision FROM baifu.yards WHERE owner=$1 FOR UPDATE',user)
     check(y,403)
     if(path==='move'){
      check(Array.isArray(d.items)&&d.items.length&&d.items.length<=50&&new Set(d.items.map(i=>i.id)).size===d.items.length)
      for(const i of d.items)check(slot(i.slot)&&await one("UPDATE baifu.gifts SET slot=$1 WHERE id=$2 AND yard=$3 AND status='pass' RETURNING id",i.slot,i.id,y.id),403)
     }else if(path==='sign')await one('UPDATE baifu.yards SET name=$1 WHERE id=$2',d.name,y.id)
-    else if(path==='read')check(revealed()&&await one("UPDATE baifu.gifts SET opened=true WHERE id=$1 AND yard=$2 AND status='pass' RETURNING id",d.id,y.id),403)
+    else if(path==='read'){
+     check(revealed(),403)
+     if(d.version!==undefined)check(d.version===y.revision+'/true',409)
+     check(await one("UPDATE baifu.gifts SET opened=true WHERE id=$1 AND yard=$2 AND status='pass' RETURNING id",d.id,y.id),403)
+     return {ok:true,version:(await bump(y.id)).revision+'/true'}
+    }
     else if(path==='report'){
      check(await one("SELECT id FROM baifu.gifts WHERE id=$1 AND yard=$2 AND status='pass'",d.id,y.id),403)
      await one('INSERT INTO baifu.reports(gift,reporter) VALUES($1,$2) ON CONFLICT DO NOTHING',d.id,user)

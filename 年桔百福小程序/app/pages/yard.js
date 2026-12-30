@@ -28,9 +28,10 @@ Page({
   this.stop()
   try{
    if(this.data.guest&&!this.invite)throw Error('邀请不完整')
-   const room=await api.room(this.invite)
+   const room=await api.room(this.invite,this.last)
    if(seq!==this.seq)return
    this.room=getApp().room=room
+   this.current=null
    const previous=this.tiles
    this.tiles=new Map()
    if(previous&&this.gifts&&this.gifts.filter(g=>g.slot!=null).length===room.gifts.filter(g=>g.slot!=null).length){
@@ -44,12 +45,20 @@ Page({
    const left=this.gifts.filter(g=>!g.read).length
    const night=room.mine&&room.revealed
    const key=api.receipt(room.token)
+   let status='',feedback='',canEdit=false
    if(this.data.guest){
     const own=this.gifts.filter(g=>g.own)
     this.last=(api.online||this.arrived?this.last||wx.getStorageSync(key):null)||own.length&&own[own.length-1].id
+    const gift=own.find(g=>g.id===this.last)
+    const receipt=room.delivery||gift
+    status=room.delivery?.status||(gift?'pass':this.last?'unknown':'')
+    canEdit=!api.online&&!!gift&&!gift.read
+    if(status==='pass')feedback=(api.online?'已送达':'本机试送')+(receipt.slot==null?' · 已收入祝福册':' · 福已挂上树')
+    else feedback=({pending:'审核中 · 通过后送达',rejected:'审核未通过，请修改后重发',removed:'这份福已移除',unknown:'尚未确认送达，请刷新'})[status]||''
+    if(['pass','removed'].includes(status)&&getApp().retryGift?.id===this.last)getApp().retryGift=null
    }
-   this.setData({loading:false,error:'',home:!!room.token,owner:room.owner||'',count:this.gifts.length,left,canEdit:!api.online&&!!this.last&&this.gifts.some(g=>g.id===this.last&&g.own),
-    night,letter:null,placing:false,sent:!!this.last,ritual:night&&!this.data.night&&!!left})
+   this.setData({loading:false,error:'',home:!!room.token,owner:room.owner||'',count:this.gifts.length,left,canEdit,status,feedback,
+    night,letter:null,placing:false,sent:status==='pass'||status==='pending',ritual:night&&!this.data.night&&!!left})
    if(this.data.book)this.filter()
    this.render()
    if(this.arrived){
@@ -97,7 +106,7 @@ Page({
   wx.navigateTo({url:this.onShareAppMessage().path})
  },
  amend(){
-  if(!api.preview()||!this.data.guest||!this.last)return
+  if(!api.preview()||!this.data.guest||!this.last||!this.data.canEdit)return
   wx.showModal({title:'重写我的留言',editable:true,placeholderText:'除夕拆开前可改，最多100字',success:r=>{
    if(r.confirm&&r.content)this.change('amend',{id:this.last,text:r.content})
   }})
@@ -105,62 +114,121 @@ Page({
  home(){wx.reLaunch({url:'/pages/yard'})},
  write(){
   if(!this.invite||!this.room)return
-  wx.navigateTo({url:'/pages/write?invite='+encodeURIComponent(this.invite),events:{sent:id=>{
+  const retry=this.data.status==='rejected'?'&retry='+encodeURIComponent(this.last):''
+  wx.navigateTo({url:'/pages/write?invite='+encodeURIComponent(this.invite)+retry,events:{sent:id=>{
    this.last=id;this.arrived=true
    try{wx.setStorageSync(api.receipt(this.invite),id)}catch(e){tell('请保留本页以便撤回')}
   }}})
  },
- art(){if(this.room&&this.room.mine)wx.navigateTo({url:'/pages/art'})},
+ async art(){
+  const room=this.room
+  if(!room||!room.mine||this.opening)return
+  this.opening=true
+  try{
+   if(room.pendingRead)await room.pendingRead
+   if(this.room===room)wx.navigateTo({url:'/pages/art'})
+  }catch(e){tell('请刷新后再打开百福图')}
+  finally{this.opening=false}
+ },
  stop(){clearTimeout(this.timer)},
- render(moving,angle=0){
+ render(){
   if(!this.ctx)return
-  const c=this.ctx
-  c.clearRect(0,0,750,1333)
+  this.ctx.clearRect(0,0,750,1333)
   this.pins=[]
   if(this.data.book||this.data.letter||this.data.inviteOpen)return
+  if(this.tileNight!==this.data.night){
+   this.tileNight=this.data.night
+   if(this.tiles)this.tiles.clear()
+  }
   const visible=(this.gifts||[]).filter(g=>spots[g.slot])
-  const size=visible.length<=5?104:visible.length<=15?74:visible.length<=30?52:42
+  const width=visible.length<=5?98:visible.length<=15?72:visible.length<=30?52:42
   for(const g of visible){
-   const x=spots[g.slot][0]*7.5,y=spots[g.slot][1]*13.33
-   const pin={x,y,g,size}
-   this.pins.push(pin)
-   this.draw(pin,g===moving?angle:0)
+   const [x,y]=spots[g.slot]
+   this.pins.push({x:x*7.5,y:y*13.33,g,size:width})
+  }
+  // 手选相邻枝头时，仅缩小可能挡住彼此的两枚牌。
+  if(width>42)for(let i=0;i<this.pins.length;i++){
+   const p=this.pins[i]
+   for(let j=0;j<i;j++){
+    const q=this.pins[j],gap=Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))*.9
+    if(gap<width){p.size=Math.min(p.size,gap);q.size=Math.min(q.size,gap)}
+   }
+  }
+  this.pins.sort((a,b)=>a.y-b.y)
+  const presets=new Map()
+  for(const p of this.pins){
+   // 仅共用同款现成字的牌面缓存，手迹始终按每份单独缓存。
+   const key=p.g.sealed?'sealed':p.g.preset?[p.g.frame,p.g.black,Math.ceil(p.size)].join(':'):null
+   if(key&&presets.has(key))this.tiles.set(p.g,presets.get(key))
+   this.draw(p,0)
+   if(key&&this.tiles.has(p.g))presets.set(key,this.tiles.get(p.g))
   }
  },
  draw({x,y,g,size},angle){
-  const c=this.ctx
-  c.save();c.translate(x,y);c.rotate(angle)
+  const c=this.ctx,night=this.data.night
+  c.save();c.translate(x,y)
+  const tilt=Math.sin((g.slot+1)*13.4)*.042
+  c.rotate(angle+tilt)
   const mark=g.sealed?{preset:true,frame:0}:g
   let tile=this.tiles.get(g)
   if(!tile&&wx.createOffscreenCanvas){
    try{
-    const w=size<60?size:2*size
+    const w=size<60?Math.ceil(size):Math.ceil(2*size)
     tile=wx.createOffscreenCanvas({type:'2d',width:w,height:Math.ceil(w*1.6)})
-    paint.charm(tile.getContext('2d'),mark,w/2,0,w)
+    paint.charm(tile.getContext('2d'),mark,w/2,0,w,night)
     this.tiles.set(g,tile)
    }catch(e){tile=null}
   }
   if(tile)c.drawImage(tile,-size/2,0,size,size*1.6)
-  else paint.charm(c,mark,0,0,size)
-  if(this.data.night&&!g.read){
-   c.fillStyle='#fff6c2';paint.dot(c,size*.38,size*.42,7)
+  else paint.charm(c,mark,0,0,size,night)
+  if(night&&!g.read){
+   c.fillStyle='#652108';paint.dot(c,size*.37,size*.42,6)
+   c.fillStyle='#fff6c2';paint.dot(c,size*.37,size*.42,4.5)
+  }
+  c.rotate(-angle-tilt)
+  // 枝头的搭扣和压绳叶固定不随牌面摆动。
+  c.scale(g.slot%2?-1:1,1)
+  c.rotate(Math.sin(g.slot*53)*.37)
+  c.fillStyle='#583510';c.fillRect(-14,-2,26,4)
+  c.fillStyle=night?'#b17339':'#e5a84d';c.fillRect(-14,-2,23,1.4)
+  c.fillStyle='#a5290f';c.fillRect(-3,-4,6,8)
+  c.fillStyle='#f3bb5f';c.fillRect(0,-3,1.4,6)
+  if(g.slot%3!==2){
+   c.translate(-13,0)
+   c.rotate(g.slot%4===1?-.5:0)
+   const leaf=Math.min(1,size/65)
+   c.scale(leaf,leaf)
+   c.fillStyle=night?'#243b27':'#335321'
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(13,-10,35,17)
+   c.quadraticCurveTo(6,14,0,0);c.fill()
+   c.fillStyle=night?'#747530':'#909d3b'
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(19,-9,35,17)
+   c.quadraticCurveTo(13,0,0,0);c.fill()
+   c.strokeStyle=night?'#9d893b':'#c9bf68';c.lineWidth=1.15;c.stroke()
   }
   c.restore()
  },
  swing(g){
-  const pin=this.pins&&this.pins.find(p=>p.g===g)
+  const pins=this.pins,pin=pins&&pins.find(p=>p.g===g)
   if(!pin)return
   this.stop()
-  // 只在稀疏时回绘摆动，密集树上用定点光圈定位。
-  const start=Date.now()
+  const c=this.ctx,r=Math.ceil(pin.size*.9),x=Math.floor(pin.x)-r,y=Math.floor(pin.y)-14
+  const w=r*2,h=w+20,start=Date.now()
+  const nearby=pins.filter(p=>Math.abs(p.x-pin.x)<r+p.size*.65+1&&p.y<y+h+18&&p.y+p.size*1.64>y)
   const tick=()=>{
+   if(pins!==this.pins)return
    const t=(Date.now()-start)/1000
-   if(t>=1.25)return this.render()
-   if(this.pins.length<=10){this.render(g,.25*Math.sin(13*t)*Math.exp(-3.3*t));this.timer=setTimeout(tick,32);return}
-   const c=this.ctx
-   c.strokeStyle='#fff2b9';c.lineWidth=4;c.beginPath()
-   c.arc(pin.x,pin.y+pin.size*.79,pin.size*.67,0,Math.PI*2);c.stroke()
-   this.timer=setTimeout(tick,this.pins.length<=10?33:650)
+   // 结束时用缓存合成一次，消除局部裁切边界的抗锯齿差异。
+   if(t>=1.05)return this.render()
+   const angle=.26*Math.cos(t*11)*Math.exp(-4*t)
+   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.clearRect(x,y,w,h)
+   for(const p of nearby)this.draw(p,p===pin?angle:0)
+   if(pins.length>10&&t<1){
+    c.strokeStyle='rgba(255,240,173,'+(1-t)+')';c.lineWidth=3;c.beginPath()
+    c.arc(pin.x,pin.y+pin.size*.79,pin.size*.67,0,Math.PI*2);c.stroke()
+   }
+   c.restore()
+   this.timer=setTimeout(tick,32)
   }
   tick()
  },
@@ -188,9 +256,21 @@ Page({
  select(e){this.show(this.gifts.find(g=>g.id===e.currentTarget.dataset.id))},
  skip(){this.setData({ritual:false})},
  eve(){if(!api.online)return this.change('eve')},
- next(){this.show(this.gifts.find(g=>!g.read)||this.gifts[0])},
+ next(){return this.show(this.gifts.find(g=>!g.read)||this.gifts[0])},
  async show(g){
-  if(!g||!this.room.mine||this.reading)return
+  if(!g||!this.room?.mine||this.reading)return
+  const room=this.room
+  if(!g.strokes&&api.online){
+   this.reading=true
+   const seq=this.seq
+   wx.showLoading({title:'正在取福',mask:true})
+   try{
+    const [full]=await api.details(room,[g])
+    if(room!==this.room||seq!==this.seq)return
+    g=full
+   }catch(e){return tell(e.message)}
+   finally{this.reading=false;wx.hideLoading()}
+  }
   this.current=g
   this.stop()
   if(this.ctx)this.ctx.clearRect(0,0,750,1333)
@@ -202,9 +282,17 @@ Page({
   })
   if(open&&!g.read){
    this.reading=true
-   try{await api.change('read',{id:g.id});g.read=true;this.setData({left:this.gifts.filter(v=>!v.read).length});if(this.data.book)this.filter();this.render()}
+   try{
+    room.pendingRead=api.change('read',{id:g.id,version:room.version})
+    const ack=await room.pendingRead
+    if(ack?.version)room.version=ack.version
+    if(room!==this.room)return
+    this.gifts.find(v=>v.id===g.id).read=true
+    this.setData({left:this.gifts.filter(v=>!v.read).length})
+    if(this.data.book)this.filter()
+   }
    catch(e){tell('已读状态未保存，请重试')}
-   finally{this.reading=false}
+   finally{this.reading=false;delete room.pendingRead}
   }
  },
  close(){this.setData({letter:null});this.render()},
@@ -237,7 +325,7 @@ Page({
   const id=this.data.guest?this.last:this.current.id
   wx.showModal({title:this.data.guest?'撤回刚送的福？':'删除这份福？',content:'笔迹和留言将一起删除，无法恢复。',success:async r=>{
    if(!r.confirm)return
-   try{await api.change(this.invite&&!api.online?'withdraw':'remove',{id});this.last=null;if(this.invite)wx.removeStorageSync(api.receipt(this.invite));await this.refresh()}
+   try{await api.change(this.invite&&!api.online?'withdraw':'remove',{id});this.last=null;if(this.invite){wx.removeStorageSync(api.receipt(this.invite));getApp().retryGift=null}await this.refresh()}
    catch(e){tell('移除失败，请重试')}
   }})
  }

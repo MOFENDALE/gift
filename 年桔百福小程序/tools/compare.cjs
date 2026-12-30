@@ -8,14 +8,14 @@ const path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const spots=require('../app/spots')
 function page(old){
- const source=f=>old?execFileSync('git',['show','ac361c2:年桔百福小程序/app/'+f+'.js'],{cwd:root,encoding:'utf8'}):readFileSync(path.join(root,'app',f+'.js'),'utf8')
+ const source=f=>old?execFileSync('git',['show','4b4fe4a:年桔百福小程序/app/'+f+'.js'],{cwd:root,encoding:'utf8'}):readFileSync(path.join(root,'app',f+'.js'),'utf8')
  const brush={module:{}}
  vm.runInNewContext(source('paint'),brush)
  const ctx=createCanvas(750,1333).getContext('2d')
  let p,clock=0,tick
  vm.runInNewContext(source('pages/yard'),{
   Page:v=>p=v,Date:{now:()=>clock},setTimeout:f=>{tick=f},clearTimeout:()=>{tick=null},
-  require:k=>k==='../paint'?brush.module.exports:k==='../spots'?spots:{online:false},wx:{}
+  require:k=>k==='../paint'?brush.module.exports:k==='../spots'?spots:{online:false},wx:{createOffscreenCanvas:({width,height})=>createCanvas(width,height)}
  })
  p.ctx=ctx;p.tiles=new Map()
  p.gifts=[0,1].map((slot,i)=>({slot,frame:i?0:1,preset:true}))
@@ -38,11 +38,11 @@ async function compare(){
    c.drawImage(scene,0,0,360,640)
    c.drawImage(pages[j](i*33),0,0,360,640)
    c.fillStyle='#421a0add';c.fillRect(0,60,360,32)
-   c.fillStyle='#fff3d5';c.font='18px serif';c.fillText(j?'V8.1':'V8.0',14,83);c.restore()
+   c.fillStyle='#fff3d5';c.font='18px serif';c.fillText(j?'V8.2':'V8.1',14,83);c.restore()
   }
   raw.push(Buffer.from(c.getImageData(0,0,w,h).data))
  }
- const file=path.join(root,'evidence','swing81.webp')
+ const file=path.join(root,'evidence','swing82.webp')
  await sharp(Buffer.concat(raw),{raw:{width:w,height:h*frames,channels:4,pageHeight:h}}).webp({quality:89,delay:33,loop:0}).toFile(file)
  const info=await sharp(file,{animated:true}).metadata()
  if(info.pages<2)throw Error('missing frames')

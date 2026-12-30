@@ -44,18 +44,25 @@ module.exports=function compose(c,marks,design,page,pages,scene){
  function paper(){
   const colors=B?['#efd4a0','#fff4d8','#f8e8bd','#f5d7a2']:C?['#102935','#1a5057','#133942','#081e2a']:['#670e13','#b7211d','#a61916','#630e12']
   rect(0,0,W,H,gradient(c,0,0,W,H,...colors))
+  c.lineWidth=.7;c.strokeStyle=B?'rgba(142,88,36,.16)':'rgba(252,214,145,.12)'
   c.beginPath()
   for(let j=0;j<680;j++){
+   if(j&&j%64===0){c.stroke();c.beginPath()}
    const x=rand()*W,y=rand()*H
    c.moveTo(x,y);c.lineTo(x+rand()*17-7,y+rand()*4-2)
   }
-  c.lineWidth=.7;c.strokeStyle=B?'rgba(142,88,36,.16)':'rgba(252,214,145,.12)';c.stroke()
+  c.stroke()
   if(!B){
-   c.beginPath()
-   for(let y=0;y<H+36;y+=36)for(let x=0;x<W+36;x+=36){
-    c.moveTo(x+25,y);c.arc(x,y,25,0,tau)
+   // 按行织边，避免将千余个相交圆送入一次路径栅格化。
+   c.strokeStyle='rgba(255,210,120,.056)'
+   for(let y=0;y<H+36;y+=36){
+    c.beginPath()
+    for(let x=0;x<W+36;x+=36){
+     if(x>130&&x<W-130&&y>175&&y<H-175)continue
+     c.moveTo(x+25,y);c.arc(x,y,25,0,tau)
+    }
+    c.stroke()
    }
-   c.strokeStyle='rgba(255,210,120,.047)';c.stroke()
   }
   for(let j=0;j<340;j++){
    const size=rand()**5*2.6+.4
@@ -90,15 +97,26 @@ module.exports=function compose(c,marks,design,page,pages,scene){
   disc(x,y,r,null,tone,2)
   disc(x,y,r*.977,null,tone,1)
   at(x,y,r/100,0,()=>{
-   const petal=()=>{c.moveTo(-6,97);c.quadraticCurveTo(-4,92,0,90);c.quadraticCurveTo(4,92,6,97);c.quadraticCurveTo(0,93,-6,97)}
+   const petal=()=>{c.moveTo(-6,97);c.quadraticCurveTo(-4,94,0,93);c.quadraticCurveTo(4,94,6,97);c.quadraticCurveTo(0,94,-6,97)}
    for(let i=0;i<48;i++){c.rotate(tau/48);path(petal,tone)}
   })
  }
  function stamp(x,y,size,dark=false){
   const mark=marks[boxes.length]
-  const l=x-size/2,top=y-size/2
-  paint.draw(c,dark?{...mark,black:true}:mark,l,top,size,!dark)
-  boxes.push({x:l,y:top,size})
+  const l=x-size/2,top=y-size/2,box={x:l,y:top,size}
+  // 只接受私藏画稿单独传入的题款，绝不从记录的署名或留言自行取值。
+  const name=typeof mark.signature==='string'?mark.signature.trim():''
+  const font=Math.min(30,size*.228)
+  const gap=name?font*1.24:0
+  paint.draw(c,dark?{...mark,black:true}:mark,l+gap/2,top,size-gap,!dark)
+  if(name){
+   const chars=Array.from(name),limit=Math.floor(size*.94/font)
+   const str=chars.length>limit?chars.slice(0,limit-1).join('')+'…':name
+   const width=Array.from(str).length*font,cy=top+size-font*.5
+   text(str,x,cy,font,dark?red:'#ffedbb')
+   box.signature={x:x-width/2,y:cy-font/2,width,height:font}
+  }
+  boxes.push(box)
  }
  function grid(x,y,w,h){
   if(n===5&&!B){
@@ -185,33 +203,53 @@ module.exports=function compose(c,marks,design,page,pages,scene){
   path(()=>{c.moveTo(-35,7);c.bezierCurveTo(-42,17,-64,12,-58,-3);c.quadraticCurveTo(-50,-14,-44,-6);c.quadraticCurveTo(-40,0,-49,2);c.moveTo(-1,10);c.quadraticCurveTo(12,12,19,2)},null,ink,3.5)
   c.restore()
  }
+ function sprig(x,y,angle,size){
+  at(x,y,size,angle,()=>{
+   path(()=>{
+    c.moveTo(-68,4);c.quadraticCurveTo(-21,-21,8,-2);c.quadraticCurveTo(38,14,68,4)
+    c.moveTo(7,-2);c.quadraticCurveTo(27,-18,46,-24)
+    c.moveTo(-13,-10);c.quadraticCurveTo(-22,10,-44,14)
+   },null,'#ce974d',2.2)
+   for(const [u,v,a] of [[-34,-11,.4],[-28,8,.9],[20,4,.3],[51,7,-.6],[21,-12,-.9]]){
+    at(u,v,1,a,()=>path(()=>{c.moveTo(0,0);c.quadraticCurveTo(-8,-9,-24,-6);c.quadraticCurveTo(-16,5,0,0)},'#90b39a'))
+   }
+   blossom(0,-6,.89,'#e9ac54');blossom(40,-22,.58,'#ffdf97')
+   disc(-45,14,7,'#e85b35','#ffce7c',1.5)
+  })
+ }
  function roundel(){
   const r=414
-  const pair=n===2,q=pair?0:n-1,center=pair?.83:n===1?.82:n<7?.52:n<16?.51:.56
-  const angle=q?pi/q:0,orb=r*.759
-  const sr=Math.min(r*.196,q<2?r*.20:orb*Math.sin(angle)*.94)
+  const pair=n===2,q=pair?0:n-1,center=n<=2?.837:n<=10?.483:n<16?.51:.56
+  const angle=q?pi/q:0,orb=n<=10?300:r*.759
+  const sr=Math.min(n<=10?84:76,orb*Math.sin(angle)*.94)
   for(const f of [-1,1]){
    cloud(X+f*r*.6,Y-f*r*.91,.98,f,'#e3b769')
    cloud(X+f*r*.71,Y-f*r*.77,.74,f,'#71ac9b')
   }
   disc(X,Y,r*1.035,'#082c34','#e1ad59',4)
   floralRing(X,Y,r,'#e0b05c')
-  disc(X,Y,r*.758,null,'#9d814b',1.7)
-  for(let j=0;j<32;j++){
-   const a=j*pi/16
-   blossom(X+r*.755*Math.cos(a),Y+r*.755*Math.sin(a),.34,'#ab884d')
+  if(q){
+   disc(X,Y,orb,null,'#9d814b',1.7)
+   for(let j=0;j<q;j++){
+    const a=(j*2+1)*angle-pi/2,x=X+orb*Math.cos(a),y=Y+orb*Math.sin(a)
+    if(q<=7)sprig(x,y,a+pi/2,Math.min(1.4,(orb*Math.sin(angle)-sr)/72))
+    else if(q<=15)blossom(x,y,.43,'#dfaa56')
+   }
   }
   disc(X,Y,r*center,gradient(c,X-r*.4,Y-r*.6,X+r*.5,Y+r*.5,'#731721','#b63220','#8c1418'),'#ffdb83',6)
   disc(X,Y,r*center*.94,null,'#efbd68',1.5)
+  if(n<=2){
+   for(const sign of [-1,1])sprig(X,Y+sign*(pair?226:273),sign===1?pi:0,pair?1.62:1.22)
+  }
   if(pair){
    for(const side of [-1,1])stamp(X+side*145,Y,265)
    blossom(X,Y,.55,'#f3c276')
-  }else stamp(X,Y,r*center*1.26)
+  }else stamp(X,Y,r*center*(n===1?1.22:1.31))
   for(let j=0;j<q;j++){
-   const theta=j*2*angle+(q===1?pi/2:-pi/2),x=X+orb*Math.cos(theta),y=Y+orb*Math.sin(theta)
+   const theta=j*2*angle-pi/2,x=X+orb*Math.cos(theta),y=Y+orb*Math.sin(theta)
    disc(x,y,sr,'#f9e2b0','#c78b39',2.2)
    disc(x,y,sr*.916,null,'#b66c36',1)
-   stamp(x,y,sr*1.22,true)
+   stamp(x,y,sr*1.265,true)
   }
   for(const sign of [-1,1]){
    const x=X+sign*(296),y=H*.832
@@ -237,7 +275,7 @@ module.exports=function compose(c,marks,design,page,pages,scene){
  const ty=B?H*.09:H*.102
  text(B?'福满枝头':C?'全家福':'万福迎春',X-15,ty,68,B?red:leaf,17)
  seal(X+(C?144:174),ty)
- if(C)text('今年的全家福，我们用手写',X,221,24,'#e4c58b',5)
+ if(C)text('今年的全家福，每个人亲手写一个福',X,207,23,'#e4c58b',4)
  const foot='平安镇  ·  二〇二七丁未年'+(pages>1?'   '+page+' / '+pages:'')
  text(foot,X,H*.926,pages>1?24:26,B?ink:'#f8d891')
  c.restore()

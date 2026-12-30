@@ -3,7 +3,8 @@ const api=require('../service')
 const tell=title=>wx.showToast({title,icon:'none'})
 const compose=require('../family')
 Page({
-  data:{design:"C",index:0,count:0,pages:0,file:'',busy:false,publicOnly:true},
+  data:{design:"C",index:0,count:0,pages:0,file:'',busy:false,publicOnly:false,signed:false},
+  onUnload(){this.closed=true;this.scene=this.ctx=this.canvas=this.keys=this.room=null},
   onLoad(){wx.hideShareMenu()},
   onReady(){
     paint.canvas(this,c=>{
@@ -30,7 +31,8 @@ Page({
     this.ctx.clearRect(0,0,1536,2048)
     tell('请从自己的小院打开')
   },
-  toggle(){if(!this.data.busy){this.setData({publicOnly:!this.data.publicOnly});this.refresh()}},
+  toggle(){if(!this.data.busy){this.setData({publicOnly:!this.data.publicOnly,signed:false});this.refresh()}},
+  sign(){if(!this.data.busy&&!this.data.publicOnly){this.setData({signed:!this.data.signed});this.render(this.data.index)}},
   choose(e){
     const design=e.currentTarget.dataset.design
     if(this.data.busy||!this.ctx||design===this.data.design)return
@@ -39,6 +41,7 @@ Page({
       this.pending=true
       const img=this.canvas.createImage()
       img.onload=()=>{
+        if(this.closed)return
         this.pending=false
         this.scene=img
         this.setData({design,busy:false})
@@ -54,19 +57,33 @@ Page({
   },
   back(){this.render(this.data.index-1)},
   next(){this.render(this.data.index+1)},
-  render(index){
+  async render(index){
     if(this.data.busy||index<0||index>=Math.max(1,this.data.pages))return
-    this.setData({index,file:'',saved:false})
-    const gifts=this.keys.slice(index*25,index*25+25)
-    if(gifts.some(g=>!g||this.data.publicOnly&&g.publish!==true))return this.unavailable()
-    try{compose(this.ctx,gifts,this.data.design,index+1,this.data.pages,this.scene)}
-    catch(error){this.unavailable()}
+    this.setData({index,file:'',saved:false,failed:false})
+    this.ctx.clearRect(0,0,1536,2048)
+    let gifts=this.keys.slice(index*25,index*25+25)
+    try{
+      if(api.online&&gifts.some(g=>!g.strokes)){
+        this.setData({busy:true})
+        gifts=await api.details(this.room,gifts)
+        if(this.closed)return
+      }
+      const {publicOnly,signed,design,pages}=this.data
+      if(gifts.some(g=>!g||publicOnly&&g.publish!==true))return this.unavailable()
+      const marks=gifts.map(g=>({strokes:g.strokes,preset:g.preset,black:g.black,signature:!publicOnly&&signed?g.from:''}))
+      compose(this.ctx,marks,design,index+1,pages,this.scene)
+    }catch(error){
+      this.setData({failed:true})
+      tell('画稿未载入，请返回小院刷新')
+    }finally{if(!this.closed&&this.data.busy)this.setData({busy:false})}
   },
   async stillValid(){
     try{
       if(await api.current(this.room))return true
-      this.setData({busy:false,file:''})
+      this.setData({file:''})
       getApp().room=await api.room()
+      if(this.closed)return false
+      this.setData({busy:false})
       this.refresh(this.data.index)
       tell('福字已更新，请重新生成')
     }catch(e){
@@ -76,7 +93,7 @@ Page({
     return false
   },
   async exportArt(){
-    if(this.data.busy||!this.data.count)return
+    if(this.data.busy||this.data.failed||!this.data.count)return
     this.setData({busy:true})
     if(api.online&&!await this.stillValid())return
     wx.canvasToTempFilePath({canvas:this.canvas,width:1536,height:2048,destWidth:1536,destHeight:2048,fileType:'png',
@@ -84,7 +101,8 @@ Page({
       fail:()=>tell('生成失败，请重试'),
       complete:()=>this.setData({busy:false})})
   },
-  preview(){
+  async preview(){
+    if(api.online&&!await this.stillValid())return
     if(this.data.file)wx.previewImage({urls:[this.data.file],showmenu:false,fail:()=>tell('请重新生成')})
   },
   async save(){

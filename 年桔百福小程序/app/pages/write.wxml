@@ -17,9 +17,9 @@
     <view class="tools">
       <button wx:for="{{frames}}" wx:key="*this" data-frame="{{index}}" class="{{frame===index?'primary':''}}" bindtap="select" disabled="{{busy}}">{{item}}</button>
     </view>
-    <input cursor-spacing="28" placeholder="署名（可不填）" maxlength="12" bindinput="from" disabled="{{busy}}"/>
-    <input cursor-spacing="28" placeholder="想对主人说的话（可不填）" maxlength="100" bindinput="message" disabled="{{busy}}"/>
-    <view class="note">主人可收藏笔迹、查看署名，除夕揭晓留言。已下载的图片无法收回。</view>
+    <input value="{{name}}" cursor-spacing="28" placeholder="署名（可不填）" maxlength="12" bindinput="from" disabled="{{busy}}"/>
+    <input value="{{note}}" cursor-spacing="28" placeholder="想对主人说的话（可不填）" maxlength="100" bindinput="message" disabled="{{busy}}"/>
+    <view class="note">主人可私藏笔迹和署名，除夕才读留言。已下载的图片无法收回。</view>
     <label><switch checked="{{publish}}" bindchange="consent" color="#a12517" disabled="{{busy}}"/>允许访客看笔迹并用于公开百福图</label>
     <view wx:if="{{choose}}">
       <view class="note">点选枝头，若已有人挂上会自动安排新位置</view>
@@ -30,6 +30,7 @@
       <button class="link" bindtap="auto" disabled="{{busy}}">改为自动挂好</button>
     </view>
     <view wx:if="{{!free.length}}" class="note">树上已满，仍可送入祝福册</view>
+    <view wx:if="{{sendError}}" class="note" role="alert">{{sendError}}</view>
     <view class="tools">
       <button bindtap="edit" disabled="{{busy}}">再写写</button>
       <button wx:if="{{free.length}}" bindtap="choose" disabled="{{busy}}">{{choose?'收起选枝':slot===null?'自己选枝':'已选枝'}}</button>

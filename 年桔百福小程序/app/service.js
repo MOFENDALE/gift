@@ -72,12 +72,17 @@ function layout(gifts){
  }
  return gifts
 }
-async function room(invite){
+async function room(invite,lastId){
  if(online){
-  const result=await call('yard',invite?{invite}:{})
+  const query=invite?{invite}:{}
+  if(envId){
+   query.compact=true
+   if(invite)query.receipt=lastId||wx.getStorageSync(receipt(invite))||undefined
+  }
+  const result=await call('yard',query)
   if(!Array.isArray(result.gifts)||invite&&(result.yard!==invite||result.mine))throw Error('邀请已失效')
   while(result.more){
-   const page=await call('yard',{invite,offset:result.gifts.length})
+   const page=await call('yard',{...query,offset:result.gifts.length})
    if(page.version!==result.version||page.yard!==result.yard||!page.gifts.length||page.mine!==result.mine)throw Error('小院已更新，请刷新')
    result.gifts.push(...page.gifts)
    result.more=page.more
@@ -94,7 +99,7 @@ async function room(invite){
   gifts:gifts.map(g=>{
    if(invite){
     const own=g.actor===role||(!g.actor&&last===g.id)
-    return g.publish||own?{id:g.id,own,slot:g.slot,publish:g.publish,strokes:g.strokes,black:g.black,preset:g.preset,frame:g.frame}:{slot:g.slot,sealed:true}
+    return g.publish||own?{id:g.id,own,read:own&&g.read,slot:g.slot,publish:g.publish,strokes:g.strokes,black:g.black,preset:g.preset,frame:g.frame}:{slot:g.slot,sealed:true}
    }
    if(!revealed)delete g.text
    return g
@@ -104,6 +109,7 @@ async function send(invite,gift){
  if(!invite)throw Error('缺少邀请')
  if(online){
   const r=await call('send',{invite,ticket:gift.id,gift})
+  if(r.status==='rejected')throw Error('审核未通过，请修改后重发')
   if(!r.id||!['pending','pass'].includes(r.status))throw Error('未能送达，请检查内容')
   return r.id
  }
@@ -141,7 +147,23 @@ async function change(path,data={}){
  throw Error('需要连接服务')
 }
 async function current(snapshot){
- const data=await call('yard',{})
+ const data=await call('yard',envId?{checkOnly:true}:{})
  return data.mine&&data.yard===snapshot.token&&data.version===snapshot.version
 }
-module.exports={online,room,send,change,current,preview,actor,receipt}
+async function details(snapshot,items){
+ if(!envId)return items
+ if(!snapshot.mine||items.length>25)throw Error('无法读取这页祝福')
+ const missing=items.filter(g=>!g.strokes).map(g=>g.id)
+ const found=new Map()
+ while(missing.length){
+  const page=await call('details',{ids:missing,version:snapshot.version})
+  if(!page.mine||page.yard!==snapshot.token||page.version!==snapshot.version||!page.gifts.length)throw Error('请返回小院刷新')
+  for(const gift of page.gifts){
+   const i=missing.indexOf(gift.id)
+   if(i<0||!gift.strokes)throw Error('请返回小院刷新')
+   missing.splice(i,1);found.set(gift.id,gift)
+  }
+ }
+ return items.map(g=>found.get(g.id)||g)
+}
+module.exports={online,room,send,change,current,details,preview,actor,receipt}

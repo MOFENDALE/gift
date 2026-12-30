@@ -23,17 +23,18 @@
   <view wx:elif="{{error}}" class="error">{{error}}<button bindtap="refresh">重试</button><button wx:if="{{guest}}" bindtap="home">回家</button></view>
   <block wx:elif="{{placing}}"><view>点枝头换挂，实心处已有福牌</view><button bindtap="back">取消</button></block>
   <block wx:elif="{{guest}}">
-   <view class="caption">{{sent?(online?'已提交，审核通过后送达':'本机试送 · 福已挂好'):'今年过年，想收一个你亲手写的福'}}</view>
-   <view class="row"><button class="primary write" bindtap="write">{{sent?'再写一个福':'免费写福'}}</button>
+   <view class="caption">{{feedback||'给这棵年桔挂一个你写的福'}}</view>
+   <view class="row"><button wx:if="{{status==='pending'||status==='unknown'}}" class="primary" bindtap="refresh">查看送达状态</button>
+   <button wx:else class="primary write" bindtap="write">{{status==='rejected'?'重新写福':sent?'再写一个福':'免费写福'}}</button>
    <button wx:if="{{sent}}" class="minor" bindtap="home">回小院</button></view>
    <view wx:if="{{sent}}" class="under"><button wx:if="{{canEdit}}" class="link" bindtap="amend">修改留言</button><button class="link" bindtap="remove">撤回上份</button></view>
    <view wx:else class="sub">不必回礼 · 除夕才读留言</view>
   </block>
-  <block wx:elif="{{!home}}"><view class="caption large">一棵年桔，满树祝福</view>
+  <block wx:elif="{{!home}}"><view class="caption">邀亲友各写一个福，除夕一起拆</view>
    <button class="primary welcome" bindtap="welcome" disabled="{{busy}}">免费迎桔回家</button>
   </block>
   <block wx:else>
-   <view class="caption">{{night?(left?'灯火已暖，等你拆开 '+left+' 份心意':'一树大吉，岁岁平安'):'今年过年，想收一个你亲手写的福'}}</view>
+   <view class="caption">{{night?(left?'灯火已暖，等你拆开 '+left+' 份心意':'一树大吉，岁岁平安'):'今年的全家福，每个人亲手写一个福'}}</view>
    <view class="row">
     <button wx:if="{{night && left}}" class="primary next" bindtap="next">拆一份祝福</button>
     <button wx:elif="{{online && !night}}" class="primary invite" open-type="share">邀请亲友写福</button>
@@ -47,7 +48,7 @@
 <block wx:if="{{inviteOpen && dev}}">
  <view class="veil" bindtap="back"/>
  <view class="sheet bottom">
-  <view class="heading">今年的全家福，我们用手写</view>
+  <view class="heading">今年的全家福<view>每个人亲手写一个福</view></view>
   <image class="cover" src="/cover.jpg" mode="aspectFill"/>
   <view class="note">本机模拟邀请 · 不会发送给微信好友</view>
   <button bindtap="back">返回</button><button class="primary try" bindtap="visit">体验亲友写福</button>

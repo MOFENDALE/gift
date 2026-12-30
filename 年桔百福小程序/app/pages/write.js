@@ -11,6 +11,13 @@ Page({
     this.token=q.invite
     this.id=store.id()
     this.strokes=[]
+    const draft=getApp().retryGift
+    if(draft&&draft.token===q.invite&&q.retry===draft.id){
+      const g=draft.gift
+      this.strokes=g.strokes;this.readyFu=g.preset
+      this.name=g.from;this.note=g.text
+      this.setData({black:g.black,frame:g.frame,publish:g.publish,name:g.from,note:g.text})
+    }
     const room=getApp().room
     const used=new Set(room&&room.token===q.invite?room.gifts.map(g=>g.slot):[])
     const free=spots.map(([x,y],slot)=>({x,y:(y-15)*2.08,slot})).filter(p=>!used.has(p.slot))
@@ -30,6 +37,7 @@ Page({
   },
   onResize(){this.line=null;this.measure()},
   onHide(){this.line=null},
+  onShow(){if(this.ctx&&!this.data.confirming){this.measure();this.redraw()}},
   onPageScroll(){this.measure()},
   redraw(){
     if(!this.ctx)return
@@ -57,9 +65,8 @@ Page({
   },
   start(e){
     if(!this.ctx||e.touches.length!==1||this.data.busy||this.data.confirming)return
-    if(this.readyFu){this.readyFu=false;this.redraw()}
     this.finger=e.touches[0].identifier
-    this.line=[];this.lastTime=0;this.pressure=17
+    this.line=[];this.lastTime=0;this.pressure=15
     this.move(e)
   },
   move(e){
@@ -70,25 +77,34 @@ Page({
     const py=Number.isFinite(t.y)?t.y:this.rect?t.clientY-this.rect.top:NaN
     if(!Number.isFinite(px)||!Number.isFinite(py))return
     const outside=px<0||py<0||px>this.width||py>this.width
+    const a=this.line[this.line.length-1]
+    if(!a&&outside){this.line=null;return}
+    if(!a&&this.readyFu){this.readyFu=false;this.redraw()}
     const project=n=>Math.round(Math.min(960,Math.max(40,n*1000/this.width)))
-    const x=project(px),y=project(py),a=this.line[this.line.length-1]
+    const x=project(px),y=project(py)
     if(a&&a[0]===x&&a[1]===y){if(outside)this.line=null;return}
     const distance=a?Math.hypot(a[0]-x,a[1]-y):0
-    const elapsed=Math.max(2,(e.timeStamp-this.lastTime)||16)
+    const elapsed=Math.min(60,Math.max(2,(e.timeStamp-this.lastTime)||16))
     this.lastTime=e.timeStamp
     const before=this.line[this.line.length-2]
     this.ctx.fillStyle=this.ink
     // 先显示窄笔锋，收到下一点再将上个笔锋展成笔腹。抬笔无需重绘整幅。
     if(before){
-      a[2]=this.pressure
-      paint.trace(this.ctx,before,a)
+      const cosine=((a[0]-before[0])*(x-a[0])+(a[1]-before[1])*(y-a[1]))/(this.distance*distance)
+      const turn=Math.max(0,.9-cosine)*Math.min(1,distance/12,this.distance/12)
+      const width=Math.min(39,Math.round(this.pressure+5*turn))
+      if(width>a[2]){
+        a[2]=width
+        paint.trace(this.ctx,before,a)
+      }
     }
     if(a){
       const speed=distance/elapsed
-      const target=10+26/(1+speed*.58)+Math.min(4,Math.abs(y-a[1])*.1)
-      this.pressure=Math.round(this.pressure+(target-this.pressure)*Math.min(.84,distance/40))
+      const target=8+25/(1+speed*.7)+4*Math.abs(y-a[1])/distance
+      this.pressure+=(target-this.pressure)*Math.min(.72,distance/55)
     }
-    const radius=a?Math.round(Math.max(7,this.pressure-Math.min(distance*.55,this.pressure*.55))):15
+    this.distance=distance
+    const radius=a?Math.round(Math.max(4,this.pressure-Math.min(distance*.65,this.pressure*.72))):12
     const p=[x,y,radius]
     if(a)paint.trace(this.ctx,a,p)
     else {this.strokes.push(this.line);paint.dot(this.ctx,x,y,radius)}
@@ -105,11 +121,17 @@ Page({
     this.line=null
     if(this.readyFu)this.readyFu=false
     else if(this.strokes.length)this.strokes.pop()
-    else this.strokes=this.previous||[]
-    this.previous=null
+    else if(this.previous){
+      this.strokes=this.previous.strokes;this.readyFu=this.previous.readyFu
+      this.previous=null
+    }
     this.redraw()
   },
-  clear(){this.line=null;this.readyFu=false;if(this.strokes.length)this.previous=this.strokes;this.strokes=[];this.redraw()},
+  clear(){
+    this.line=null
+    if(this.strokes.length||this.readyFu)this.previous={strokes:this.strokes,readyFu:this.readyFu}
+    this.readyFu=false;this.strokes=[];this.redraw()
+  },
   preset(){this.line=null;this.readyFu=true;this.redraw()},
   color(){this.setData({black:!this.data.black});this.redraw()},
   guide(){this.setData({guided:!this.data.guided});this.redraw()},
@@ -152,14 +174,19 @@ Page({
   branch(e){this.setData({slot:e.currentTarget.dataset.slot})},
   async send(){
     if(this.data.busy||!this.valid())return
-    this.setData({busy:true})
+    this.setData({busy:true,sendError:''})
     try{
-      const id=await service.send(this.token,{...this.gift(),time:Date.now()})
+      const gift=this.gift()
+      const content=JSON.stringify({...gift,id:undefined})
+      if(this.attempt!==undefined&&this.attempt!==content)this.id=store.id()
+      this.attempt=content
+      gift.id=this.id
+      const id=await service.send(this.token,{...gift,time:Date.now()})
+      if(service.online)getApp().retryGift={token:this.token,id,gift}
       this.getOpenerEventChannel().emit('sent',id)
       wx.navigateBack()
     }catch(error){
-      this.setData({busy:false})
-      tell('未能送出，请检查网络和邀请后重试')
+      this.setData({busy:false,sendError:error.message||'送出未确认，请重试'})
     }
   }
 })

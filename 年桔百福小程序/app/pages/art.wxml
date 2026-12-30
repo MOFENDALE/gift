@@ -1,5 +1,5 @@
 <view class="bottom">
-  <view class="heading">{{design==='C'?'今年的全家福，我们用手写':design==='A'?'万福迎春':'福满枝头'}}</view>
+  <view class="heading">{{design==='C'?'今年的全家福，每个人亲手写一个福':design==='A'?'万福迎春':'福满枝头'}}</view>
   <view class="styles">
     <button data-design="C" class="{{design==='C'?'picked':''}}" bindtap="choose" disabled="{{busy}}">百福团圆</button>
     <button data-design="A" class="{{design==='A'?'picked':''}}" bindtap="choose" disabled="{{busy}}">万福迎春</button>
@@ -11,14 +11,16 @@
     <text>第 {{index+1}} / {{pages}} 页</text>
     <button bindtap="next" disabled="{{index+1>=pages || busy}}">下页</button>
   </view>
-  <view class="note" wx:if="{{count}}">{{publicOnly?'公开版 · 只收获准公开的笔迹':'私藏版 · 包含私人笔迹，请勿转发'}} · {{count}} 份</view>
+  <view class="note" wx:if="{{count}}">{{publicOnly?'公开版 · 仅含已授权笔迹':'私人收藏 · 请勿转发'}} · {{count}} 份
+    <label wx:if="{{!publicOnly}}"><switch color="#952319" checked="{{signed}}" disabled="{{busy}}" bindchange="sign"/>署名</label>
+  </view>
   <view class="note" wx:else>{{publicOnly?'暂无获准公开的字，可看私人收藏':'还没有福字，邀亲友来写一份吧'}}</view>
   <view class="actions">
     <button bindtap="toggle" disabled="{{busy}}">{{publicOnly?'看私人收藏':'改为公开版'}}</button>
-    <button wx:if="{{!file}}" class="export primary" bindtap="exportArt" disabled="{{!count || busy}}" loading="{{busy}}">生成高清图</button>
+    <button wx:if="{{!file}}" class="export primary" bindtap="exportArt" disabled="{{failed || !count || busy}}" loading="{{busy}}">生成高清图</button>
     <button wx:else class="primary" bindtap="save" disabled="{{busy || saved}}">{{saved?'本页已保存':'保存本页到相册'}}</button>
   </view>
   <button class="link" wx:if="{{file}}" bindtap="preview" disabled="{{busy}}">看大图 · 1536 × 2048</button>
-  <view class="note" wx:else>画中不含署名和留言</view>
+  <view class="note" wx:else>{{failed?'返回小院刷新后再试':signed?'仅私藏图显示署名，不含留言':'画中不含署名和留言'}}</view>
   <ad-slot placement="B" wx:if="{{file && publicOnly}}"/>
 </view>

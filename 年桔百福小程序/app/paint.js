@@ -26,18 +26,24 @@ function dot(c,x,y,r){
   c.arc(x,y,r,0,Math.PI*2)
   c.fill()
 }
-// 一段仅绘制一个封闭轮廓，长距离快划也不在主线程反复描点。
+// 两个笔触圆的公切线，避免粗细快速变化时笔锋起疙瘩。
 function trace(c,a,b){
   const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)
-  if(!d)return dot(c,...b)
-  const x=dy/d,y=-dx/d
+  const delta=a[2]-b[2]
+  if(d<=delta)return
   c.beginPath()
-  c.moveTo(a[0]+x*a[2],a[1]+y*a[2])
-  c.lineTo(b[0]+x*b[2],b[1]+y*b[2])
-  c.lineTo(b[0]-x*b[2],b[1]-y*b[2])
-  c.lineTo(a[0]-x*a[2],a[1]-y*a[2])
+  if(d<=-delta){
+    c.moveTo(b[0]+b[2],b[1])
+    c.arc(b[0],b[1],b[2],0,2*Math.PI)
+  }else{
+    const angle=Math.atan2(dy,dx),spread=Math.acos(delta/d)
+    const lo=angle-spread,hi=angle+spread
+    c.moveTo(a[0]+Math.cos(lo)*a[2],a[1]+Math.sin(lo)*a[2])
+    c.arc(b[0],b[1],b[2],lo,hi)
+    c.lineTo(a[0]+Math.cos(hi)*a[2],a[1]+Math.sin(hi)*a[2])
+  }
+  c.closePath()
   c.fill()
-  dot(c,...b)
 }
 function foil(c,x,y,w,h){
   const g=c.createLinearGradient(x,y,x+w,y+h)
@@ -48,35 +54,54 @@ function draw(c,g,x,y,w,mono=false){
   c.save()
   c.translate(x,y)
   c.scale(w/1000,w/1000)
-  c.fillStyle=g.black&&!mono?'#241517':w<120?'#ffe097':foil(c,0,0,380,1000)
+  c.strokeStyle=c.fillStyle=g.black&&!mono?'#241517':w<120?'#ffe097':foil(c,0,0,380,1000)
+  c.lineCap=c.lineJoin='round'
   for(const path of g.preset?preset:g.strokes){
     dot(c,...path[0])
-    for(let i=1;i<path.length;i++)trace(c,path[i-1],path[i])
+    // 等粗的连续段可一次描边，原始点和折角照留。
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1]
+      if(a[2]!==path[i][2]){trace(c,a,path[i]);continue}
+      c.beginPath()
+      c.lineWidth=2*a[2]
+      c.moveTo(a[0],a[1])
+      c.lineTo(path[i][0],path[i][1])
+      while(i+1<path.length&&path[i+1][2]===a[2]){
+        i++
+        c.lineTo(path[i][0],path[i][1])
+      }
+      c.stroke()
+    }
   }
   c.restore()
 }
-function charm(c,g,x,y,size){
+function charm(c,g,x,y,size,night=false){
   c.save()
   c.translate(x,y)
   c.scale(size/100,size/100)
-  const metal=foil(c,-45,28,88,94),ink='#8c1a11',jade=g.frame===1
-  c.fillStyle=ink;c.fillRect(-2,0,4,150)
-  c.fillStyle=metal;c.fillRect(-1,0,1,34)
-    c.strokeStyle=metal;c.lineWidth=1.7
-  for(const dx of [-3,3]){
-    c.beginPath();c.moveTo(0,18);c.quadraticCurveTo(dx*7,10,dx,2)
-    c.quadraticCurveTo(-dx*.5,0,0,18);c.stroke()
+  const jade=g.frame===1,diamond=g.frame===2,large=size>120
+  const metal=foil(c,-45,28,88,94)
+  const thread=night?'#ee6025':'#e4421d'
+  c.fillStyle='#581614';c.fillRect(-2.1,0,4.2,145)
+  c.fillStyle=thread;c.fillRect(-1.6,0,2.3,35)
+  // 双股绳结、珠托和有收束的分丝穗。
+  for(const sign of [-1,1]){
+    c.beginPath();c.moveTo(0,21);c.quadraticCurveTo(sign*19,15,sign*8,10)
+    c.quadraticCurveTo(sign*3,7,0,21)
+    c.lineWidth=4;c.strokeStyle='#732113';c.stroke()
+    c.lineWidth=2;c.strokeStyle=metal;c.stroke()
   }
-  for(let i=-5;i<=5;i++){
-    c.save();c.translate(0,135);c.rotate(i*.079)
-    c.fillStyle=i%2?'#db4725':'#931306';c.fillRect(-1.55,0,3.1,23-Math.abs(i)*.6)
-    c.restore()
+  c.lineWidth=large?1.6:3.2
+  for(let i=-6;i<=6;i+=large?1:2){
+    c.strokeStyle=['#7f1712','#ef5933','#bc2313','#ff8e42'][(i+6)%4]
+    c.beginPath();c.moveTo(i*.64,139);c.quadraticCurveTo(i*1.15-1,150,i*1.32,158-Math.abs(i)*.55);c.stroke()
   }
+  c.fillStyle=metal;c.fillRect(-5,137,10,4)
   function face(){
     c.beginPath()
-    if(jade)c.arc(0,79,47,0,Math.PI*2)
-    else if(g.frame===2){
-      c.moveTo(0,29);c.lineTo(47,79);c.lineTo(0,129);c.lineTo(-47,79)
+    if(jade)c.arc(0,79,44,0,Math.PI*2)
+    else if(diamond){
+      c.moveTo(0,31);c.lineTo(46,79);c.lineTo(0,127);c.lineTo(-46,79)
     }else{
       c.moveTo(-30,36);c.lineTo(30,36);c.quadraticCurveTo(30,47,42,47)
       c.lineTo(42,111);c.quadraticCurveTo(30,111,30,122)
@@ -85,39 +110,58 @@ function charm(c,g,x,y,size){
     }
     c.closePath()
   }
-  c.save();c.translate(1,2);face();c.fillStyle='rgba(55,12,2,.46)';c.fill();c.restore()
-  const red=c.createLinearGradient(0,37,28,120)
-  red.addColorStop(0,'#f05a2b');red.addColorStop(.5,'#cf3018');red.addColorStop(1,'#801509')
+  c.lineJoin='round'
+  c.save();c.translate(-.9,3);face()
+  c.lineWidth=jade?9:5;c.strokeStyle=jade?'#173e30':'#6e1d0d';c.stroke()
+  c.translate(-1.2,1.8);face();c.strokeStyle='rgba(55,12,2,.24)';c.stroke();c.restore()
+  const red=c.createLinearGradient(27,38,-33,127)
+  red.addColorStop(0,night?'#ff9950':'#f6703e')
+  red.addColorStop(.36,night?'#eb4520':'#d83119')
+  red.addColorStop(1,g.black?'#b73518':'#8d0b11')
   face();c.fillStyle=red;c.fill()
   c.strokeStyle=metal;c.lineWidth=jade?10:4;c.stroke()
   if(jade){
     const glaze=c.createLinearGradient(-32,36,38,115)
-    glaze.addColorStop(0,'#0c534e');glaze.addColorStop(.35,'#70b9a2');glaze.addColorStop(.8,'#0c4142');glaze.addColorStop(1,'#50867d')
+    glaze.addColorStop(0,'#163c37');glaze.addColorStop(.35,'#8acaae');glaze.addColorStop(.8,'#0c4142');glaze.addColorStop(1,'#50867d')
     c.strokeStyle=glaze;c.lineWidth=7;c.stroke()
   }
-  if(size>120){
+  if(size>220){
+    // 放大看才画洒金纸与边缘压痕，不给满树缩略图增加绘制指令。
+    c.save();face();c.clip()
+    c.strokeStyle='rgba(78,12,8,.21)';c.lineWidth=jade?14:7;c.stroke()
+    c.fillStyle='rgba(255,209,121,.42)'
+    for(let i=0;i<122;i++){
+      c.fillRect((i*133%83)-42,34+i*i*17%89, .28+(i%4)*.15,.17+i%3*.12)
+    }
+    c.restore()
+  }
+  if(large){
     c.save();c.translate(0,79)
     for(let i=0;i<4;i++){
       c.rotate(Math.PI/2)
+      c.fillStyle=metal
       if(jade){
         for(let j=-3;j<=3;j++) {
-          c.save();c.rotate(j*Math.PI/16);c.fillStyle=metal;dot(c,0,-47,j?1:2);c.restore()
+          c.save();c.rotate(j*Math.PI/16);dot(c,0,-44,j ? .65 : 2);c.restore()
         }
-      }else if(g.frame===2){
-        c.fillStyle=metal;dot(c,0,-39,2)
+      }else if(diamond){
+        c.beginPath();c.moveTo(-16,-24);c.lineTo(0,-40);c.lineTo(16,-24)
+        c.strokeStyle=metal;c.lineWidth=.75;c.stroke();dot(c,0,-34,1.7)
       }else{
-        c.strokeStyle=metal;c.lineWidth=.95
+        c.strokeStyle=metal;c.lineWidth=.85
         c.beginPath();c.moveTo(-20,-37);c.lineTo(20,-37);c.stroke()
-        c.fillStyle=metal;dot(c,-25,-37,1.75);dot(c,25,-37,1.75)
+        for(const d of [-1,1]){dot(c,d*25,-37,1.6);dot(c,d*30,-33,.7)}
       }
     }
     c.restore()
   }
-  for(const v of [25,132]){
-    c.fillStyle=metal;dot(c,0,v,6);c.fillStyle='#27695e';dot(c,0,v,3.5);c.fillStyle='#f9f3d1';dot(c,-1,v-1,1)
+  for(const v of [24,133]){
+    c.fillStyle=metal;dot(c,0,v,6);c.fillStyle='#17514a';dot(c,0,v,4);c.fillStyle='#a5d8ab';dot(c,1,v-1,2)
   }
-  const w=jade?57:g.frame===2?45:70
-  draw(c,g,-w/2,79-w/2,w)
+  const w=jade?57:diamond?45:67
+  c.translate(-w/2,79-w/2)
+  c.scale(w/size,w/size)
+  draw(c,g,0,0,size)
   c.restore()
 }
 function canvas(page,cb,selector='#canvas'){
