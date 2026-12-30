@@ -1,0 +1,111 @@
+const store=require('./store')
+const {base}=require('./config')
+const online=!!base
+let session,logging
+function local(){
+ if(online||wx.getDeviceInfo().platform!=='devtools'||wx.getAccountInfoSync().miniProgram.envVersion!=='develop')throw Error('尚未连接送福服务')
+}
+function post(path,data,token){
+ return new Promise((resolve,reject)=>{
+  if(!/^https:\/\/[^/]+/.test(base))return reject(Error('检查服务域名'))
+  wx.request({url:base+'/'+path,method:'POST',timeout:9000,data,
+   header:token?{Authorization:'Bearer '+token}:{},
+   success:r=>{
+    if(r.statusCode===200&&r.data&&typeof r.data==='object')return resolve(r.data)
+    const e=Error(r.data&&r.data.error||'服务暂不可用')
+    e.status=r.statusCode;reject(e)
+   },fail:()=>reject(Error('网络中断，请重试'))})
+ })
+}
+async function login(){
+ if(!logging)logging=new Promise((resolve,reject)=>wx.login({
+  timeout:8000,success:r=>r.code?resolve(r.code):reject(Error('微信登录失败')),fail:()=>reject(Error('微信登录失败'))
+ })).then(code=>post('login',{code})).then(r=>{
+  if(!r.token)throw Error('登录已失效')
+  return session=r.token
+ }).finally(()=>{logging=null})
+ return logging
+}
+async function call(path,data){
+ const token=session||await login()
+ try{return await post(path,data,token)}catch(e){
+  if(e.status!==401)throw e
+  if(session===token)session=null
+  return post(path,data,session||await login())
+ }
+}
+function layout(gifts){
+ const occupied=new Set(),waiting=[]
+ for(const g of gifts){
+  if(g.slot===null)continue
+  if(!Number.isInteger(g.slot)||g.slot<0||g.slot>=50||occupied.has(g.slot))waiting.push(g)
+  else occupied.add(g.slot)
+ }
+ let slot=0
+ for(const g of waiting){
+  while(occupied.has(slot))slot++
+  g.slot=slot<50?slot++:null
+ }
+ return gifts
+}
+async function room(invite){
+ if(online){
+  const result=await call('yard',invite?{invite}:{})
+  if(!Array.isArray(result.gifts)||invite&&(result.yard!==invite||result.mine))throw Error('邀请已失效')
+  while(result.more){
+   const page=await call('yard',{invite,offset:result.gifts.length})
+   if(page.version!==result.version||page.yard!==result.yard||!page.gifts.length||page.mine!==result.mine)throw Error('小院已更新，请刷新')
+   result.gifts.push(...page.gifts)
+   result.more=page.more
+  }
+  result.token=result.yard
+  return result
+ }
+ local()
+ const token=invite||wx.getStorageSync(store.HOME)
+ const gifts=layout(token?store.items(token).map(store.record):[])
+ const revealed=!invite&&!!wx.getStorageSync('eve:'+token)
+ const last=invite&&wx.getStorageSync('receipt:'+token)
+ return {token,mine:!invite,owner:wx.getStorageSync('name:'+token),revealed,
+  gifts:gifts.map(g=>{
+   if(invite)return g.publish||last===g.id?{id:g.id,slot:g.slot,publish:g.publish,strokes:g.strokes,black:g.black,preset:g.preset,frame:g.frame}:{slot:g.slot,sealed:true}
+   if(!revealed)delete g.text
+   return g
+  })}
+}
+async function send(invite,gift){
+ if(!invite)throw Error('缺少邀请')
+ if(online){
+  const r=await call('send',{invite,ticket:gift.id,gift})
+  if(!r.id||!['pending','pass'].includes(r.status))throw Error('未能送达，请检查内容')
+  return r.id
+ }
+ local()
+ const all=layout(store.items(invite).map(store.record))
+ const free=Array.from({length:50},(_,i)=>i).filter(i=>!all.some(g=>g.slot===i))
+ store.send(invite,{...gift,slot:free.includes(gift.slot)?gift.slot:(free.length?free[0]:null)})
+ return gift.id
+}
+async function change(path,data={}){
+ if(online)return call(path,data)
+ local()
+ const token=wx.getStorageSync(store.HOME)
+ if(path==='enroll')return store.ensure()
+ if(path==='remove')return store.remove(token,data.id)
+ if(path==='sign')return wx.setStorageSync('name:'+token,data.name)
+ if(path==='eve')return wx.setStorageSync('eve:'+token,!wx.getStorageSync('eve:'+token))
+ if(path==='move'||path==='read'){
+  const updates=path==='move'?data.items:[{id:data.id,read:true}]
+  const old=updates.map(item=>store.record(item.id))
+  let i=0
+  try{for(;i<updates.length;i++)wx.setStorageSync('pingan74:item:'+updates[i].id,{...old[i],...updates[i]})}
+  catch(e){while(i--)wx.setStorageSync('pingan74:item:'+updates[i].id,old[i]);throw e}
+  return
+ }
+ throw Error('需要连接服务')
+}
+async function current(snapshot){
+ const data=await call('yard',{})
+ return data.mine&&data.yard===snapshot.token&&data.version===snapshot.version
+}
+module.exports={online,room,send,change,current}

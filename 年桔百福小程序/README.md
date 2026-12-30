@@ -1,25 +1,23 @@
-# 平安镇 · 年桔百福小程序 V7.4
+# 平安镇 V8.0 · 一棵年桔，满树祝福
 
-**2026-12-29 状态：可独立导入的三页原生源码。尚未跑通微信整包与真机。** [配置](project.config.json)保留游客标识，无业务账号和密钥。请负责人在[微信公众平台](https://mp.weixin.qq.com/)确认本项目 AppID、测试成员与开发权限，在独立测试副本选择该 AppID。旧醒狮工程未更改。
+2026-12-30　[微信运行记录](微信验收.md) · [春节冲刺](春节冲刺.md) · [后端部署与接口](server/README.md) · [微信流量主接入说明](微信流量主接入说明.md) · [V7.4 网页对照](../平安镇美术/book/v74/review.html)
 
-## 如何验收
+**微信原生工程已通过真实 AppID 运行验证。当前仅开发者工具本机试送可操作，尚未部署跨设备服务。** 开发者工具导入本目录，选 wx422c723aa4f9343b，编译 pages/yard。AppID 为公开标识。不要填写密钥到客户端。基础库配置 3.8.0。网页、旧醒狮工程和本工程存储各自独立。
 
-开发者工具导入本目录。迎桔 → 模拟邀请写福 → 写一个福 → 金字、黑墨、描红、撤销、现成福 → 可选署名、留言和笔迹公开许可 → 免费挂上树。访客可以撤回刚送的福，返回主人页重进刷新。模拟除夕逐件阅读或删除，百福图默认仅公开授权字，可切私人收藏，25 件一页，逐页生成 1536 × 2048 PNG，再主动保存到相册。没有公共留言或署名导出。只移植花窗暖阳与一款免费排版。
+|迎桔|访客手写|选挂签|
+|---|---|---|
+|![迎桔](evidence/first.jpg)|![触摸输入](evidence/written.jpg)|![手写确认](evidence/charm.jpg)|
+|[白天挂树](evidence/day.jpg)|[除夕点灯](evidence/night.jpg)|[万福迎春](evidence/picture.jpg)|
 
-[小院](app/pages/yard.js)实现 onShareAppMessage、指定小院参数及安全封面。当前只用同一小程序中的 navigateTo 验证同一路径，主动隐藏转发入口，外部设备无对应小院将提示不可用。访客笔迹仅经允许才实绘，其他挂位用标准福遮挡。使用[本机存储](app/store.js)逐件存储和独立目录，数据明文、模拟时钟，不要用真实个人信息。微信端 stroke 点为 1000 格内的 x、y、半径，40–960 为安全范围，去掉连续重复点。**网页和原生端的数据格式及存储不通用**，暂无导入或自动上云。目录只存编号与公开许可。200 件时首次打开及切换范围各读取 25 份原稿，逐字复核公开许可。原稿缺失或许可不一致时清空画面与下载入口。
+## 免费体验
 
-## 本机实测
+1. 首次点「免费迎桔回家」。已有小院直接进入，可署名。开发者工具点「本机试送」，进入做客页，写一个福。可选描红、金墨、黑墨、重写或现成福。点「写好了」选牌、填写可选落款和原话，按需勾选公开许可，点枝头或自动落位。回到主人小院可下拉刷新。
+2. 点「祝福册」搜索署名、只看未拆。点一件找位置、换枝、收起或重新挂好。树上 50 位，满树后送入册中，册中每次显示 12 条。模拟除夕可跳过点灯、连拆、合上再读。回到白天不抹去已读记录。模拟时钟仅供开发工具，不要写入真实隐私。
+3. 点「百福图」。默认公开版只出现获准的字。未授权的字在「看私人收藏」里。每页最多 25 件，生成 1536 × 2048 PNG，可看大图和请求保存到相册。图中不印署名和原话。私人作品不要转发。
+4. [配置](app/config.js)留空只允许开发者工具开发版进入本机试送。真实设备不能靠本地降级显示送达。按[部署步骤](server/README.md)完成身份、HTTPS、推送和审核验证后填写 base，重编译。真实主动分享按钮替代试送按钮，访问路径 /pages/yard?invite=小院标识。乙无需建院。只有审核通过后才向院主展示。除夕按服务端北京时间 2027-02-05 18:00 暂定值判断。实际时间待负责人确定。
 
-微信开发者工具 2.02.2612020 已安装，官方 CLI islogin 返回 true，服务端口工作。库外新副本用 CLI auto 开启独立空闲端口时返回 APPID_ERROR，提示不存在此 AppID，无自动化监听。已只关闭该新副本。未更换账号、预览、上传或发布。随 IDE 提供的 wcc.exe 对三份 WXML、wcsc.exe 对三份页面和一份全局 WXSS 逐份编译均退出 0。app 目录 19 个文件共 738,181 字节，不能视为编译包体或微信冷启动结果。
+## 恢复与检查
 
-在本目录使用 Node 24 和已有 @napi-rs/canvas 运行 `node tests/local.cjs`。复用正式 Page 逻辑，模拟微信生命周期、触点和存储，用软件画布实绘。检查 300 次移动的去重与边缘笔宽、邀请、重复提交、重开、隐私投影、拆阅、200 份中 50 挂位与 8 页私藏、公开过滤、末页 PNG 尺寸及删除。通过。未验证手机手指、拒绝授权、存相册和真实分享。资源复建运行 `node tools/assets.cjs`，用 sharp 处理项目原画及提取挂位。
+Git e356976 保留 V7.4、小程序旧项目配置及资产。恢复用独立 worktree 检出该提交，勿覆盖当前工作树或回退线上数据。旧微信游客配置只用于复原，网页可直接打开。V8 本机沿用 pingan74 存储，旧记录没有挂位时按顺序分配。严禁把开发者工具本机记录整体上传。服务数据库在升级前独立备份。当前仅落地花窗暖阳昼夜与万福迎春。月门和雪桥、持续枝叶风动、更多画心和收费推迟。
 
-## 两台手机之前
-
-[SQLite 实验模块](server/ledger.cjs)独立于客户端且未部署。测试用内存库，传文件名可落盘。分离服务器可信身份和客户端载荷，收件时记录服务器时间。双审未通过不可见，同人同院同请求号防重复，非主人不能看正文。北京时间 2027-02-05 18:00 暂为揭晓假设，未由负责人确定。模拟双身份、客户端时间不采信、重复提交、审核拒绝、越权、举报入库、发送者撤回均通过。不存在真实审核回调、完整投诉处置或账号注销链路。
-
-1. 用 [wx.login](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/login.html) 的服务端会话填充 user。仅发布窄接口，严禁客户端指定 user、时钟或调用审核方法。先配置测试域名、数据保留与删除规则、投诉处理人、可撤销的邀请及幂等重试回执。撤回已清空数据字段，保留去重键和状态标记。生产前还需核准标记留存期限及备份删除策略。
-2. 本地 inspection 已将校验过的笔迹重画为 1000 方形 PNG。联调时分别送[文本审核](https://developers.weixin.qq.com/miniprogram/dev/server/API/sec-center/sec-check/api_msgseccheck.html)和[图片异步审核](https://developers.weixin.qq.com/miniprogram/dev/server/API/sec-center/sec-check/api_mediacheckasync.html)，媒体类型 2，短期受控 URL。以 trace_id 绑定不可变记录，可信回调匹配两项后才放行。已在内存库验证 trace 绑定、下载错误、待复核、驳回和延迟回执，实际推送来源校验与平台联调尚未完成。未回复或待复核不得对外展示。
-3. 替换本机存储为服务端调用。甲分享固定 5:4 净封面，乙只凭邀请进入，乙提交后重试，甲只看到一份。除夕前检查响应中无正文，过点后甲可读，乙撤回后甲重进不可见。再验低端机帧间隔、首屏与保存失败恢复。
-
-本轮直连核对微信官方正文：[Canvas 2D](https://developers.weixin.qq.com/miniprogram/dev/component/canvas.html)、[导出节点参数](https://developers.weixin.qq.com/miniprogram/dev/api/canvas/wx.canvasToTempFilePath.html)、[相册权限](https://developers.weixin.qq.com/miniprogram/dev/api/media/image/wx.saveImageToPhotosAlbum.html)、[分享路径与封面比例](https://developers.weixin.qq.com/miniprogram/dev/reference/api/Page.html)、[本机单键 1 MB 和总计 10 MB 限制](https://developers.weixin.qq.com/miniprogram/dev/api/storage/wx.setStorageSync.html)、上列媒体审核页。
+Node 24.13 环境在 server 运行 npm ci 后，tests/local.cjs 的 @napi-rs/canvas 还需通过 NODE_PATH 指向 server/node_modules。分别运行 node tests/local.cjs、node tests/delivery.cjs、node tests/ads.cjs、node server/test.cjs。维护原画时运行 node tools/assets.cjs，需要 sharp 及相邻 v70 原资产。客户端包只包含 app/，不得将 server、tests 或取证图打入客户端。

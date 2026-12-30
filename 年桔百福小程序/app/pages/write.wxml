@@ -1,16 +1,39 @@
 <view class="bottom">
-  <view class="heading">字可以不好看，福一定要你写</view>
-  <view class="note">直接用手指写在红纸上</view>
-  <canvas type="2d" disable-scroll="{{true}}" class="paper" id="canvas" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="end"/>
-  <view class="tools">
-    <button bindtap="undo">撤销</button><button bindtap="clear">重写</button>
-    <button bindtap="color">{{black?'金字':'黑墨'}}</button>
-    <button bindtap="guide">{{guided?'关描红':'描红'}}</button>
-    <button class="preset" bindtap="preset">现成福</button>
+  <view hidden="{{confirming}}">
+    <view class="heading">字可以不好看，福一定要你写</view>
+    <view class="note">直接用手指写在红纸上</view>
+    <canvas type="2d" disable-scroll="{{true}}" class="paper" id="canvas" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="end"/>
+    <view class="tools">
+      <button bindtap="undo">撤销</button><button bindtap="clear">重写</button>
+      <button bindtap="color">{{black?'金字':'黑墨'}}</button>
+      <button bindtap="guide">{{guided?'关描红':'描红'}}</button>
+      <button class="preset" bindtap="preset">现成福</button>
+    </view>
+    <button class="primary" bindtap="finish">写好了</button>
   </view>
-  <input placeholder="署名（可不填）" maxlength="12" bindinput="from"/>
-  <input placeholder="想对主人说的话（可不填）" maxlength="100" bindinput="message"/>
-  <view class="note">主人可看署名、收藏笔迹，留言模拟除夕揭晓。仅本机演示，请勿填写真实隐私。</view>
-  <view><switch checked="{{publish}}" bindchange="consent" color="#a12517"/>允许访客看到笔迹和用于公开百福图</view>
-  <button class="primary send" bindtap="send" disabled="{{busy}}">免费挂上树</button>
+  <view hidden="{{!confirming}}">
+    <view class="heading">福到枝头</view>
+    <canvas type="2d" id="preview" wx:if="{{confirming}}"/>
+    <view class="tools">
+      <button wx:for="{{frames}}" wx:key="*this" data-frame="{{index}}" class="{{frame===index?'primary':''}}" bindtap="select" disabled="{{busy}}">{{item}}</button>
+    </view>
+    <input placeholder="署名（可不填）" maxlength="12" bindinput="from" disabled="{{busy}}"/>
+    <input placeholder="想对主人说的话（可不填）" maxlength="100" bindinput="message" disabled="{{busy}}"/>
+    <view class="note">主人可收藏笔迹、查看署名，除夕揭晓留言。已下载的图片无法收回。</view>
+    <label><switch checked="{{publish}}" bindchange="consent" color="#a12517" disabled="{{busy}}"/>允许访客看笔迹并用于公开百福图</label>
+    <view wx:if="{{choose}}">
+      <view class="note">点选枝头，若已有人挂上会自动安排新位置</view>
+      <view class="branches">
+        <image src="/tree.jpg" mode="scaleToFill"/>
+        <button wx:for="{{free}}" wx:key="slot" style="left:{{item.x}}%;top:{{item.y}}%" class="bud {{slot===item.slot?'picked':''}}" aria-label="选枝 {{item.slot+1}}" bindtap="branch" data-slot="{{item.slot}}" disabled="{{busy}}">{{slot===item.slot?'福':''}}</button>
+      </view>
+      <button class="link" bindtap="auto" disabled="{{busy}}">改为自动挂好</button>
+    </view>
+    <view wx:if="{{!free.length}}" class="note">树上已满，仍可送入祝福册</view>
+    <view class="tools">
+      <button bindtap="edit" disabled="{{busy}}">再写写</button>
+      <button wx:if="{{free.length}}" bindtap="choose" disabled="{{busy}}">{{choose?'收起选枝':slot===null?'自己选枝':'已选枝'}}</button>
+      <button class="primary send" bindtap="send" loading="{{busy}}" disabled="{{busy}}">{{free.length?'免费挂上树':'免费送福'}}</button>
+    </view>
+  </view>
 </view>

@@ -1,0 +1,4 @@
+<view wx:if="{{id}}" hidden="{{collapsed}}" class="{{loaded?'separate':''}}">
+  <ad-custom wx:if="{{placement==='A'}}" unit-id="{{id}}" bind:load="readyAd" bind:error="collapse"/>
+  <ad wx:elif="{{placement==='B'}}" unit-id="{{id}}" ad-type="banner" bind:load="readyAd" bind:error="collapse" bind:close="collapse"/>
+</view>

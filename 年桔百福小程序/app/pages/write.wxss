@@ -3,3 +3,11 @@ input{width:83%;padding:17rpx 24rpx;border-radius:14rpx;background:#fffcf3;text-
 switch{transform:scale(.78)}
 .send{margin-top:22rpx}
 .heading{font-size:37rpx;letter-spacing:1rpx}
+#preview{width:158rpx;height:253rpx;margin:10rpx auto}
+label{font-size:29rpx}
+.branches{position:relative;overflow:hidden;width:96vw;height:82vw;margin:auto;border-radius:20rpx}
+.branches image{position:absolute;left:0;top:-31.25%;width:100%;height:208%}
+.branches .bud{position:absolute;display:flex;padding:0;margin:0;width:60rpx;height:60rpx;min-height:0;transform:translate(-50%,-50%);background:transparent}
+.bud::before{content:"";width:24rpx;height:24rpx;background:#fff4ae;border-radius:50%;border:4rpx solid #992308}
+.branches .picked{background:#a92317;color:#ffe894;z-index:2;border:3rpx solid #ffe894}
+.picked::before{display:none}

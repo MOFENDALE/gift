@@ -1,33 +1,54 @@
 <view class="wrap">
-  <view class="scene">
-    <image class="tree" src="/tree.jpg" mode="scaleToFill" bindload="loaded"/>
-    <canvas type="2d" id="canvas" bindtouchend="pick"/>
-  </view>
-  <view class="tag">平安镇　·　{{guest?'来做客':'我的小院'}}</view>
-  <view class="actions bottom">
-    <view wx:if="{{error}}" class="error">{{error}}</view>
-    <block wx:elif="{{guest}}">
-      <view class="heading">想收一个你亲手写的福</view>
-      <view class="note">免费参与，不必回礼 · 本机试送</view>
-      <button class="primary write" bindtap="write">写一个福</button>
-      <button wx:if="{{sent}}" bindtap="withdraw">撤回刚送的福</button>
-    </block>
-    <block wx:elif="{{!home}}">
-      <view class="heading">一棵年桔，满树祝福</view>
-      <button class="primary welcome" bindtap="welcome">免费迎桔回家</button>
-    </block>
-    <block wx:else>
-      <view>已收 {{count}} 份 · 仅在本机保存</view>
-      <button class="primary invite" bindtap="visit">模拟邀请写福</button>
-      <button class="art" bindtap="art">百福图</button>
-      <view wx:if="{{count}}"><button class="link eve" bindtap="eve">模拟除夕拆福</button></view>
-    </block>
-  </view>
+ <view class="scene">
+  <image class="tree" src="/tree.jpg" mode="scaleToFill"/>
+  <image wx:if="{{night}}" class="tree dusk {{ritual?'fade':''}}" src="/eve.jpg" mode="scaleToFill"/>
+  <canvas type="2d" id="canvas" style="visibility:{{book || letter?'hidden':'visible'}}" bindtouchend="pick"/>
+  <view wx:if="{{placing}}" class="choices"><view wx:for="{{targets}}" wx:key="slot" class="dot {{item.taken?'taken':''}}" data-slot="{{item.slot}}" bindtap="move" style="left:{{item.x}}%;top:{{item.y}}%"/></view>
+ </view>
+ <view class="tag">{{guest?'做客':'平安镇'}} · {{owner||'年桔小院'}}</view>
+ <button wx:if="{{home && !guest && !placing}}" class="book" bindtap="book">祝福册 {{count}}</button>
+ <view class="actions bottom">
+  <view wx:if="{{loading}}">正在开门…</view>
+  <view wx:elif="{{error}}" class="error">{{error}}<button bindtap="refresh">重试</button><button wx:if="{{guest}}" bindtap="home">回家</button></view>
+  <block wx:elif="{{placing}}"><view>点枝头换挂，实心处已有福牌</view><button bindtap="back">取消</button></block>
+  <block wx:elif="{{guest}}">
+   <view>{{sent?(online?'已提交，审核通过后送达':'已在本机挂好'):'今年过年，想收一个你亲手写的福'}}</view>
+   <view class="note">免费参与，不必回礼{{online?'':' · 仅本机试送'}}</view>
+   <button class="primary write" bindtap="write">{{sent?'再写一个':'写一个福'}}</button>
+   <button wx:if="{{sent}}" bindtap="remove">撤回上份</button><button class="link" bindtap="home">我也迎桔</button>
+  </block>
+  <block wx:elif="{{!home}}"><view class="heading">一棵年桔，满树祝福</view>
+   <button class="primary welcome" bindtap="welcome" disabled="{{busy}}">免费迎桔回家</button>
+  </block>
+  <block wx:else>
+   <view class="note">{{night?(left?'还有 '+left+' 份心意等你拆':'一树大吉，岁岁平安'):(online?'亲友手写的福，除夕再读原话':'开发工具 · 仅本机保存')}}</view>
+   <button wx:if="{{night && left}}" class="primary" bindtap="next">拆一份祝福</button>
+   <button wx:elif="{{online && !night}}" class="primary invite" open-type="share">邀请亲友写福</button>
+   <button wx:elif="{{!night}}" class="primary invite" bindtap="visit">本机试送</button>
+   <button class="art {{night && !left?'primary':''}}" bindtap="art">百福图</button>
+   <view><button class="link" bindtap="sign">小院署名</button><button wx:if="{{!online}}" class="link eve" bindtap="eve">{{night?'回到白天':'模拟除夕'}}</button><button wx:if="{{ritual}}" class="link" bindtap="skip">跳过点灯</button></view>
+  </block>
+ </view>
 </view>
-<view wx:if="{{letter}}" class="sheet bottom">
-  <view class="heading">{{letter.from}}</view>
-  <view class="note">{{letter.text}}</view>
-  <button wx:if="{{letter.more}}" class="primary next" bindtap="next">拆下一份</button>
-  <button bindtap="close">合上</button>
-  <button class="link" bindtap="remove">删除这份</button>
-</view>
+<scroll-view wx:if="{{book}}" class="album" scroll-y>
+ <view class="heading">丁未 · 祝福册</view>
+ <button bindtap="back">回小院</button><button bindtap="arrange">一键整理</button>
+ <input bindinput="search" placeholder="查找署名" maxlength="12"/>
+ <button class="link" bindtap="unread">{{unread?'全部祝福':'只看未拆'}}</button>
+ <view wx:if="{{!rows.length}}" class="note">这里还没有相符的福字</view>
+ <button class="record" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="select">{{item.name}} · {{item.shown?'树上':'册中'}} · {{item.read?'已读':'未拆'}}</button>
+ <button wx:if="{{more}}" bindtap="more">继续查看</button>
+ <ad-slot wx:if="{{rows.length && !letter && !more && !ritual}}" placement="A"/>
+</scroll-view>
+<view wx:if="{{letter}}" class="veil" bindtap="close"/>
+<scroll-view wx:if="{{letter}}" scroll-y class="sheet bottom">
+ <canvas id="closeup" type="2d"/>
+ <view class="heading">{{letter.from}}</view><view class="note">{{letter.date}}</view>
+ <view class="message">{{letter.text}}</view>
+ <button wx:if="{{night && left}}" class="primary next" bindtap="next">拆下一份</button>
+ <button bindtap="close">合上</button>
+ <view><button wx:if="{{letter.shown}}" bindtap="locate">找这件</button>
+ <button bindtap="place">{{letter.shown?'换枝':'挂到树上'}}</button>
+ <button wx:if="{{letter.shown}}" bindtap="archive">收起</button></view>
+ <button wx:if="{{online}}" class="link" bindtap="report">举报</button><button class="link" bindtap="remove">删除这份</button>
+</scroll-view>

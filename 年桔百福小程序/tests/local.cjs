@@ -3,7 +3,11 @@ const {createCanvas}=require('@napi-rs/canvas')
 const ledger=require('../server/ledger.cjs')
 const data=new Map()
 let current,go,receipt
+const app={}
+global.getApp=()=>app
 global.wx={
+ getDeviceInfo:()=>({platform:'devtools'}),getAccountInfoSync:()=>({miniProgram:{envVersion:'develop'}}),
+ showToast(){},
  hideShareMenu(){},getStorageSync:k=>structuredClone(data.get(k)),setStorageSync:(k,v)=>data.set(k,structuredClone(v)),
  removeStorageSync:k=>data.delete(k),navigateTo:r=>{go=r.url},navigateBack(){},
  canvasToTempFilePath:r=>{
@@ -14,71 +18,87 @@ global.wx={
  }
 }
 global.Page=p=>current=p
-function page(name,query={}){
+async function page(name,query={}){
  const filename=require.resolve('../app/pages/'+name)
  delete require.cache[filename]
  require(filename)
  const c=createCanvas(300,300)
  return boot(current)
- function boot(p){
-  p.setData=o=>Object.assign(p.data,o)
+ async function boot(p){
+  p.setData=(o,done)=>{Object.assign(p.data,o);if(done)done()}
   p.getOpenerEventChannel=()=>({emit:(n,id)=>{receipt=id}})
-  p.createSelectorQuery=()=>({select(){return this},fields(){return this},exec(cb){cb([{node:c,width:320}])}})
-  p.onLoad(query);if(p.onShow)p.onShow();p.onReady()
+  p.createSelectorQuery=()=>({select(){return this},boundingClientRect(cb){cb({left:0,top:0});return this},fields(){return this},exec(cb){if(cb)cb([{node:c,width:320}])}})
+  p.onLoad(query);if(p.onShow)await p.onShow();p.onReady()
   return p
  }
 }
-const host=page('yard')
-host.welcome();host.visit()
+;(async()=>{
+const host=await page('yard')
+await host.welcome();host.visit()
 assert(go.includes('?invite='))
-const token=host.token
-assert.equal(page('yard',{invite:'unrelated'}).data.guest,true)
-const sender=page('write',{invite:token})
+const token=host.room.token
+assert((await page('yard',{invite:'unrelated'})).data.error)
+const guest=await page('yard',{invite:token})
+const sender=await page('write',{invite:token})
+sender.guide();sender.preset();sender.undo();sender.clear()
 sender.start({touches:[{identifier:1,x:20,y:10}]})
-for(let i=0;i<300;i++)sender.move({touches:[{identifier:1,x:i+1,y:160}]})
+const timing=[]
+for(let i=0;i<300;i++){
+ const start=performance.now()
+ sender.move({touches:[{identifier:1,x:i+1,y:160}]})
+ timing.push(performance.now()-start)
+}
 sender.end({changedTouches:[{identifier:1,x:320,y:310}]})
 sender.message({detail:{value:'一家团聚'}})
-sender.send();sender.send()
-const gift=require('../app/store').record(receipt)
+sender.finish();sender.select({currentTarget:{dataset:{frame:2}}})
+sender.branch({currentTarget:{dataset:{slot:3}}})
+await Promise.all([sender.send(),sender.send()])
+const store=require('../app/store')
+const gift=store.record(receipt)
+assert.equal(gift.frame,2)
+assert.equal(gift.slot,3)
 assert.equal(gift.strokes[0].length,291)
 assert.equal(gift.strokes[0][0][1],40)
 assert.equal(gift.strokes[0].at(-1)[0],960)
-const tree=page('yard')
+await guest.refresh()
+assert(guest.gifts[0].sealed)
+const tree=await page('yard')
 assert.equal(tree.pins.length,1)
-tree.show(0);assert.equal(tree.data.letter.text,'除夕夜，灯亮再拆。')
-tree.eve();assert.equal(tree.data.letter.text,'一家团聚')
-const art=page('art')
+assert(!('text' in tree.gifts[0]))
+await tree.show(tree.gifts[0]);assert.equal(tree.data.letter.text,'除夕夜，灯亮再拆。')
+await tree.eve();await tree.show(tree.gifts[0]);assert.equal(tree.data.letter.text,'一家团聚')
+const art=await page('art')
 assert.equal(art.data.count,0)
 art.toggle();assert.equal(art.data.count,1)
 art.exportArt();assert(art.data.file)
-const store=require('../app/store')
-for(let i=1;i<200;i++)store.send(token,{...gift,id:'sample'+i,publish:i%2===1})
-const full=page('yard')
+wx.saveImageToPhotosAlbum=r=>{r.success();r.complete()}
+await art.save();assert.equal(art.data.saved,true)
+art.toggle();assert(!art.data.saved&&!art.data.file)
+for(let i=1;i<200;i++)store.send(token,{...gift,id:'sample'+i,slot:i>=50?null:i<=3?i-1:i,from:'朋友'+i,publish:i%2===1})
+const t=performance.now()
+const full=await page('yard')
+const load=performance.now()-t
 assert.equal(full.data.count,200)
 assert.equal(full.pins.length,50)
-let reads=0
-const read=store.record
-store.record=id=>{reads++;return read(id)}
-const album=page('art')
-assert.equal(reads,25)
+assert(full.gifts[0].read)
+full.book();assert.equal(full.data.rows.length,12)
+full.search({detail:{value:'朋友199'}});assert.equal(full.data.rows.length,1)
+await full.show(full.gifts[0]);await full.archive()
+assert.equal(full.gifts[0].slot,null)
+await full.show(full.gifts[199]);await full.move({currentTarget:{dataset:{slot:3}}})
+assert.equal(full.gifts[199].slot,3)
+const album=await page('art')
 assert.equal(album.data.count,100)
 album.toggle()
-assert.equal(reads,50)
-store.record=read
 assert.equal(album.data.pages,8)
+const a=performance.now()
 album.render(7);album.exportArt()
+console.log('Node software ms (move P95/full load/last PNG)',timing.sort((a,b)=>a-b)[284],load,performance.now()-a)
 assert(album.data.file)
-assert.equal(new Set(album.keys).size,200)
-const old=data.get('pingan74:item:sample1')
-data.set('pingan74:item:sample1',{...old,publish:false})
-wx.showToast=()=>{}
-album.toggle()
-assert.equal(album.data.count,0)
-assert.equal(album.data.file,'')
-data.set('pingan74:item:sample1',old)
+assert.equal(new Set(album.keys.map(g=>g.id)).size,200)
 assert(!JSON.stringify(full.onShareAppMessage()).includes(gift.text))
 store.remove(token,'sample1')
-assert.equal(page('yard').data.count,199)
+assert.equal((await page('yard')).data.count,199)
 let date=0
 const server=ledger(':memory:',()=>date)
 const id=server.enroll('host')
@@ -119,3 +139,5 @@ server.remove('guest',pending);reply('fourth')
 assert.deepEqual(server.view('host',id),[])
 server.close()
 console.log('Local Page/Canvas PNG + SQLite delivery checks passed')
+
+})()

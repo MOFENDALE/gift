@@ -1,0 +1,7 @@
+{
+ "name":"pingan-receipts",
+ "private":true,
+ "engines":{"node":">=24.13"},
+ "scripts":{"test":"node test.cjs","start":"node api.cjs"},
+ "dependencies":{"@napi-rs/canvas":"0.1.100","@wecom/crypto":"1.0.1"}
+}
